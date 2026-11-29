@@ -1380,13 +1380,15 @@
     cards.forEach(function(c){ var d=el("div","card runcard"), ft=el("div","rf");
       d.append(el("div","rt",c.t+untilWord(c.u)), el("div","rs",c.sub));
       if(c.st) ft.append(el("span","rk","Strict · can’t end early"));
-      else { ft.append(el("span","rk fl","Flexible")); var e=el("button","small gh","End early"); e.onclick=function(){ endEarly(c.k); }; ft.append(e); }
+      else { ft.append(el("span","rk fl","Flexible")); var e=el("button","small gh","End early"), n=0, tm=null;
+        // ending early takes 3 taps in a row
+        e.onclick=function(){ n++; clearTimeout(tm); if(n>=3){ endEarly(c.k); return; } var left=3-n; e.textContent="Tap "+left+" more time"+(left>1?"s":""); tm=setTimeout(function(){ n=0; e.textContent="End early"; }, 4000); };
+        ft.append(e); }
       d.append(ft); box.appendChild(d); });
     if($("breakSh").classList.contains("on")) drawSheet();
   }
   function endEarly(k){ var r=targetRun(k); if(!r || isStrict(r)) return;
-    var nm = k==="all" ? "your break" : r.name;
-    ask("End "+nm+" now?", "End it", function(){ if(k==="all") S.block=null; else S.runs=runsOn().filter(function(x){ return x.id!==k; }); save(); renderBlock(); renderApps(); toast((k==="all"?"Break":r.name)+" ended"); }); }
+    if(k==="all") S.block=null; else S.runs=runsOn().filter(function(x){ return x.id!==k; }); save(); renderBlock(); renderApps(); toast((k==="all"?"Break":r.name)+" ended"); }
 
   // modes pages
   function drawModes(){ var b=$("modeList"), ms=S.modes||[]; b.innerHTML=""; b.style.display=ms.length?"":"none";
