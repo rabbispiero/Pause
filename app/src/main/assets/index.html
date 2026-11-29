@@ -312,7 +312,7 @@
   <button class="card recapcard" id="weekCard" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><div class="tx"><b>Your week is ready</b><span class="s" id="weekCardS"></span></div><span class="chev">›</span></button>
   <div class="card hero" id="hero" role="button" tabindex="0" aria-label="See your numbers" style="cursor:pointer">
     <svg class="ring2" viewBox="0 0 64 64"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><circle cx="32" cy="32" r="28" style="fill:var(--trk)"/><path d="M32 32V4a28 28 0 1 1-28 28z" fill="url(#hg)"/><circle cx="32" cy="32" r="7" style="fill:var(--heroc)"/></svg>
-    <div class="nums"><div><div class="n" id="heroN">0</div><div class="l" id="heroL">pauses</div></div><div><div class="n" id="heroS">0 min</div><div class="l">time saved</div></div></div>
+    <div class="nums"><div><div class="n" id="heroN">0</div><div class="l" id="heroL">pauses</div></div><div><div class="n" id="heroS">0</div><div class="l">said no</div></div></div>
     <span class="chev" style="margin-left:auto">›</span>
   </div>
   <div class="card" id="breakOn" style="display:none;padding:16px;margin-bottom:6px;border:1px solid var(--glow)">
@@ -401,7 +401,7 @@
   <div class="top"><button class="back" data-back>‹ Back</button></div>
   <div class="ttl">Your numbers</div>
   <div class="cap">Today</div>
-  <div class="card appnums"><div><div class="n" id="tdM">0 min</div><div class="l">on paused apps</div></div><div><div class="n" id="tdP">0</div><div class="l">pauses</div></div><div><div class="n" id="tdS">0 min</div><div class="l">time saved</div></div></div>
+  <div class="card appnums"><div><div class="n" id="tdM">0 min</div><div class="l">on paused apps</div></div><div><div class="n" id="tdP">0</div><div class="l">pauses</div></div><div><div class="n" id="tdS">0</div><div class="l">said no</div></div></div>
   <div class="cap" style="margin-top:14px">Last 7 days</div>
   <div class="grp" id="wkDates"></div>
   <div class="card" style="padding:18px 20px"><div class="wkbig" id="wkTotal"></div><div style="font-size:13px;color:var(--sub);margin-top:6px">on your paused apps</div></div>
@@ -409,9 +409,9 @@
   <div class="cap">Each app</div>
   <div class="card" id="wkApps"></div>
   <div class="help" style="margin:8px 8px 0">Top bar this week, grey bar the week before.</div>
-  <div class="card appnums" style="margin-top:14px"><div><div class="n" id="wkP">0</div><div class="l">pauses</div></div><div><div class="n" id="wkS">0 min</div><div class="l">time saved</div></div></div>
+  <div class="card appnums" style="margin-top:14px"><div><div class="n" id="wkP">0</div><div class="l">pauses</div></div><div><div class="n" id="wkS">0</div><div class="l">said no</div></div></div>
   <div class="cap" style="margin-top:14px">Since you started</div>
-  <div class="card appnums"><div><div class="n" id="atP">0</div><div class="l">pauses</div></div><div><div class="n" id="atS">0 min</div><div class="l">time saved</div></div></div>
+  <div class="card appnums"><div><div class="n" id="atP">0</div><div class="l">pauses</div></div><div><div class="n" id="atS">0</div><div class="l">said no</div></div></div>
  </div>
 
  <div class="pg" id="picsPg">
@@ -557,7 +557,6 @@
   function pOff(key){ return key.indexOf("app:")===0 && !!per(key).pauseOff; }
   function delayOf(key){ return key.indexOf("app:")===0 ? (+per(key).delay||0) : 0; }
   // counts: pauses and Never minds per app per day, kept for a week, and all-time totals
-  var SAVED_MIN=3;
   function dayKey(t){ var d=new Date(t||Date.now()); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
   function hist(){ var k=dayKey(), keep=[]; for(var i=0;i<8;i++) keep.push(dayKey(Date.now()-i*864e5));
     Object.keys(S.hist).forEach(function(d){ if(keep.indexOf(d)<0) delete S.hist[d]; });
@@ -567,7 +566,7 @@
   function quietNow(d){ d=d||new Date(); var q=S.quiet||{}; return ["night","morning"].some(function(k){ var w=q[k]; return w && w.on && inW({from:w.from,to:w.to,days:ALL}, d); }); }
   function opensInHour(id){ var now=Date.now(); return ((S.opens||{})[id]||[]).filter(function(t){ return now-t<3600e3; }).length; }
   function nth(n){ var s=["th","st","nd","rd"], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
-  function weekOf(id){ var p=0,nm=0; for(var i=0;i<7;i++){ var h=S.hist[dayKey(Date.now()-i*864e5)]; if(h){ p+=h.n[id]||0; nm+=h.nm[id]||0; } } return {p:p, saved:nm*SAVED_MIN}; }
+  function weekOf(id){ var p=0,nm=0; for(var i=0;i<7;i++){ var h=S.hist[dayKey(Date.now()-i*864e5)]; if(h){ p+=h.n[id]||0; nm+=h.nm[id]||0; } } return {p:p, no:nm}; }
   function markNever(id){ var h=hist(); h.nm[id]=(h.nm[id]||0)+1; S.total.nm=(S.total.nm||0)+1; save(); }
   function durTxt(m){ m=Math.max(0,Math.round(m)); if(m<60) return m+" min"; var h=m/60; return (h>=10?Math.round(h):Math.round(h*10)/10)+" h"; }
   function spentTxt(m){ return m>=60 ? Math.floor(m/60)+" h "+(m%60)+" min" : m+" min"; }
@@ -816,7 +815,7 @@
     var more=el("button","seeall"); more.id="seeAll"; more.style.display="none"; more.onclick=function(){ go("all"); }; box.appendChild(more);
     $("appsCap").textContent = (S.sites||[]).length ? "Paused apps and websites" : "Paused apps";
     var hr=new Date().getHours(); $("hello").textContent = hr<5?"Good night":hr<12?"Good morning":hr<17?"Good afternoon":hr<21?"Good evening":"Good night";
-    var tp=+S.total.p||0; $("heroN").textContent=tp; $("heroL").textContent=tp===1?"pause":"pauses"; $("heroS").textContent=durTxt((+S.total.nm||0)*SAVED_MIN); $("hero").onclick=function(){ go("week"); }; $("hero").onkeydown=function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go("week"); } };
+    var tp=+S.total.p||0; $("heroN").textContent=tp; $("heroL").textContent=tp===1?"pause":"pauses"; $("heroS").textContent=+S.total.nm||0; $("hero").onclick=function(){ go("week"); }; $("hero").onkeydown=function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go("week"); } };
     renderClosedBar(); renderWeekCard(); fitHome();
     var all=S.apps.concat(S.sites||[]);
     var what = (S.sites||[]).length ? "Your paused apps and websites" : "Your paused apps";
@@ -967,7 +966,7 @@
     var hd=document.createElement("div"); hd.className="head"; var b=document.createElement("b"); b.textContent=name; hd.append(iconFor(name,pkgOf(key)),b); body.appendChild(hd);
     var w0=cl[0]?JSON.parse(JSON.stringify(cl[0])):{from:"22:00",to:"07:00",days:ALL.slice()}, hasHours=cl.length>0, lvl=L;
     var wk=weekOf(idOf(key)), nb=el("div","card appnums"), n1=el("div"), n2=el("div");
-    n1.append(el("div","n",String(wk.p)), el("div","l",(wk.p===1?"pause":"pauses")+" this week")); n2.append(el("div","n",durTxt(wk.saved)), el("div","l","time saved")); nb.append(n1,n2); body.appendChild(nb);
+    n1.append(el("div","n",String(wk.p)), el("div","l",(wk.p===1?"pause":"pauses")+" this week")); n2.append(el("div","n",String(wk.no)), el("div","l","said no this week")); nb.append(n1,n2); body.appendChild(nb);
     var ob=el("div"); ob.id="ownBox"; body.appendChild(ob); drawOwn(key, name, ob);
     var PL=partsOf(key), oldParts=S.parts[key]||{}, pd={};
     PL.forEach(function(x){ var w=(oldParts[x[0]]||[])[0]; pd[x[0]]={on:!!w, w:w?JSON.parse(JSON.stringify(w)):{from:"09:00",to:"21:00",days:ALL.slice()}}; });
@@ -1217,10 +1216,10 @@
       var dd=el("div","d"), dv=(now[x]||0)-(was[x]||0); dd.append(el("b",null,spentTxt(now[x]||0)), document.createTextNode(!was[x]&&!now[x] ? "" : dv===0 ? "same" : spentTxt(Math.abs(dv))+(dv<0?" less":" more")));
       r.append(iconFor(x, pkgOf(key)), tx, dd); box.appendChild(r); });
     var p=0, nm=0; for(var i=1;i<=7;i++){ var h=S.hist[dayKey(Date.now()-i*864e5)]; if(h){ Object.keys(h.n).forEach(function(k){ p+=h.n[k]; }); Object.keys(h.nm).forEach(function(k){ nm+=h.nm[k]; }); } }
-    $("wkP").textContent=p; $("wkS").textContent=durTxt(nm*SAVED_MIN);
+    $("wkP").textContent=p; $("wkS").textContent=nm;
     var td=S.hist[dayKey()]||{n:{},nm:{}}, tp=0, tn=0; Object.keys(td.n||{}).forEach(function(k){ tp+=td.n[k]; }); Object.keys(td.nm||{}).forEach(function(k){ tn+=td.nm[k]; });
-    $("tdM").textContent=durTxt(sumOf(weekSums(data,0,0))); $("tdP").textContent=tp; $("tdS").textContent=durTxt(tn*SAVED_MIN);
-    $("atP").textContent=+S.total.p||0; $("atS").textContent=durTxt((+S.total.nm||0)*SAVED_MIN); }
+    $("tdM").textContent=durTxt(sumOf(weekSums(data,0,0))); $("tdP").textContent=tp; $("tdS").textContent=tn;
+    $("atP").textContent=+S.total.p||0; $("atS").textContent=+S.total.nm||0; }
   function renderShuf(){ $("shuf").classList.toggle("on", !!S.shuffle); $("ideaTog").classList.toggle("on", S.ideasOn!==false); }
 
   // keep phone photos small: max 1600px, jpeg
