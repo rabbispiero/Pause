@@ -211,6 +211,9 @@
   .tile b{font-size:16px;font-weight:600}
   .tipcard{padding:16px!important;border:1px solid var(--glow)!important;margin-bottom:6px} .tipcard b{display:block;font-size:16px;font-weight:600} .tipcard .s{display:block;font-size:13px;color:var(--sub);margin-top:4px} .tipcard .btns{display:flex;gap:10px;margin-top:12px} .tipcard .small.no{background:none;color:var(--sub);font-weight:500}
   #bMore{margin-bottom:10px}
+  .wopts{display:flex;gap:10px;padding:14px 0 4px} .wopt{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 8px;border-radius:16px;background:var(--trk);border:2px solid transparent;font:inherit;color:inherit;cursor:pointer;text-align:center} .wopt.sel{border-color:var(--acc)} .wopt .wl{font-size:14px;font-weight:600;line-height:1.25}
+  .flow{display:flex;align-items:center;gap:4px} .flow .ar{font-size:12px;color:var(--sub)} .mph{width:26px;height:42px;border-radius:6px;background:rgba(127,127,127,.22);display:flex;align-items:center;justify-content:center} .mph.grid{display:grid;grid-template-columns:repeat(2,6px);gap:4px;align-content:center;justify-content:center} .mph.grid i{width:6px;height:6px;border-radius:2px;background:rgba(127,127,127,.6)} .mph.ring b{width:15px;height:15px;border-radius:50%;border:2.5px solid var(--acc)} .mph.clock span{font-size:9px;font-weight:700;line-height:1.1;text-align:center}
+  .morebtn{display:block;width:100%;margin:18px 0 4px;padding:14px;border-radius:14px;background:none;border:1px solid var(--line);color:var(--fg);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
   .offcard{display:flex;align-items:center;gap:12px;padding:14px 16px!important;border:1px solid rgba(255,138,138,.5)!important;margin-bottom:6px}
   .offcard .t{flex:1} .offcard .t div:first-child{font-weight:600;font-size:16px} .offcard .t div+div{font-size:13px;color:var(--sub);margin-top:3px}
   /* setup */
@@ -490,7 +493,7 @@
 (function(){
   var KEY = "pause.v1";
   var MOON_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>', CLOCK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
-  var LVN={normal:"Easy", hard:"Hard", strict:"Locked"}, ICONS={}, ALLAPPS=null;
+  var LVN={normal:"Easy", hard:"Hard", strict:"Locked"}, ICONS={}, ALLAPPS=null, MORE_OPEN=false, MORE_KEY="";
   var NAT = !!(window.Android && window.Android.save);
   var DEF = {apps:NAT?[]:["Instagram","YouTube"], sites:[], allow:{}, seconds:5, letin:10, log:{}, shuffle:true, grow:true, quiet:{night:{on:false,from:"22:00",to:"06:00"},morning:{on:false,from:"07:00",to:"07:30"},secs:10}, opens:{}, weekSeen:"", messages:["Remember why\nyou put it down."], block:null, hook:"", closed:{}, level:{}, hardCool:15, hardFrom:"09:00", hardTo:"21:00", pending:[], pkgs:{}, per:{}, parts:{}, pauseOff:false, delay:0, ideasOn:true, hist:{}, total:{p:0,nm:0}, lastPick:{}, ext:{}};
   function load(){ try{ var raw=localStorage.getItem(KEY); if(!raw && typeof Android!=="undefined" && Android.state){ try{ raw=Android.state()||null; if(raw) localStorage.setItem(KEY, raw); }catch(e){} } var s=JSON.parse(raw); return Object.assign({},DEF,s||{}); }catch(e){ return Object.assign({},DEF); } }
@@ -921,7 +924,7 @@
   var USAGE=null;
   // average minutes a day on each app over the last week: from Android when Usage access is on, otherwise what Pause It saw
   function usage(){ if(USAGE) return USAGE; try{ USAGE=JSON.parse(Android.usage()); }catch(e){ USAGE={src:"none",m:{}}; } return USAGE; }
-  function drawPick(){ fillPick($("pickList"), $("pickQ").value, function(){}); }
+  function drawPick(){ fillPick($("pickList"), $("pickQ").value, function(added, key){ if(added) go("app/"+encodeURIComponent(key)); }); }
   function fillPick(box, qv, changed){
     box.innerHTML="";
     if(!NAT){ var e=document.createElement("div"); e.className="add"; var inp=document.createElement("input"); inp.placeholder="App name, like YouTube"; var b=document.createElement("button"); b.className="small"; b.textContent="Add";
@@ -944,7 +947,7 @@
       function paint(){ var o=on(); tk.classList.toggle("on", o); tk.textContent=o?"✓":""; }
       paint();
       r.onclick=function(){
-        if(!on()){ S.apps.push(x.label); S.pkgs=S.pkgs||{}; S.pkgs[sl]=x.pkg; save(); paint(); changed(); return; }
+        if(!on()){ S.apps.push(x.label); S.pkgs=S.pkgs||{}; S.pkgs[sl]=x.pkg; save(); paint(); changed(true, key); return; }
         itemLoosen(key, x.label, "Type this to stop pausing "+x.label, function(){ applyOp(rmOpOf(key)); save(); paint(); changed(); }, rmOpOf(key));
       };
       r.append(ic,tx,tk); box.appendChild(r);
@@ -1034,7 +1037,9 @@
     var w0=cl[0]?JSON.parse(JSON.stringify(cl[0])):{from:"22:00",to:"07:00",days:ALL.slice()}, hasHours=cl.length>0, lvl=L;
     var wk=weekOf(idOf(key)), nb=el("div","card appnums"), n1=el("div"), n2=el("div");
     n1.append(el("div","n",String(wk.p)), el("div","l",(wk.p===1?"pause":"pauses")+" this week")); n2.append(el("div","n",String(wk.no)), el("div","l","said no this week")); nb.append(n1,n2); body.appendChild(nb);
+    if(MORE_KEY!==key){ MORE_OPEN=false; MORE_KEY=key; }
     var ob=el("div"); ob.id="ownBox"; body.appendChild(ob); drawOwn(key, name, ob);
+    var m0=body.children.length;
     var PL=partsOf(key), oldParts=S.parts[key]||{}, pd={};
     PL.forEach(function(x){ var w=(oldParts[x[0]]||[])[0]; pd[x[0]]={on:!!w, w:w?JSON.parse(JSON.stringify(w)):{from:"09:00",to:"21:00",days:ALL.slice()}}; });
     if(PL.length){
@@ -1058,6 +1063,7 @@
       var pn=el("div","help","Pause It spots these parts by how the app looks. If "+name+" changes its look in an update, this may stop working until Pause It is updated."); pn.style.margin="10px 8px 0"; body.appendChild(pn);
     }
 
+    var m1=body.children.length;
     var c1=document.createElement("div"); c1.className="cap"; c1.textContent="Closed hours"; body.appendChild(c1);
     var k1=document.createElement("div"); k1.className="card";
     var t1=document.createElement("div"); t1.className="blk"; var tt=document.createElement("div"); tt.className="t"; var ta=document.createElement("div"); ta.textContent="Don't let it open at certain times"; var tb=document.createElement("div"); tb.textContent="Like at night"; tt.append(ta,tb);
@@ -1089,6 +1095,7 @@
     body.appendChild(k1);
     tg.onclick=function(){ hasHours=!hasHours; tg.classList.toggle("on",hasHours); hrs.style.display=hasHours?"":"none"; commit(); };
 
+    var m2=body.children.length;
     var c2=document.createElement("div"); c2.className="cap"; c2.textContent="How easy to change later?"; body.appendChild(c2);
     var k2=document.createElement("div"); k2.className="card";
     var OPT={normal:["Easy","Change anything any time."], hard:["Hard","Type a code, then wait "+S.hardCool+" min."], strict:["Locked","Add limits any time. Making it easier takes a code and a 3-day wait."]};
@@ -1096,6 +1103,17 @@
     ["normal","hard","strict"].forEach(function(v){ var o=document.createElement("button"); o.className="opt"; var dt=document.createElement("span"); dt.className="dot"; var tx=document.createElement("div"); tx.className="tx"; var x1=document.createElement("div"); x1.textContent=OPT[v][0]; var x2=document.createElement("div"); x2.textContent=OPT[v][1]; tx.append(x1,x2); o.append(dt,tx); o.onclick=function(){ if(v===lvl) return; if(v==="strict" && L!=="strict") return ask("Lock "+name+"? Making it easier, removing it, or shortening its closed hours will take a code and a 3-day wait.", "Yes, lock it", function(){ lvl=v; paint(); commit(); }); lvl=v; paint(); commit(); }; opts[v]=o; k2.appendChild(o); });
     function paint(){ for(var v in opts) opts[v].classList.toggle("sel", v===lvl); }
     paint(); body.appendChild(k2);
+    // order: when + limit, closed hours, then More options (pause details, parts, how easy to change)
+    var kids=[].slice.call(body.children), partsN=kids.slice(m0,m1), hoursN=kids.slice(m1,m2), lvlN=kids.slice(m2);
+    hoursN.forEach(function(n){ body.appendChild(n); });
+    var mb=el("button","morebtn"), mx=el("div"); mx.style.display=MORE_OPEN?"":"none";
+    function mlbl(){ mb.textContent=MORE_OPEN?"Fewer options":"More options"; }
+    mb.onclick=function(){ MORE_OPEN=!MORE_OPEN; mx.style.display=MORE_OPEN?"":"none"; mlbl(); }; mlbl();
+    body.appendChild(mb); body.appendChild(mx);
+    var omc=el("div","cap", key.indexOf("app:")===0 ? name+"’s pause" : "The pause"); mx.appendChild(omc);
+    var om=el("div"); om.id="ownMore"; mx.appendChild(om); drawOwnMore(key, name, om);
+    partsN.concat(lvlN).forEach(function(n){ mx.appendChild(n); });
+    var dn=el("button","big acc","Done"); dn.style.marginTop="22px"; dn.onclick=function(){ history.back(); }; body.appendChild(dn);
 
     var rm=document.createElement("button"); rm.className="textbtn warn"; rm.textContent="Stop pausing "+name; body.appendChild(rm);
     rm.onclick=function(){ itemLoosen(key, name, "Type this to stop pausing "+name, function(){ applyOp(rmOpOf(key)); save(); toast(name+" removed"); history.back(); }, rmOpOf(key)); };
@@ -1116,34 +1134,49 @@
     }
   }
 
-  // the app's own pause length, let-in time, question, pictures and messages
+  // a tiny picture of what happens: open the app, (free minutes), the pause
+  function mini(kind, txt){ var m=el("div","mph "+kind); if(kind==="grid"){ for(var i=0;i<6;i++) m.appendChild(el("i")); } else if(kind==="ring"){ m.appendChild(el("b")); } else m.appendChild(el("span",null,txt)); return m; }
+  function flowPic(free, d){ var f=el("div","flow"); f.append(mini("grid"), el("span","ar","→")); if(free) f.append(mini("clock", d+" min"), el("span","ar","→")); f.appendChild(mini("ring")); return f; }
+  function segRow(card, key, name, label, opts, cur, f){
+    var r=el("div","srow"); r.appendChild(el("div","lb",label)); var sg=el("div","seg sm");
+    opts.forEach(function(o){ var b=el("button",null,o[0]); b.classList.toggle("sel", o[1]===cur); b.onclick=function(){ if(o[1]!==cur) change(key, name, f, o[1]); }; sg.appendChild(b); });
+    r.appendChild(sg); card.appendChild(r); return r;
+  }
+  function redrawOwn(key, name){ var a=$("ownBox"), b=$("ownMore"); if(a){ a.innerHTML=""; drawOwn(key, name, a); } if(b){ b.innerHTML=""; drawOwnMore(key, name, b); } }
+  // the top of an app's page: when the pause shows, and its daily limit
   function drawOwn(key, name, body){
-    body.appendChild(el("div","cap",name+"’s pause"));
-    var g=el("div","grp","Default uses what you picked in Settings. Pick a value to give "+name+" its own."); g.style.marginTop="0"; body.appendChild(g);
+    if(key.indexOf("app:")!==0) return;
+    body.appendChild(el("div","cap","When should the pause show?"));
     var k=el("div","card"); body.appendChild(k);
-    function row(label, defTxt, opts, cur, f){
-      var r=el("div","srow"), lb=el("div","lb",label); if(defTxt!=null) lb.appendChild(el("span",null,"Your default: "+defTxt)); r.appendChild(lb);
-      var sg=el("div","seg sm");
-      opts.forEach(function(o){ var b=el("button",null,o[0]); b.classList.toggle("sel", o[1]===cur); b.onclick=function(){ if(o[1]!==cur) change(key, name, f, o[1]); }; sg.appendChild(b); });
-      r.appendChild(sg); k.appendChild(r); return r;
+    var off=pOff(key), d=delayOf(key);
+    if(off){ var r0=el("div","srow flat"), t0=el("div","t"); t0.append(el("div",null,"The pause is off for "+name), el("div",null,name+" opens right away."));
+      var on0=el("button","small","Turn on"); on0.onclick=function(){ change(key, name, "pauseOff", undefined); }; r0.append(t0,on0); k.appendChild(r0); }
+    else {
+      var row=el("div","wopts");
+      function wopt(label, pic, sel, fn){ var b=el("button","wopt"+(sel?" sel":"")); b.append(pic, el("div","wl",label)); b.onclick=fn; return b; }
+      row.append(wopt("Every time it opens", flowPic(false), !d, function(){ if(d) change(key, name, "delay", undefined); }),
+                 wopt("After a few free minutes", flowPic(true, d||3), !!d, function(){ if(!d) change(key, name, "delay", 3); }));
+      k.appendChild(row);
+      var hs=el("div","ssub2", d ? "Use "+name+" freely for "+d+" min each hour, then the pause shows." : "Each time, you take a breath and pick how long before "+name+" opens."); hs.style.margin="6px 0 14px"; k.appendChild(hs);
+      if(d) segRow(k, key, name, "Free minutes each hour", [["1 min",1],["3 min",3],["5 min",5]], d, "delay");
     }
+    body.appendChild(el("div","cap","Daily limit"));
+    var k2=el("div","card"); body.appendChild(k2);
+    var gv=goalOf(key), gm=gMode(key), gr=segRow(k2, key, name, "Most time a day", [["Off",0],["15 min",15],["30 min",30],["1 h",60],["2 h",120]], gv, "goal");
+    if(!gv) gr.appendChild(el("div","ssub2","Pick a time to see how much is left, or have "+name+" close when you reach it."));
+    else { var mr=segRow(k2, key, name, "When you reach it", [["Remind me",""],["Close it","flex"],["No extra","strict"]], gm, "goalMode");
+      mr.appendChild(el("div","ssub2", gm==="strict" ? name+" closes for the rest of the day at "+goalTxt(gv)+". You can’t add time or change it until tomorrow."
+        : gm==="flex" ? name+" closes at "+goalTxt(gv)+". You can add 15 min, just for that day."
+        : "The pause shows how much of your "+goalTxt(gv)+" is left. Nothing closes.")); }
+  }
+  // under More options: the pause switch, pause length, pictures and messages, notifications
+  function drawOwnMore(key, name, body){
+    var k=el("div","card"); body.appendChild(k);
     var p=per(key), isApp=key.indexOf("app:")===0;
     if(isApp){
       var off=pOff(key), pr=el("div","srow flat"), pt=el("div","t"); pt.append(el("div",null,"Pause when it opens"), el("div",null, off ? "Off: "+name+" opens right away. A small note shows after 20 min in a row." : "You see the pause before "+name+" opens"));
       var pg=el("button","tog"+(off?"":" on")); pg.setAttribute("aria-label","Pause when it opens"); pg.innerHTML="<i></i>"; pg.onclick=function(){ change(key, name, "pauseOff", off?undefined:true); };
       pr.append(pt,pg); k.appendChild(pr);
-      var npk=pkgOf(key);
-      if(NAT && npk && Android.openNotifs){ var nr=el("button","srow flat"), nt=el("div","t"); nt.append(el("div",null,"Notifications"), el("div",null,"Turn off "+name+"’s notifications so it pulls you back less"));
-        nr.append(nt, el("span","chev","›")); nr.onclick=function(){ try{ Android.openNotifs(npk); }catch(e){} }; k.appendChild(nr); }
-      var gv=goalOf(key), gm=gMode(key), gr=row("Daily limit", null, [["Off",0],["15 min",15],["30 min",30],["1 h",60],["2 h",120]], gv, "goal");
-      if(!gv) gr.appendChild(el("div","ssub2","Pick a time to see how much is left, or have "+name+" close when you reach it."));
-      else { var mr=row("When you reach it", null, [["Remind me",""],["Close it","flex"],["No extra","strict"]], gm, "goalMode");
-        mr.appendChild(el("div","ssub2", gm==="strict" ? name+" closes for the rest of the day at "+goalTxt(gv)+". You can’t add time or change it until tomorrow."
-          : gm==="flex" ? name+" closes at "+goalTxt(gv)+". You can add 15 min, just for that day."
-          : "The pause shows how much of your "+goalTxt(gv)+" is left. Nothing closes.")); }
-      if(off){ var nv0=el("div","ssub2","You can still close parts of "+name+" below."); nv0.style.margin="0 0 12px"; if(partsOf(key).length) k.appendChild(nv0); return; }
-      var d=delayOf(key), wr=row("When it pauses", null, [["Right away",0],["After 1 min",1],["3 min",3],["5 min",5]], d, "delay");
-      wr.appendChild(el("div","ssub2", d ? "Use "+name+" freely for "+d+" min each hour, then the pause shows." : "The pause shows as soon as "+name+" opens."));
     }
     var lr=el("div","srow"), ll=el("div","lb","Pause length "), lv=el("b","val"); ll.appendChild(lv); lr.appendChild(ll);
     var own=p.seconds!==undefined;
@@ -1153,6 +1186,9 @@
     var nv=el("button","srow flat"), tx=el("div","t"), t1=el("div",null,"Pictures and messages"), t2=el("div",null, ownPics(key) ? "You gave it its own" : "Uses your default pictures and messages");
     tx.append(t1,t2); nv.append(tx, el("span","chev","›")); nv.onclick=function(){ go("pics/"+encodeURIComponent(key)); }; k.appendChild(nv);
     if(ownPics(key)){ var m=(per(key).messages||[]).filter(function(x){ return x.trim(); }).length; listPics(key).then(function(l){ t2.textContent="You gave it its own: "+plural(l.length,"picture")+", "+plural(m,"message"); }); }
+    var npk=pkgOf(key);
+    if(isApp && NAT && npk && Android.openNotifs){ var nr=el("button","srow flat"), nt=el("div","t"); nt.append(el("div",null,"Notifications"), el("div",null,"Turn off "+name+"’s notifications so it pulls you back less"));
+      nr.append(nt, el("span","chev","›")); nr.onclick=function(){ try{ Android.openNotifs(npk); }catch(e){} }; k.appendChild(nr); }
   }
   // one change to an app's own settings; making it easier goes through its lock
   function change(key, name, f, v){
@@ -1163,12 +1199,12 @@
       var cg=goalOf(key), cm=gMode(key), ng=f==="goal"?(v||0):cg, nm=f==="goalMode"?(v||""):cm, R={"":0, flex:1, strict:2};
       var easier = !!cg && R[cm]>0 && (!ng || ng>cg || R[nm]<R[cm]);
       var gop={k:"per", key:key, f:f, v:v};
-      var done=function(){ applyOp(gop); save(); var b0=$("ownBox"); if(b0){ b0.innerHTML=""; drawOwn(key, name, b0); } };
-      if(!easier){ setPer(key,f,v); save(); var b1=$("ownBox"); if(b1){ b1.innerHTML=""; drawOwn(key, name, b1); } return; }
+      var done=function(){ applyOp(gop); save(); redrawOwn(key, name); };
+      if(!easier){ setPer(key,f,v); save(); redrawOwn(key, name); return; }
       itemLoosen(key, name, "Type this to "+(f==="goal" ? (v ? "raise "+name+"’s daily limit to "+goalTxt(v) : "turn off "+name+"’s daily limit") : "make "+name+"’s daily limit easier"), done, gop); return; }
     var looser = f==="seconds" ? after<before : f==="letin"||f==="delay" ? after>before : f==="pauseOff" ? (after && !before) : (!!before && !after);
     var op={k:"per", key:key, f:f, v:v};
-    function redo(){ var b=$("ownBox"); if(b){ b.innerHTML=""; drawOwn(key, name, b); } }
+    function redo(){ redrawOwn(key, name); }
     function apply(){ applyOp(op); save(); redo(); }
     if(!looser){ setPer(key,f,v); save(); redo(); return; }
     var what = f==="seconds" ? "change "+name+"’s pause to "+(v===undefined?"your default":v+" sec")
