@@ -585,10 +585,10 @@
   function capLocked(key){ return gMode(key)==="strict" && goalOf(key)>0 && spentToday(key) >= goalOf(key)+capAdded(key); }
   function limTxt(m){ return m%60 ? spentTxt(m) : goalTxt(m); }
   function goalTxt(m){ if(m<60) return m+" min"; var h=Math.floor(m/60), r=m%60; return r ? h+" h "+r+" min" : (h===1?"1 hour":h+" hours"); }
-  // daily limit slider: 15 min to 3 h in 15-min steps
+  // daily limit slider: 15 min to 3 h in 5-min steps
   function goalSlider(value, onPick, onShow){
     var w=el("div","sld plain"), r=el("input"); r.type="range"; r.min="0"; r.max="100"; r.step="any"; r.setAttribute("aria-label","Most time a day");
-    function pos(m){ return (Math.max(15,Math.min(180,m))-15)/165*100; } function val(p){ return Math.max(15,Math.min(180,Math.round((15+p*1.65)/15)*15)); }
+    function pos(m){ return (Math.max(15,Math.min(180,m))-15)/165*100; } function val(p){ return Math.max(15,Math.min(180,Math.round((15+p*1.65)/5)*5)); }
     var tk=el("div","ticks"); [["15 min",15],["1 h",60],["2 h",120],["3 h",180]].forEach(function(t){ var sp=el("span",null,t[0]); sp.style.left=pos(t[1])+"%"; tk.appendChild(sp); });
     function set(v){ var p=pos(v); r.value=String(p); r.style.setProperty("--p", p+"%"); if(onShow) onShow(v); }
     r.oninput=function(){ r.style.setProperty("--p", r.value+"%"); if(onShow) onShow(val(+r.value)); };
