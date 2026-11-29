@@ -164,11 +164,14 @@ public class GuardService extends AccessibilityService {
     }
 
     private static final int OPENED = 0, TIME_UP = 1, FREE_USED = 2;
+    private String warned = "";
 
     /** Pause an app: when it opens, when the time you picked runs out, or when its free minutes are used. */
     private boolean guardApp(String pkg, String sl, int why) {
         long now = System.currentTimeMillis();
-        boolean closed = Store.appClosed(this, sl);
+        long cap = Store.capMs(this, sl);
+        boolean capHit = cap > 0 && spentNow(pkg) >= cap;
+        boolean closed = capHit || Store.appClosed(this, sl);
         if (!closed && now < Store.allowed(this, "app:" + sl)) return false;
         if (!closed && why == OPENED) {
             if (Store.pauseOff(this, sl)) return false;
@@ -176,6 +179,7 @@ public class GuardService extends AccessibilityService {
             if (d > 0 && hourUsed(pkg) < d * 60000L) return false; // free minutes left this hour
         }
         String q = "?app=" + Uri.encode(sl) + "&spent=" + spentNow(pkg) / 60000;
+        if (capHit) q += "&cap=1";
         if (!closed && why == TIME_UP) q += "&up=1";
         if (!closed && why == FREE_USED) q += "&free=" + Store.delay(this, sl);
         return show("app:" + sl, q);
@@ -336,6 +340,17 @@ public class GuardService extends AccessibilityService {
         if (sl == null) return;
         long now = System.currentTimeMillis();
         if (Store.appClosed(this, sl)) { guardApp(fg, sl, OPENED); return; }
+        long cap = Store.capMs(this, sl);
+        if (cap > 0) {
+            long sp = spentNow(fg);
+            if (sp >= cap) { guardApp(fg, sl, OPENED); return; }
+            // a heads-up 5 min before the daily limit closes it
+            String wk = sl + Store.day() + cap;
+            if (cap >= 15 * 60000L && cap - sp <= 5 * 60000L && !wk.equals(warned)) {
+                warned = wk;
+                showNote("5 min left on " + Store.appName(this, sl) + " today");
+            }
+        }
         if (Store.pauseOff(this, sl)) { longStay(sl, now); return; }
         long until = Store.allowed(this, "app:" + sl);
         if (until > 0 && now >= until) {

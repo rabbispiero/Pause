@@ -209,6 +209,8 @@
   .tile{background:var(--card);border:1px solid var(--bdr);border-radius:22px;padding:16px;color:var(--fg);text-align:left;min-height:104px;display:flex;flex-direction:column;justify-content:space-between}
   .tile svg{width:28px;height:28px;color:var(--glow)}
   .tile b{font-size:16px;font-weight:600}
+  .tipcard{padding:16px!important;border:1px solid var(--glow)!important;margin-bottom:6px} .tipcard b{display:block;font-size:16px;font-weight:600} .tipcard .s{display:block;font-size:13px;color:var(--sub);margin-top:4px} .tipcard .btns{display:flex;gap:10px;margin-top:12px} .tipcard .small.no{background:none;color:var(--sub);font-weight:500}
+  #bMore{margin-bottom:10px}
   .offcard{display:flex;align-items:center;gap:12px;padding:14px 16px!important;border:1px solid rgba(255,138,138,.5)!important;margin-bottom:6px}
   .offcard .t{flex:1} .offcard .t div:first-child{font-weight:600;font-size:16px} .offcard .t div+div{font-size:13px;color:var(--sub);margin-top:3px}
   /* setup */
@@ -299,7 +301,7 @@
   <div class="bar"><i id="bBar"></i></div>
   <div class="barlbl"><span id="bStart"></span><span id="bLeft"></span></div>
   <div id="bApp"></div>
-  <div class="bottom"><button class="pill dim" id="bHome">Back to home</button><div class="note" id="bNote"></div></div>
+  <div class="bottom"><button class="pill dim" id="bMore" style="display:none"></button><button class="pill dim" id="bHome">Back to home</button><div class="note" id="bNote"></div></div>
 </section>
 
 <!-- 4. settings -->
@@ -313,6 +315,7 @@
     <button class="small" id="natOn">Turn on</button>
   </div>
   <button class="card recapcard" id="weekCard" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><div class="tx"><b>Your week is ready</b><span class="s" id="weekCardS"></span></div><span class="chev">›</span></button>
+  <div class="card tipcard" id="tipCard" style="display:none"><b id="tipT"></b><span class="s" id="tipS"></span><div class="btns"><button class="small" id="tipYes"></button><button class="small no" id="tipNo"></button></div></div>
   <div class="card hero" id="hero" role="button" tabindex="0" aria-label="See your numbers" style="cursor:pointer">
     <svg class="ring2" viewBox="0 0 64 64"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><circle cx="32" cy="32" r="28" style="fill:var(--trk)"/><path d="M32 32V4a28 28 0 1 1-28 28z" fill="url(#hg)"/><circle cx="32" cy="32" r="7" style="fill:var(--heroc)"/></svg>
     <div class="nums"><div><div class="n" id="heroN">0</div><div class="l" id="heroL">said no</div></div><div><div class="n" id="heroS">0</div><div class="l" id="heroSL">pauses</div></div></div>
@@ -565,6 +568,13 @@
     Object.keys(S.hist).forEach(function(d){ if(keep.indexOf(d)<0) delete S.hist[d]; });
     return S.hist[k]||(S.hist[k]={n:{},nm:{}}); }
   function goalOf(key){ return +per(key).goal||0; }
+  // daily limit: "" just reminds, "flex" closes but you can add time today, "strict" closes for the day
+  function gMode(key){ return per(key).goalMode||""; }
+  function closesAt(key){ var m=gMode(key); return goalOf(key)>0 && (m==="flex"||m==="strict"); }
+  function capAdded(key){ var A=S.capAdd; return A && A.day===today() && A.m ? (+A.m[key]||0) : 0; }
+  function spentToday(key){ var pk=pkgOf(key); if(!pk) return 0; var d=weekData()[dayKey()]; return d && d[pk] ? Math.round(d[pk]/60000) : 0; }
+  function capLocked(key){ return gMode(key)==="strict" && goalOf(key)>0 && spentToday(key) >= goalOf(key)+capAdded(key); }
+  function limTxt(m){ return m%60 ? spentTxt(m) : goalTxt(m); }
   function goalTxt(m){ return m>=60 ? (m===60?"1 hour":(m/60)+" hours") : m+" min"; }
   function quietNow(d){ d=d||new Date(); var q=S.quiet||{}; return ["night","morning"].some(function(k){ var w=q[k]; return w && w.on && inW({from:w.from,to:w.to,days:ALL}, d); }); }
   function opensInHour(id){ var now=Date.now(); return ((S.opens||{})[id]||[]).filter(function(t){ return now-t<3600e3; }).length; }
@@ -580,6 +590,7 @@
   // an item getting easier, by its level
   function itemLoosen(key, name, what, fn, op){
     var L=lv(key);
+    if(capLocked(key)){ toast("You reached "+name+"’s limit today. You can change it tomorrow."); return false; }
     if(blockOn()){ toast("Locked until "+untilTxt()); return false; }
     if(L==="strict"){ hardGate(what, Object.assign({}, op, {lk:1}), LOCK_MIN); return false; }
     if(L==="hard"){ hardGate(what, op); return false; }
@@ -665,6 +676,7 @@
     var key = (site?"site:":"app:")+(site||slug(p)), cl = S.closed[key];
     if(closedAt(cl, new Date())){ return showBlocked(name, span(cl), lv(key)==="strict" ? "Locked" : "Closed hours"); }
     if(S.block && Date.now() < S.block.until){ return showBlocked(name, S.block); }
+    if(!site && params.get("cap")) return showCap(name, id, key);
     FLOW = {id:id, opened:false, no:false, auto:false};
     $("before").textContent = "before "+name;
     var n = Math.max(1, Math.min(10, eff(key,"seconds")|0)), arc=$("arc"), C=2*Math.PI*60, tags=[];
@@ -691,6 +703,25 @@
     (function step(){ if(i>=k) return; t.textContent="Breathe in"; set(1,inn);
       setTimeout(function(){ t.textContent="Breathe out"; set(0.84,out); setTimeout(function(){ i++; step(); }, out*1000); }, inn*1000); })();
   }
+  // the daily limit is used up: closed until midnight; with "flex" you can add 15 min, today only
+  function showCap(name, id, key){
+    var strict=gMode(key)==="strict", lim=goalOf(key)+capAdded(key), st=new Date(), mid=new Date(); st.setHours(0,0,0,0); mid.setHours(24,0,0,0);
+    function home(){ if(!leave()) $("bNote").textContent="You can close this page."; }
+    showBlocked(name, {from:st.getTime(), until:mid.getTime()}, null, {lbl:name+" closed until", txt:["You used your "+limTxt(lim)+" for today.", strict ? "It opens again tomorrow." : "You can add a little time, just for today."], btn:"Back to home", go:home});
+    if(strict || !NAT) return;
+    var b=$("bMore"); b.textContent="Add 15 min today"; b.style.display="";
+    b.onclick=function(){ var A=(S.capAdd && S.capAdd.day===today()) ? S.capAdd : {day:today(), m:{}, c:{}}; A.c=A.c||{};
+      var n=Math.min(30, Math.max(1, eff(key,"seconds")|0)+5*((+A.c[key]||0)+1));
+      breathThen(n, "before more "+name, function(){ A.m[key]=(+A.m[key]||0)+15; A.c[key]=(+A.c[key]||0)+1; S.capAdd=A; save(); $("afterNote").textContent=""; Android.open(id, Date.now()+15*60000); }); };
+  }
+  // the same breathing ring, then do something
+  function breathThen(n, label, fn){
+    var arc=$("arc"), C=2*Math.PI*60; $("before").textContent=label; $("pTag").style.display="none";
+    arc.style.transitionDuration="0s"; arc.style.strokeDasharray=C; arc.style.strokeDashoffset=C; $("count").textContent=n;
+    show("pause"); breathe(n, true);
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ arc.style.transitionDuration=n+"s"; arc.style.strokeDashoffset=0; breathe(n); }); });
+    var left=n, t=setInterval(function(){ left--; if(left>0) $("count").textContent=left; else { clearInterval(t); fn(); } }, 1000);
+  }
   function unNever(id){ var h=hist(); if(h.nm[id]) h.nm[id]--; if(S.total.nm) S.total.nm--; save(); }
   // leaving the pause without opening (back, home, swiping away) counts as saying no
   window.__left=function(){ if(!FLOW || FLOW.opened || FLOW.no) return; FLOW.no=true; FLOW.auto=true; markNever(FLOW.id); };
@@ -702,8 +733,8 @@
     var spent = parseInt(params.get("spent"),10);
     if(!site && spent>=0){ $("todayN").textContent=spentTxt(spent); $("todayL").textContent="on "+name+" today"; $("today").style.display=""; }
     if(OPENS_TODAY){ $("opens").textContent="Your "+nth(OPENS_TODAY)+" time opening "+name+" today"; $("opens").style.display=""; }
-    var gl=goalOf(key); if(!site && spent>=0 && gl){ var over=spent>=gl; $("goalBar").style.width=Math.max(2,Math.min(100,Math.round(spent/gl*100)))+"%"; $("goal").classList.toggle("over",over);
-      $("goalT").textContent = over ? "You’re past your "+goalTxt(gl)+" today" : spentTxt(gl-spent)+" left of your "+goalTxt(gl)+" goal"; $("goal").style.display=""; }
+    var gl=goalOf(key)+(closesAt(key)?capAdded(key):0), gw=closesAt(key)?"limit":"goal"; if(!site && spent>=0 && gl){ var over=spent>=gl; $("goalBar").style.width=Math.max(2,Math.min(100,Math.round(spent/gl*100)))+"%"; $("goal").classList.toggle("over",over);
+      $("goalT").textContent = over ? "You’re past your "+goalTxt(gl)+" today" : spentTxt(gl-spent)+" left of your "+limTxt(gl)+" "+gw; $("goal").style.display=""; }
     if(S.ideasOn!==false && !up && !free){ $("ideaT").textContent="Instead: "+IDEAS[Math.floor(Math.random()*IDEAS.length)].replace(/^./,function(c){return c.toLowerCase();}); $("idea").style.display=""; }
     $("never").textContent = (up||free) ? "Close "+name : "Never mind";
     $("openL").textContent = (up||free) ? "Or stay for" : "Or open "+name+" for";
@@ -768,7 +799,7 @@
     if(cl.length) out.push(cl.length===1 ? "Closed "+t12(cl[0].from)+" to "+t12(cl[0].to)+(cl[0].days&&cl[0].days.length<7?", "+daysTxt(cl[0].days):"") : "Closed hours: "+cl.length+" times");
     else if(pOff(key)) out.push("No pause when it opens");
     else out.push(delayOf(key) ? "Pauses after "+delayOf(key)+" min" : "Pauses "+eff(key,"seconds")+" sec first");
-    if(goalOf(key) && !pOff(key)) out.push("Goal "+goalTxt(goalOf(key))+" a day");
+    if(goalOf(key) && (closesAt(key) || !pOff(key))) out.push((closesAt(key)?"Limit ":"Goal ")+goalTxt(goalOf(key))+" a day");
     var cp=closedParts(key); if(cp.length) out.push(cp.map(function(x){ return x[1].replace(/ \(.*\)$/,""); }).join(" and ")+" closed now");
     if(L!=="normal") out.push(LVN[L]);
     return out.join(" · "); }
@@ -844,7 +875,7 @@
     $("appsCap").textContent = (S.sites||[]).length ? "Paused apps and websites" : "Paused apps";
     var hr=new Date().getHours(); $("hello").textContent = hr<5?"Good night":hr<12?"Good morning":hr<17?"Good afternoon":hr<21?"Good evening":"Good night";
     var tp=+S.total.p||0; $("heroN").textContent=+S.total.nm||0; $("heroS").textContent=tp; $("heroSL").textContent=tp===1?"pause":"pauses"; $("hero").onclick=function(){ go("week"); }; $("hero").onkeydown=function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go("week"); } };
-    renderClosedBar(); renderWeekCard(); fitHome();
+    renderClosedBar(); renderWeekCard(); renderTip(); fitHome();
     var all=S.apps.concat(S.sites||[]);
     var what = (S.sites||[]).length ? "Your paused apps and websites" : "Your paused apps";
     $("blkTitle").textContent = what+" stay closed until:"; $("breakHelp").textContent = what+" stay closed until then.";
@@ -1105,11 +1136,15 @@
       var npk=pkgOf(key);
       if(NAT && npk && Android.openNotifs){ var nr=el("button","srow flat"), nt=el("div","t"); nt.append(el("div",null,"Notifications"), el("div",null,"Turn off "+name+"’s notifications so it pulls you back less"));
         nr.append(nt, el("span","chev","›")); nr.onclick=function(){ try{ Android.openNotifs(npk); }catch(e){} }; k.appendChild(nr); }
+      var gv=goalOf(key), gm=gMode(key), gr=row("Daily limit", null, [["Off",0],["15 min",15],["30 min",30],["1 h",60],["2 h",120]], gv, "goal");
+      if(!gv) gr.appendChild(el("div","ssub2","Pick a time to see how much is left, or have "+name+" close when you reach it."));
+      else { var mr=row("When you reach it", null, [["Remind me",""],["Close it","flex"],["No extra","strict"]], gm, "goalMode");
+        mr.appendChild(el("div","ssub2", gm==="strict" ? name+" closes for the rest of the day at "+goalTxt(gv)+". You can’t add time or change it until tomorrow."
+          : gm==="flex" ? name+" closes at "+goalTxt(gv)+". You can add 15 min, just for that day."
+          : "The pause shows how much of your "+goalTxt(gv)+" is left. Nothing closes.")); }
       if(off){ var nv0=el("div","ssub2","You can still close parts of "+name+" below."); nv0.style.margin="0 0 12px"; if(partsOf(key).length) k.appendChild(nv0); return; }
       var d=delayOf(key), wr=row("When it pauses", null, [["Right away",0],["After 1 min",1],["3 min",3],["5 min",5]], d, "delay");
       wr.appendChild(el("div","ssub2", d ? "Use "+name+" freely for "+d+" min each hour, then the pause shows." : "The pause shows as soon as "+name+" opens."));
-      var gv=goalOf(key), gr=row("Daily goal", null, [["Off",0],["15 min",15],["30 min",30],["1 h",60]], gv, "goal");
-      gr.appendChild(el("div","ssub2", gv ? "The pause shows how much of your "+goalTxt(gv)+" is left today. You can still open "+name+"." : "Pick a time and the pause shows how much is left. Nothing closes."));
     }
     var lr=el("div","srow"), ll=el("div","lb","Pause length "), lv=el("b","val"); ll.appendChild(lv); lr.appendChild(ll);
     var own=p.seconds!==undefined;
@@ -1125,7 +1160,13 @@
     var before=eff(key,f), after=(v===undefined?S[f]:v);
     if(f==="delay"){ before=delayOf(key); after=v||0; v=v||undefined; }
     if(f==="pauseOff"){ before=pOff(key); after=!!v; }
-    if(f==="goal"){ setPer(key,"goal", v||undefined); save(); var b0=$("ownBox"); if(b0){ b0.innerHTML=""; drawOwn(key, name, b0); } return; }
+    if(f==="goal"||f==="goalMode"){ v=v||undefined;
+      var cg=goalOf(key), cm=gMode(key), ng=f==="goal"?(v||0):cg, nm=f==="goalMode"?(v||""):cm, R={"":0, flex:1, strict:2};
+      var easier = !!cg && R[cm]>0 && (!ng || ng>cg || R[nm]<R[cm]);
+      var gop={k:"per", key:key, f:f, v:v};
+      var done=function(){ applyOp(gop); save(); var b0=$("ownBox"); if(b0){ b0.innerHTML=""; drawOwn(key, name, b0); } };
+      if(!easier){ setPer(key,f,v); save(); var b1=$("ownBox"); if(b1){ b1.innerHTML=""; drawOwn(key, name, b1); } return; }
+      itemLoosen(key, name, "Type this to "+(f==="goal" ? (v ? "raise "+name+"’s daily limit to "+goalTxt(v) : "turn off "+name+"’s daily limit") : "make "+name+"’s daily limit easier"), done, gop); return; }
     var looser = f==="seconds" ? after<before : f==="letin"||f==="delay" ? after>before : f==="pauseOff" ? (after && !before) : (!!before && !after);
     var op={k:"per", key:key, f:f, v:v};
     function redo(){ var b=$("ownBox"); if(b){ b.innerHTML=""; drawOwn(key, name, b); } }
@@ -1240,6 +1281,56 @@
   function weekData(){ var d={}; if(NAT){ try{ d=JSON.parse(Android.week()||"{}"); }catch(e){ d={}; } } return d; }
   function weekSums(data, from, to){ var out={}; S.apps.forEach(function(a){ var pk=(S.pkgs||{})[slug(a)]||"", ms=0; for(var i=from;i<=to;i++){ var day=data[dayKey(Date.now()-i*864e5)]; if(day && pk && day[pk]) ms+=day[pk]; } out[a]=Math.round(ms/60000); }); return out; }
   function sumOf(o){ return Object.keys(o).reduce(function(t,k){ return t+o[k]; },0); }
+  // once a week: one small step to try for 3 days (adding the pause or a tighter rule, never a full block)
+  var TRY_MS=3*864e5;
+  function wkKeyNow(){ var sun=new Date(); sun.setDate(sun.getDate()-sun.getDay()); return dayKey(sun.getTime()); }
+  function tipIdea(){
+    var U=usage(), M=U.m||{}, add=null, tight=null, no=S.tipNo||{};
+    function fresh(sig){ return !(no[sig] && Date.now()-no[sig] < 28*864e5); }
+    if(U.src!=="none"){
+      if(!ALLAPPS){ try{ ALLAPPS=JSON.parse(Android.apps()); }catch(e){ ALLAPPS=[]; } }
+      var have={}; S.apps.forEach(function(a){ have[slug(a)]=1; var pk=(S.pkgs||{})[slug(a)]; if(pk) have[pk]=1; });
+      ALLAPPS.forEach(function(x){ var m=+M[x.pkg]||0; if(m<30 || have[x.pkg] || have[slug(x.label)] || !fresh("add:"+x.pkg)) return;
+        if(!add || m>add.m) add={kind:"add", pkg:x.pkg, name:x.label, key:"app:"+slug(x.label), m:m, sig:"add:"+x.pkg,
+          T:"Try pausing "+x.label+" for 3 days?", S:"It’s one of your most used apps, about "+spentTxt(m)+" a day. The pause only asks first, and you can still open it.", D:"pausing "+x.label}; });
+    }
+    S.apps.forEach(function(a){ var key="app:"+slug(a), pk=pkgOf(key), m=pk?(+M[pk]||0):0, t=null, sec=eff(key,"seconds")|0; if(m<15) return;
+      if(pOff(key)) t={f:"pauseOff", v:undefined, prev:true, T:"Turn the pause back on for "+a+" for 3 days?", S:"You use it about "+spentTxt(m)+" a day, and it opens with no pause right now.", D:"the pause back on "+a};
+      else if(delayOf(key)) t={f:"delay", v:undefined, prev:delayOf(key), T:"Pause "+a+" as soon as it opens, for 3 days?", S:"Right now you get "+delayOf(key)+" free min each hour first.", D:a+" pausing right away"};
+      else if(!goalOf(key) && m>=20){ var g=[60,30,15].filter(function(x){ return x<=m*0.75; })[0]||15; t={f:"goal", v:g, prev:undefined, T:"Try a "+goalTxt(g)+" daily goal on "+a+" for 3 days?", S:"You use it about "+spentTxt(m)+" a day. The pause shows what’s left, and nothing closes.", D:"a "+goalTxt(g)+" goal on "+a}; }
+      else if(sec<10){ var s2=Math.min(10,sec+5); t={f:"seconds", v:s2, prev:per(key).seconds, T:"Try a "+s2+" sec pause on "+a+" for 3 days?", S:"You use it about "+spentTxt(m)+" a day. A longer breath gives you more time to decide.", D:"a "+s2+" sec pause on "+a}; }
+      if(!t || !fresh(key+":"+t.f)) return; t.kind="per"; t.key=key; t.name=a; t.m=m; t.pkg=pk; t.sig=key+":"+t.f; if(!tight || m>tight.m) tight=t; });
+    return add && (!tight || add.m>tight.m) ? add : tight;
+  }
+  function renderTip(){
+    var c=$("tipCard"); if(!c) return; c.style.display="none"; if(!NAT) return;
+    if(!S.since){ S.since=Date.now(); save(); }
+    var T=S.trial; if(T){ if(Date.now()>=T.until) tipDone(c,T); return; }
+    if($("weekCard").style.display!=="none") return;
+    var wk=wkKeyNow(); if(S.tipSeen===wk || Date.now()-S.since<3*864e5) return;
+    var t=tipIdea(); if(!t) return;
+    $("tipT").textContent=t.T; $("tipS").textContent=t.S; $("tipYes").textContent="Try for 3 days"; $("tipNo").textContent="Not now"; c.style.display="";
+    $("tipNo").onclick=function(){ S.tipSeen=wk; S.tipNo=S.tipNo||{}; S.tipNo[t.sig]=Date.now(); save(); c.style.display="none"; };
+    $("tipYes").onclick=function(){ S.tipSeen=wk; var tr={kind:t.kind, key:t.key, name:t.name, D:t.D, from:Date.now(), until:Date.now()+TRY_MS, pkg:t.pkg||"", before:t.m};
+      if(t.kind==="add"){ if(!S.apps.some(function(a){ return slug(a)===slug(t.name); })) S.apps.push(t.name); S.pkgs=S.pkgs||{}; S.pkgs[slug(t.name)]=t.pkg; }
+      else { tr.f=t.f; tr.v=t.v; tr.prev=t.prev; if(t.f==="goal"){ tr.prevMode=per(t.key).goalMode; setPer(t.key,"goalMode",undefined); } setPer(t.key,t.f,t.v); }
+      S.trial=tr; save(); toast("Trying it until "+DN[new Date(tr.until).getDay()]); renderApps(); };
+  }
+  function tipDone(c, T){
+    var still = T.kind==="add" ? S.apps.some(function(a){ return slug(a)===slug(T.name); }) : JSON.stringify(per(T.key)[T.f])===JSON.stringify(T.v);
+    if(!still){ delete S.trial; save(); return; }
+    var data=weekData(), ms=0; if(T.pkg){ for(var i=0;i<=3;i++){ var d=data[dayKey(T.from+i*864e5)]; if(d && d[T.pkg]) ms+=d[T.pkg]; } }
+    var now=Math.round(ms/60000/3), b=+T.before||0, res="";
+    if(T.pkg && b) res = now<b*0.9 ? "About "+spentTxt(now)+" a day, down from "+spentTxt(b)+". " : now>b*1.1 ? "About "+spentTxt(now)+" a day, up from "+spentTxt(b)+". " : "About "+spentTxt(now)+" a day, about the same as before. ";
+    $("tipT").textContent="Your 3 days with "+T.D+" are done"; $("tipS").textContent=res+"Keep it?";
+    $("tipYes").textContent="Keep it"; $("tipNo").textContent="Go back"; c.style.display="";
+    $("tipYes").onclick=function(){ delete S.trial; save(); toast("Kept"); c.style.display="none"; };
+    $("tipNo").onclick=function(){ var key=T.key, op=T.kind==="add" ? rmOpOf(key) : {k:"per", key:key, f:T.f, v:T.prev};
+      function fin(){ delete S.trial; save(); renderApps(); }
+      if(T.kind!=="add" && T.f==="goal"){ setPer(key,"goal",undefined); if(T.prevMode) setPer(key,"goalMode",T.prevMode); return fin(); }
+      var ok=itemLoosen(key, T.name, "Type this to undo "+T.D, function(){ applyOp(op); }, op);
+      if(ok || (lv(key)!=="normal" && !blockOn() && !capLocked(key))) fin(); };
+  }
   function renderWeekCard(){ var c=$("weekCard"); if(!c) return; var show=false, sun=new Date(); sun.setDate(sun.getDate()-sun.getDay()); var wkKey=dayKey(sun.getTime());
     if(S.weekSeen!==wkKey){ var tot=sumOf(weekSums(weekData(),1,7)); if(tot>0){ show=true; $("weekCardS").textContent=spentTxt(tot)+" on your paused apps"; } }
     c.style.display=show?"":"none"; c.onclick=function(){ S.weekSeen=wkKey; save(); go("week"); }; }

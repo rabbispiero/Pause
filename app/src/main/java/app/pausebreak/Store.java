@@ -216,6 +216,22 @@ final class Store {
         return p != null && p.optBoolean("pauseOff", false);
     }
 
+    /** Today's daily limit for this app in ms, only when reaching it closes the app (0 = none). */
+    static long capMs(Context c, String slug) {
+        JSONObject p = per(c, slug);
+        if (p == null) return 0;
+        int g = p.optInt("goal", 0);
+        String m = p.optString("goalMode", "");
+        if (g <= 0 || !(m.equals("flex") || m.equals("strict"))) return 0;
+        int add = 0;
+        JSONObject a = state(c).optJSONObject("capAdd");
+        if (a != null && day().equals(a.optString("day"))) {
+            JSONObject am = a.optJSONObject("m");
+            if (am != null) add = Math.max(0, am.optInt("app:" + slug, 0));
+        }
+        return (g + add) * 60000L;
+    }
+
     /** Free minutes each hour before the pause shows. 0 means right away. */
     static int delay(Context c, String slug) {
         JSONObject p = per(c, slug);
