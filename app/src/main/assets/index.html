@@ -584,7 +584,17 @@
   function spentToday(key){ var pk=pkgOf(key); if(!pk) return 0; var d=weekData()[dayKey()]; return d && d[pk] ? Math.round(d[pk]/60000) : 0; }
   function capLocked(key){ return gMode(key)==="strict" && goalOf(key)>0 && spentToday(key) >= goalOf(key)+capAdded(key); }
   function limTxt(m){ return m%60 ? spentTxt(m) : goalTxt(m); }
-  function goalTxt(m){ return m>=60 ? (m===60?"1 hour":(m/60)+" hours") : m+" min"; }
+  function goalTxt(m){ if(m<60) return m+" min"; var h=Math.floor(m/60), r=m%60; return r ? h+" h "+r+" min" : (h===1?"1 hour":h+" hours"); }
+  // daily limit slider: 15 min to 3 h in 15-min steps
+  function goalSlider(value, onPick, onShow){
+    var w=el("div","sld plain"), r=el("input"); r.type="range"; r.min="0"; r.max="100"; r.step="any"; r.setAttribute("aria-label","Most time a day");
+    function pos(m){ return (Math.max(15,Math.min(180,m))-15)/165*100; } function val(p){ return Math.max(15,Math.min(180,Math.round((15+p*1.65)/15)*15)); }
+    var tk=el("div","ticks"); [["15 min",15],["1 h",60],["2 h",120],["3 h",180]].forEach(function(t){ var sp=el("span",null,t[0]); sp.style.left=pos(t[1])+"%"; tk.appendChild(sp); });
+    function set(v){ var p=pos(v); r.value=String(p); r.style.setProperty("--p", p+"%"); if(onShow) onShow(v); }
+    r.oninput=function(){ r.style.setProperty("--p", r.value+"%"); if(onShow) onShow(val(+r.value)); };
+    r.onchange=function(){ var v=val(+r.value); set(v); onPick(v, set); };
+    set(value); w.append(r,tk); return w;
+  }
   function quietNow(d){ d=d||new Date(); var q=S.quiet||{}; return ["night","morning"].some(function(k){ var w=q[k]; return w && w.on && inW({from:w.from,to:w.to,days:ALL}, d); }); }
   function opensInHour(id){ var now=Date.now(); return ((S.opens||{})[id]||[]).filter(function(t){ return now-t<3600e3; }).length; }
   function nth(n){ var s=["th","st","nd","rd"], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
@@ -1171,9 +1181,14 @@
     }
     body.appendChild(el("div","cap","Daily limit"));
     var k2=el("div","card"); body.appendChild(k2);
-    var gv=goalOf(key), gm=gMode(key), gr=segRow(k2, key, name, "Most time a day", [["Off",0],["15 min",15],["30 min",30],["1 h",60],["2 h",120]], gv, "goal");
-    if(!gv) gr.appendChild(el("div","ssub2","Pick a time to see how much is left, or have "+name+" close when you reach it."));
-    else { var mr=segRow(k2, key, name, "When you reach it", [["Remind me",""],["Close it","flex"],["No extra","strict"]], gm, "goalMode");
+    var gv=goalOf(key), gm=gMode(key), gt=el("div","srow flat"), gtt=el("div","t");
+    gtt.append(el("div",null,"Set a daily limit"), el("div",null, gv ? "The most time on "+name+" each day" : "See how much is left, or have "+name+" close when you reach it"));
+    var gtg=el("button","tog"+(gv?" on":"")); gtg.setAttribute("aria-label","Set a daily limit"); gtg.innerHTML="<i></i>"; gtg.onclick=function(){ change(key, name, "goal", gv?0:60); };
+    gt.append(gtt,gtg); k2.appendChild(gt);
+    if(gv){
+      var sr=el("div","srow"), sl=el("div","lb","Most time a day "), sv=el("b","val"); sl.appendChild(sv); sr.appendChild(sl);
+      sr.appendChild(goalSlider(gv, function(v, set){ if(v===goalOf(key)) return; change(key, name, "goal", v); if(goalOf(key)!==v) set(goalOf(key)||gv); }, function(v){ sv.textContent=goalTxt(v); }));
+      k2.appendChild(sr); var mr=segRow(k2, key, name, "When you reach it", [["Remind me",""],["Close it","flex"],["No extra","strict"]], gm, "goalMode");
       mr.appendChild(el("div","ssub2", gm==="strict" ? name+" closes for the rest of the day at "+goalTxt(gv)+". You can’t add time or change it until tomorrow."
         : gm==="flex" ? name+" closes at "+goalTxt(gv)+". You can add 15 min, just for that day."
         : "The pause shows how much of your "+goalTxt(gv)+" is left. Nothing closes.")); }
