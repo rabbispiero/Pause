@@ -480,6 +480,12 @@
   <button class="big acc" id="askYes"></button>
   <button class="big ghost" id="askNo" style="margin-top:10px">Never mind</button>
 </div></div>
+<div class="sheet" id="setSh"><div class="box" style="text-align:center">
+  <div style="font-size:44px;line-height:1">✓</div>
+  <div style="font-size:22px;font-weight:600;margin-top:8px">All set</div>
+  <div class="help" style="margin:8px 0 16px;font-size:15px" id="setTxt"></div>
+  <button class="big acc" id="setOk">OK</button>
+</div></div>
 <div class="sheet" id="hard"><div class="box">
   <div style="font-size:17px;font-weight:600" id="hardT">Type this to change it</div>
   <div class="help" style="margin:6px 0 0">Type every letter and number below. Spaces don't matter. One wrong letter and you start over.</div>
@@ -493,7 +499,7 @@
 (function(){
   var KEY = "pause.v1";
   var MOON_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>', CLOCK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
-  var LVN={normal:"Easy", hard:"Hard", strict:"Locked"}, ICONS={}, ALLAPPS=null, MORE_OPEN=false, MORE_KEY="";
+  var LVN={normal:"Easy", hard:"Hard", strict:"Locked"}, ICONS={}, ALLAPPS=null, MORE_OPEN=false, MORE_KEY="", JUST_ADDED="";
   var NAT = !!(window.Android && window.Android.save);
   var DEF = {apps:NAT?[]:["Instagram","YouTube"], sites:[], allow:{}, seconds:5, letin:10, log:{}, shuffle:true, grow:true, quiet:{night:{on:false,from:"22:00",to:"06:00"},morning:{on:false,from:"07:00",to:"07:30"},secs:10}, opens:{}, weekSeen:"", messages:["Remember why\nyou put it down."], block:null, hook:"", closed:{}, level:{}, hardCool:15, hardFrom:"09:00", hardTo:"21:00", pending:[], pkgs:{}, per:{}, parts:{}, pauseOff:false, delay:0, ideasOn:true, hist:{}, total:{p:0,nm:0}, lastPick:{}, ext:{}};
   function load(){ try{ var raw=localStorage.getItem(KEY); if(!raw && typeof Android!=="undefined" && Android.state){ try{ raw=Android.state()||null; if(raw) localStorage.setItem(KEY, raw); }catch(e){} } var s=JSON.parse(raw); return Object.assign({},DEF,s||{}); }catch(e){ return Object.assign({},DEF); } }
@@ -924,7 +930,7 @@
   var USAGE=null;
   // average minutes a day on each app over the last week: from Android when Usage access is on, otherwise what Pause It saw
   function usage(){ if(USAGE) return USAGE; try{ USAGE=JSON.parse(Android.usage()); }catch(e){ USAGE={src:"none",m:{}}; } return USAGE; }
-  function drawPick(){ fillPick($("pickList"), $("pickQ").value, function(added, key){ if(added) go("app/"+encodeURIComponent(key)); }); }
+  function drawPick(){ fillPick($("pickList"), $("pickQ").value, function(added, key){ if(added){ JUST_ADDED=key; go("app/"+encodeURIComponent(key)); } }); }
   function fillPick(box, qv, changed){
     box.innerHTML="";
     if(!NAT){ var e=document.createElement("div"); e.className="add"; var inp=document.createElement("input"); inp.placeholder="App name, like YouTube"; var b=document.createElement("button"); b.className="small"; b.textContent="Add";
@@ -1113,7 +1119,10 @@
     var omc=el("div","cap", key.indexOf("app:")===0 ? name+"’s pause" : "The pause"); mx.appendChild(omc);
     var om=el("div"); om.id="ownMore"; mx.appendChild(om); drawOwnMore(key, name, om);
     partsN.concat(lvlN).forEach(function(n){ mx.appendChild(n); });
-    var dn=el("button","big acc","Done"); dn.style.marginTop="22px"; dn.onclick=function(){ history.back(); }; body.appendChild(dn);
+    var dn=el("button","big acc","Done"); dn.style.marginTop="22px"; dn.onclick=function(){
+      if(JUST_ADDED===key && !pOff(key)){ JUST_ADDED=""; $("setTxt").textContent="Pause It is on for "+name+". Open "+name+" now to see it."; $("setSh").classList.add("on");
+        $("setOk").onclick=function(){ $("setSh").classList.remove("on"); history.back(); }; return; }
+      JUST_ADDED=""; history.back(); }; body.appendChild(dn);
 
     var rm=document.createElement("button"); rm.className="textbtn warn"; rm.textContent="Stop pausing "+name; body.appendChild(rm);
     rm.onclick=function(){ itemLoosen(key, name, "Type this to stop pausing "+name, function(){ applyOp(rmOpOf(key)); save(); toast(name+" removed"); history.back(); }, rmOpOf(key)); };
