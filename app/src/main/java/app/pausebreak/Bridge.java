@@ -100,6 +100,12 @@ final class Bridge {
         done();
     }
 
+    /** Close this page and go back to what was under it (the browser, after a closed website). */
+    @JavascriptInterface
+    public void back() {
+        done();
+    }
+
     @JavascriptInterface
     public void home() {
         a.startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));

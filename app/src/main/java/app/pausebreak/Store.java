@@ -256,6 +256,15 @@ final class Store {
         return false;
     }
 
+    /** On a break, or in this website's closed hours. */
+    static boolean siteClosed(Context c, String host) {
+        JSONObject s = state(c);
+        JSONObject b = s.optJSONObject("block");
+        if (b != null && b.optLong("until") > System.currentTimeMillis()) return true;
+        JSONObject cl = s.optJSONObject("closed");
+        return cl != null && closedNow(cl.optJSONArray("site:" + host));
+    }
+
     /** On a break, or in this app's closed hours. */
     static boolean appClosed(Context c, String slug) {
         JSONObject s = state(c);

@@ -121,7 +121,7 @@ public class GuardService extends AccessibilityService {
                 long now = System.currentTimeMillis();
                 if (type == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED && now - lastUrlCheck < 700) return;
                 lastUrlCheck = now;
-                checkSite(bar);
+                checkSite(pkg, bar);
             }
         }
     }
@@ -267,7 +267,10 @@ public class GuardService extends AccessibilityService {
         return c == ',' || c == '.' || c == ';';
     }
 
-    private void checkSite(String barId) {
+    private long siteHoldUntil = 0;
+
+    private void checkSite(String pkg, String barId) {
+        if (PauseActivity.showing || System.currentTimeMillis() < siteHoldUntil) return;
         String[] sites = Store.sites(this);
         Map<String, String> linked = Store.linkedSites(this);
         if (sites.length == 0 && linked.isEmpty()) return;
@@ -283,6 +286,7 @@ public class GuardService extends AccessibilityService {
         for (String s : sites) {
             if (s.isEmpty()) continue;
             if (host.equals(s) || host.endsWith("." + s)) {
+                if (Store.siteClosed(this, s)) { leaveSite(pkg, "site:" + s, "?site=" + Uri.encode(s)); return; }
                 if (System.currentTimeMillis() < Store.allowed(this, "site:" + s)) return;
                 show("site:" + s, "?site=" + Uri.encode(s));
                 return;
@@ -292,10 +296,28 @@ public class GuardService extends AccessibilityService {
         for (Map.Entry<String, String> e : linked.entrySet()) {
             String s = e.getKey();
             if (host.equals(s) || host.endsWith("." + s)) {
-                if (Store.appClosed(this, e.getValue())) show("site:" + s, "?app=" + Uri.encode(e.getValue()) + "&via=" + Uri.encode(s));
+                if (Store.appClosed(this, e.getValue())) leaveSite(pkg, "site:" + s, "?app=" + Uri.encode(e.getValue()) + "&via=" + Uri.encode(s));
                 return;
             }
         }
+    }
+
+    /**
+     * A closed website is on screen. Move the browser off it first (to a plain Google page in its own tab),
+     * then say until when. Otherwise the browser stays on the closed site and can't be used for anything else.
+     */
+    private void leaveSite(String pkg, final String key, final String q) {
+        siteHoldUntil = System.currentTimeMillis() + 2500;
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/"))
+                    .setPackage(pkg)
+                    .putExtra(android.provider.Browser.EXTRA_APPLICATION_ID, getPackageName())
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Exception e) {
+            performGlobalAction(GLOBAL_ACTION_BACK);
+        }
+        h.postDelayed(new Runnable() { public void run() { lastShownKey = ""; show(key, q); } }, 600);
     }
 
     /** While an app is open: pause again when the time you picked runs out, or when its free minutes are used. */

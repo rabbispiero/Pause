@@ -626,6 +626,7 @@
   function show(id){ ["pause","after","blocked"].forEach(function(s){ $(s).classList.toggle("on", s===id); }); }
 
   var params = new URLSearchParams(location.search);
+  var SITE_BLOCK = false; // the page is for a closed website
   var appParam = params.get("app"), siteParam = params.get("site"), partParam = params.get("part");
   function host(v){ return String(v||"").trim().toLowerCase().replace(/^[a-z]+:\/\//,"").replace(/^www\./,"").split(/[\/?#\s]/)[0]; }
   function today(){ var d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
@@ -652,6 +653,7 @@
 
   function runPause(p, site){
     var name = site || params.get("via") || appName(p), id = slug(p);
+    if(site || params.get("via")) SITE_BLOCK = true;
     if(!params.get("up") && !params.get("free")) countOpen(id);
     document.title = "Pause It · "+name;
     var key = (site?"site:":"app:")+(site||slug(p)), cl = S.closed[key];
@@ -701,6 +703,8 @@
     showBlocked(name, span(partWins(key,part)), null, {lbl:P[2]+" closed until", txt:["The rest of "+name, "is still open."], btn:"Back to "+name, go:back});
   }
 
+  // after a closed website, go back to the browser (now off that site), not the home screen
+  function leave(){ if(SITE_BLOCK && NAT && Android.back){ Android.back(); return true; } return fire("pause-home"); }
   function showBlocked(name, B, auto, part){
     var u = new Date(B.until), f = fmt(u), now = new Date();
     $("bTime").textContent = f.t;
@@ -715,8 +719,9 @@
     if(part){ $("bLbl").textContent=part.lbl; $("bApp").append(part.txt[0], document.createElement("br"), part.txt[1]); $("bHome").textContent=part.btn; }
     else { $("bLbl").textContent = auto ? name+" closed until" : "On a break until"; $("bApp").append(name+" has no open button", document.createElement("br"), "until then."); }
     var st=$("stars"); [[15,12],[82,18],[28,26],[74,10],[52,16],[10,36],[90,33]].forEach(function(p){ var i=document.createElement("i"); i.style.left=p[0]+"%"; i.style.top=p[1]+"%"; st.appendChild(i); });
-    $("bHome").onclick = part ? part.go : function(){ if(!fire("pause-home")) $("bNote").textContent = "You can close this page."; };
-    if(auto){ $("bNote").textContent = auto+". Going back home…"; setTimeout(function(){ if(!fire("pause-home")) $("bNote").textContent = auto+". You can close this page."; }, 4000); }
+    if(SITE_BLOCK && !part) $("bHome").textContent = "Back to browser";
+    $("bHome").onclick = part ? part.go : function(){ if(!leave()) $("bNote").textContent = "You can close this page."; };
+    if(auto){ $("bNote").textContent = auto+(SITE_BLOCK ? ". Going back…" : ". Going back home…"); setTimeout(function(){ if(!leave()) $("bNote").textContent = auto+". You can close this page."; }, 4000); }
     show("blocked");
   }
 
