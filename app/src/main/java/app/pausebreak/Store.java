@@ -52,13 +52,62 @@ final class Store {
         JSONObject s = state(c);
         JSONArray apps = s.optJSONArray("apps");
         JSONObject pkgs = s.optJSONObject("pkgs");
-        if (apps == null || pkgs == null) return out;
-        for (int i = 0; i < apps.length(); i++) {
+        if (apps != null && pkgs != null) for (int i = 0; i < apps.length(); i++) {
             String sl = slug(apps.optString(i));
             String pkg = pkgs.optString(sl, "");
             if (!pkg.isEmpty()) out.put(pkg, sl);
         }
+        // apps closed by a running mode, even ones that aren't on the pause list
+        for (JSONObject r : runs(c)) {
+            JSONArray ra = r.optJSONArray("apps");
+            if (ra == null) continue;
+            for (int i = 0; i < ra.length(); i++) {
+                JSONObject a = ra.optJSONObject(i);
+                if (a == null) continue;
+                String pkg = a.optString("p", "");
+                if (!pkg.isEmpty() && !out.containsKey(pkg)) out.put(pkg, slug(a.optString("n")));
+            }
+        }
         return out;
+    }
+
+    /** Modes running now (each has its own apps and end time). */
+    static java.util.List<JSONObject> runs(Context c) {
+        java.util.List<JSONObject> out = new java.util.ArrayList<>();
+        JSONArray rs = state(c).optJSONArray("runs");
+        if (rs == null) return out;
+        long now = System.currentTimeMillis();
+        for (int i = 0; i < rs.length(); i++) {
+            JSONObject r = rs.optJSONObject(i);
+            if (r != null && r.optLong("until") > now) out.add(r);
+        }
+        return out;
+    }
+
+    /** A running mode closes this app. */
+    static boolean inRun(Context c, String sl) {
+        for (JSONObject r : runs(c)) {
+            JSONArray ra = r.optJSONArray("apps");
+            if (ra == null) continue;
+            for (int i = 0; i < ra.length(); i++) {
+                JSONObject a = ra.optJSONObject(i);
+                if (a != null && slug(a.optString("n")).equals(sl)) return true;
+            }
+        }
+        return false;
+    }
+
+    /** The package of an app in a running mode, or "". */
+    private static String runPkg(Context c, String sl) {
+        for (JSONObject r : runs(c)) {
+            JSONArray ra = r.optJSONArray("apps");
+            if (ra == null) continue;
+            for (int i = 0; i < ra.length(); i++) {
+                JSONObject a = ra.optJSONObject(i);
+                if (a != null && slug(a.optString("n")).equals(sl)) return a.optString("p", "");
+            }
+        }
+        return "";
     }
 
     /** The website of a well-known app, so it can close when the app is closed. Keep in step with SITE_OF in index.html. */
@@ -108,7 +157,8 @@ final class Store {
 
     static String pkgFor(Context c, String slug) {
         JSONObject pkgs = state(c).optJSONObject("pkgs");
-        return pkgs == null ? "" : pkgs.optString(slug, "");
+        String p = pkgs == null ? "" : pkgs.optString(slug, "");
+        return p.isEmpty() ? runPkg(c, slug) : p;
     }
 
     static void allow(Context c, String key, long until) {
@@ -166,6 +216,13 @@ final class Store {
     static String appName(Context c, String sl) {
         JSONArray apps = state(c).optJSONArray("apps");
         if (apps != null) for (int i = 0; i < apps.length(); i++) if (slug(apps.optString(i)).equals(sl)) return apps.optString(i);
+        for (JSONObject r : runs(c)) {
+            JSONArray ra = r.optJSONArray("apps");
+            if (ra != null) for (int i = 0; i < ra.length(); i++) {
+                JSONObject a = ra.optJSONObject(i);
+                if (a != null && slug(a.optString("n")).equals(sl)) return a.optString("n");
+            }
+        }
         return sl.isEmpty() ? sl : Character.toUpperCase(sl.charAt(0)) + sl.substring(1);
     }
 
@@ -281,11 +338,12 @@ final class Store {
         return cl != null && closedNow(cl.optJSONArray("site:" + host));
     }
 
-    /** On a break, or in this app's closed hours. */
+    /** On a break, in a running mode that closes it, or in this app's closed hours. */
     static boolean appClosed(Context c, String slug) {
         JSONObject s = state(c);
         JSONObject b = s.optJSONObject("block");
         if (b != null && b.optLong("until") > System.currentTimeMillis()) return true;
+        if (inRun(c, slug)) return true;
         JSONObject cl = s.optJSONObject("closed");
         return cl != null && closedNow(cl.optJSONArray("app:" + slug));
     }
