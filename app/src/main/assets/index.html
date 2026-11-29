@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 108 108%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%2724%27 y1=%2724%27 x2=%2784%27 y2=%2784%27 gradientUnits=%27userSpaceOnUse%27%3E%3Cstop offset=%270%27 stop-color=%27%2334D399%27/%3E%3Cstop offset=%271%27 stop-color=%27%233B82F6%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%27108%27 height=%27108%27 rx=%2724%27 fill=%27%23F4F6FB%27/%3E%3Ccircle cx=%2754%27 cy=%2754%27 r=%2730%27 fill=%27%23E2E7F2%27/%3E%3Cpath d=%27M54 54V24A30 30 0 1 1 24 54z%27 fill=%27url(%23g)%27/%3E%3Ccircle cx=%2754%27 cy=%2754%27 r=%277%27 fill=%27%23F4F6FB%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@200;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@200;400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{--bg:#0D1226;--card:#161D38;--line:#232C4C;--seg:#1F2847;--glow:#6EE7D2;--acc:#3FCFB7;--sub:#8792B3;--off:#2E3858;--fg:#fff;--trk:#1F2847;--heroc:#1A2348;--hero1:#1B2650;--hero2:#141B36;--bdr:rgba(255,255,255,.06)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -286,6 +286,37 @@
   html.day .stars{display:none}
   html.day .warn{color:#D64545}
   html.day .toast{background:#141A2E;color:#fff}
+  /* pause screen after the breath: the time choice comes first */
+  html #after.screen{--a1:#103c35;--a2:#14294a;--a3:#3a2418;--a4:#171a23;--afg:#f2f2f7;--asub:#a9aec0;--apaper:#171a23;--at5:#13352e;--at10:#25224a;--at15:#3a2a1a;--at30:#3d1f25;--ateal:#17a589;
+    background:linear-gradient(170deg,var(--a1) 0%,var(--a2) 38%,var(--a3) 70%,var(--a4) 100%);color:var(--afg);font-family:Nunito,system-ui,sans-serif;justify-content:stretch;align-items:stretch;overflow:hidden;padding-top:max(24px,env(safe-area-inset-top))}
+  html.day #after.screen{--a1:#bfeee0;--a2:#c9e4ff;--a3:#ffe3cf;--a4:#fffaf4;--afg:#1b1d33;--asub:#5a5f75;--apaper:#fffaf4;--at5:#d7f4ec;--at10:#ecebff;--at15:#fff0e0;--at30:#ffe7ea}
+  html #after.screen::before{display:none}
+  html #after.screen .aorb{position:absolute;border-radius:50%;pointer-events:none;animation:abreathe 6s ease-in-out infinite;z-index:0}
+  html #after.screen .a1{top:8%;right:-40px;width:220px;height:220px;background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.45) 0%,#ffb36b 45%,rgba(255,143,143,0) 72%);opacity:.6}
+  html #after.screen .a2{top:28%;left:-60px;width:180px;height:180px;background:radial-gradient(circle,#7b6cf6 0%,rgba(123,108,246,0) 70%);opacity:.28;animation-direction:reverse}
+  @keyframes abreathe{0%,100%{transform:scale(.9)}50%{transform:scale(1.08)}}
+  @media (prefers-reduced-motion:reduce){html #after.screen .aorb{animation:none}}
+  html #after.screen>.inner{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;width:100%;max-width:440px;margin:0 auto;padding:0}
+  html #after.screen .atop{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px}
+  html #after.screen .abot{display:flex;flex-direction:column;gap:8px;padding-top:16px}
+  html #after.screen #afterImg{position:relative;inset:auto;display:none;height:140px;border-radius:22px;background:none center/cover;margin-bottom:4px}
+  html #after.screen .apill{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;background:var(--apaper);border-radius:999px;padding:5px 14px 5px 5px;font-weight:700;font-size:15px}
+  html #after.screen .apill .aic{width:26px;height:26px;min-width:26px;border-radius:50%;font-size:13px;margin:0}
+  html #after.screen .aup{text-align:center;font-size:17px;font-weight:700;color:var(--asub);margin:6px 0 0}
+  html #after.screen .aq{text-align:center;font-size:26px;font-weight:800;line-height:1.15;letter-spacing:-.3px;margin:6px 0 4px}
+  html #after.screen .times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  html #after.screen .times button{font:800 24px Nunito,system-ui,sans-serif;color:var(--afg);border:0;border-radius:24px;height:84px;padding:0;box-shadow:none}
+  html #after.screen .times .t5{background:var(--at5)} html #after.screen .times .t10{background:var(--at10)} html #after.screen .times .t15{background:var(--at15)} html #after.screen .times .t30{background:var(--at30)}
+  html #after.screen .anever{background:none;border:0;color:var(--afg);font:700 20px Nunito,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;padding:10px;align-self:center}
+  html #after.screen .note{margin-top:0;color:var(--afg)}
+  html #after.screen .astats{display:flex;gap:10px}
+  html #after.screen .astat{flex:1;background:var(--apaper);border-radius:16px;padding:8px 12px}
+  html #after.screen .astat b{display:block;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+  html #after.screen .astat span{font-size:13px;color:var(--asub)}
+  html #after.screen .goal{margin:0;max-width:none} html #after.screen .goal span{font-size:13px;color:var(--asub)}
+  html #after.screen .idea{display:flex;align-items:center;gap:10px;margin:0;background:var(--at5);border:0;color:var(--afg);border-radius:16px;padding:8px 12px;font-size:14px;font-weight:600}
+  html #after.screen .idea .ic{width:26px;height:26px;border-radius:50%;background:var(--ateal);display:grid;place-items:center;flex:none}
+  html #after.screen .idea svg{width:16px;height:16px;stroke:#fff}
 </style>
 </head>
 <body>
@@ -309,17 +340,25 @@
 
 <!-- 2. after the pause -->
 <section id="after" class="screen">
-  <div id="afterImg"></div>
+  <div class="aorb a1" aria-hidden="true"></div><div class="aorb a2" aria-hidden="true"></div>
   <div class="inner">
-    <p id="msg" class="serif"></p>
-    <div class="today" id="today" style="display:none"><b id="todayN"></b><span id="todayL"></span></div>
-    <div class="opn" id="opens" style="display:none"></div>
-    <div class="goal" id="goal" style="display:none"><div class="bar"><i id="goalBar"></i></div><span id="goalT"></span></div>
-    <div class="idea" id="idea" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 6-14 15-14 0 9-6 15-14 15"/><path d="M5 19l7-7"/></svg><span id="ideaT"></span></div>
-    <button class="pill glass wide" id="never">Never mind</button>
-    <div class="optl" id="openL">Or open it for</div>
-    <div class="times" id="times"><button class="pill glass" data-m="5">5 min</button><button class="pill glass" data-m="10">10 min</button><button class="pill glass" data-m="15">15 min</button><button class="pill glass" data-m="30">30 min</button></div>
-    <div class="note" id="afterNote"></div>
+    <div class="atop">
+      <div id="afterImg"></div>
+      <span class="apill" id="aPill"><span id="aName"></span></span>
+      <div class="aup" id="msg" style="display:none"></div>
+      <p class="aq" id="aQ"></p>
+      <div class="times" id="times"><button class="t5" data-m="5">5 min</button><button class="t10" data-m="10">10 min</button><button class="t15" data-m="15">15 min</button><button class="t30" data-m="30">30 min</button></div>
+      <button class="anever" id="never">Never mind</button>
+      <div class="note" id="afterNote"></div>
+    </div>
+    <div class="abot">
+      <div class="astats" id="aStats" style="display:none">
+        <div class="astat" id="opens" style="display:none"><b id="opensN"></b><span>open today</span></div>
+        <div class="astat" id="today" style="display:none"><b id="todayN"></b><span>used today</span></div>
+      </div>
+      <div class="goal" id="goal" style="display:none"><div class="bar"><i id="goalBar"></i></div><span id="goalT"></span></div>
+      <div class="idea" id="idea" style="display:none"><span class="ic" id="ideaIc"></span><span id="ideaT"></span></div>
+    </div>
   </div>
 </section>
 
@@ -679,6 +718,8 @@
   function durTxt(m){ m=Math.max(0,Math.round(m)); if(m<60) return m+" min"; var h=m/60; return (h>=10?Math.round(h):Math.round(h*10)/10)+" h"; }
   function spentTxt(m){ return m>=60 ? Math.floor(m/60)+" h "+(m%60)+" min" : m+" min"; }
   function idOf(key){ return key.indexOf("app:")===0 ? key.slice(4) : slug(key.slice(5)); }
+  var CHAT_PKGS=["com.whatsapp","com.whatsapp.w4b","org.telegram.messenger","com.facebook.orca","com.google.android.apps.messaging","com.samsung.android.messaging","org.thoughtcrime.securesms","com.discord","jp.naver.line.android","com.viber.voip","com.snapchat.android"];
+  var PHONE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>', LEAF_SVG='<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 6-14 15-14 0 9-6 15-14 15"/><path d="M5 19l7-7"/></svg>';
   var IDEAS=["Go for a 5 minute walk","Drink a glass of water","Stretch for one minute","Learn something for 2 minutes","Text someone you love","Read one page of a book","Step outside for fresh air","Tidy one small thing","Write down one thing you’re grateful for","Take three slow breaths"];
   // a global setting getting easier: only blocked during a block
   function globalLoosen(fn){ if(blockOn()){ toast("Locked until "+untilTxt()); return false; } fn(); save(); return true; }
@@ -826,20 +867,23 @@
   window.__left=function(){ if(!FLOW || FLOW.opened || FLOW.no) return; FLOW.no=true; FLOW.auto=true; markNever(FLOW.id); };
   function afterPause(name,id,site,key){
     var up=!!params.get("up"), free=parseInt(params.get("free"),10)||0, last=+S.lastPick[id]||0;
-    var msgs = effMsgs(key).filter(function(m){ return m.trim(); });
-    $("msg").textContent = free ? (free===1 ? "Your free minute\nis up." : "Your "+free+" free minutes\nare up.")
-                         : up ? (last ? "Your "+last+" minutes\nare up." : "Your time\nis up.") : (pick(msgs) || "");
-    var spent = parseInt(params.get("spent"),10);
-    if(!site && spent>=0){ $("todayN").textContent=spentTxt(spent); $("todayL").textContent="on "+name+" today"; $("today").style.display=""; }
-    if(OPENS_TODAY){ $("opens").textContent="Your "+nth(OPENS_TODAY)+" time opening "+name+" today"; $("opens").style.display=""; }
+    var upMsg = free ? (free===1 ? "Your free minute is up" : "Your "+free+" free minutes are up") : up ? (last ? "Your "+last+" minutes are up" : "Your time is up") : "";
+    $("msg").textContent=upMsg; $("msg").style.display = upMsg ? "" : "none";
+    $("aQ").textContent = upMsg ? "Need more time on "+name+"?" : "How long do you need "+name+"?";
+    var pl=$("aPill"), oi=pl.querySelector(".aic"); if(oi) oi.remove(); pl.insertBefore(iconFor(name, site?"":pkgOf(key)), $("aName")); $("aName").textContent=name;
+    var spent = parseInt(params.get("spent"),10), hasStat=false;
+    if(!site && spent>=0){ $("todayN").textContent=spentTxt(spent); $("today").style.display=""; hasStat=true; }
+    if(OPENS_TODAY){ $("opensN").textContent=nth(OPENS_TODAY); $("opens").style.display=""; hasStat=true; }
+    $("aStats").style.display = hasStat ? "" : "none";
     var gl=goalOf(key)+(closesAt(key)?capAdded(key):0), gw=closesAt(key)?"limit":"goal"; if(!site && spent>=0 && gl){ var over=spent>=gl; $("goalBar").style.width=Math.max(2,Math.min(100,Math.round(spent/gl*100)))+"%"; $("goal").classList.toggle("over",over);
       $("goalT").textContent = over ? "You’re past your "+goalTxt(gl)+" today" : spentTxt(gl-spent)+" left of your "+limTxt(gl)+" "+gw; $("goal").style.display=""; }
-    if(S.ideasOn!==false && !up && !free){ $("ideaT").textContent="Instead: "+IDEAS[Math.floor(Math.random()*IDEAS.length)].replace(/^./,function(c){return c.toLowerCase();}); $("idea").style.display=""; }
+    if(S.ideasOn!==false && !up && !free){ var chat=!site && CHAT_PKGS.indexOf(pkgOf(key)||"")>=0;
+      $("ideaIc").innerHTML = chat ? PHONE_SVG : LEAF_SVG;
+      $("ideaT").textContent = chat ? "Call someone instead" : IDEAS[Math.floor(Math.random()*IDEAS.length)]+" instead"; $("idea").style.display=""; }
     $("never").textContent = (up||free) ? "Close "+name : "Never mind";
-    $("openL").textContent = (up||free) ? "Or stay for" : "Or open "+name+" for";
     var chips=[].slice.call($("times").children);
     chips.forEach(function(c){ c.style.display = (up||free) && c.dataset.m==="30" ? "none" : ""; });
-    listPics(ownPics(key)?key:"").then(function(list){ var p=pick(list); if(p){ $("afterImg").style.backgroundImage = "url("+URL.createObjectURL(p.blob)+")"; } show("after"); });
+    listPics(ownPics(key)?key:"").then(function(list){ var p=pick(list); if(p){ $("afterImg").style.backgroundImage = "url("+URL.createObjectURL(p.blob)+")"; $("afterImg").style.display="block"; } show("after"); });
     $("never").onclick = function(){ if(!FLOW.no){ FLOW.no=true; markNever(id); } FLOW.auto=false; delete S.ext[id]; save(); if(fire("pause-home")) { $("afterNote").textContent = "Good choice."; } else { $("afterNote").textContent = "Good choice. You can close this page."; } };
     chips.forEach(function(c){ c.onclick=function(){ var mins=+c.dataset.m; S.lastPick[id]=mins;
       if(up||free) S.ext[id]={n:EXT_K+1, t:Date.now()}; else delete S.ext[id];
