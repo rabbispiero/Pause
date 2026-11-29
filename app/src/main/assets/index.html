@@ -74,6 +74,17 @@
   .appnums{display:flex;gap:30px;padding:16px 20px!important}
   .appnums .n{font-size:28px;font-weight:300;line-height:1}
   .appnums .l{font-size:13px;color:var(--sub);margin-top:6px}
+  .astat{padding:16px 20px!important} .astat .appnums{padding:0!important;margin:12px 0 0}
+  .astat .ah{font-size:12px;color:var(--sub);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+  .astat .ah2{margin-top:22px}
+  .wchart{display:flex;align-items:flex-end;gap:8px;height:130px;margin:12px 0 0}
+  .wchart>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+  .wchart i{display:block;width:100%;max-width:26px;border-radius:7px;background:var(--acc);opacity:.5}
+  .wchart i.z{background:var(--trk);opacity:1}
+  .wchart .td i{opacity:1}
+  .wchart b{font-size:11px;font-weight:500;color:var(--sub);margin-bottom:4px;white-space:nowrap}
+  .wchart span{font-size:12px;color:var(--sub);margin-top:6px} .wchart .td span{color:var(--fg);font-weight:600}
+  .astat .wsum{font-size:13px;color:var(--sub);margin-top:12px}
   .ssub2{font-size:13px;color:var(--sub);margin-top:8px}
   /* blocked */
   #blocked .lbl{letter-spacing:3px;opacity:.6;font-size:18px;font-weight:500}
@@ -1117,6 +1128,26 @@
   }
 
   // one app: closed hours and how locked
+  // stats at the top of an app's page: today, then a bar for each of the last 7 days
+  function shortMin(m){ return m>=60 ? Math.floor(m/60)+"h"+(m%60?" "+(m%60)+"m":"") : m+"m"; }
+  function appStats(key){
+    var id=idOf(key), pk=key.indexOf("app:")===0 ? pkgOf(key) : "", data=pk ? weekData() : {}, card=el("div","card astat");
+    var h0=S.hist[dayKey()]||{n:{},nm:{}}, tp=(h0.n||{})[id]||0, tn=(h0.nm||{})[id]||0;
+    var mins=[]; for(var i=6;i>=0;i--){ var day=data[dayKey(Date.now()-i*864e5)]; mins.push(Math.round(((day&&day[pk])||0)/60000)); }
+    var nb=el("div","appnums"), a=el("div"), b=el("div");
+    a.append(el("div","n",String(tn)), el("div","l","said no")); b.append(el("div","n",String(tp)), el("div","l",tp===1?"pause":"pauses")); nb.append(a,b);
+    if(pk){ var c=el("div"); c.append(el("div","n",shortMin(mins[6])), el("div","l","used")); nb.appendChild(c); }
+    card.append(el("div","ah","Today"), nb);
+    if(pk){
+      card.appendChild(el("div","ah ah2","Last 7 days"));
+      var max=Math.max.apply(null,mins), ch=el("div","wchart"), DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+      mins.forEach(function(m,j){ var col=el("div",j===6?"td":null), bar=el("i",m?null:"z"); bar.style.height=(m ? Math.max(6, Math.round(m/max*96)) : 4)+"px";
+        if(m) col.appendChild(el("b",null,shortMin(m))); col.append(bar, el("span",null,j===6?"Today":DN[new Date(Date.now()-(6-j)*864e5).getDay()])); ch.appendChild(col); });
+      card.appendChild(ch);
+      var wk=weekOf(id), tot=mins.reduce(function(x,y){ return x+y; },0);
+      card.appendChild(el("div","wsum",spentTxt(tot)+" this week · said no "+wk.no+(wk.no===1?" time":" times")));
+    }
+    return card; }
   function drawApp(key){
     var body=$("appBody"); body.innerHTML="";
     var name=nameOf(key), L=lv(key), cl=S.closed[key]||[];
@@ -1124,8 +1155,7 @@
     if(!isSite && !S.apps.some(function(a){ return "app:"+slug(a)===key; }) || isSite && (S.sites||[]).indexOf(key.slice(5))<0){ var g=document.createElement("div"); g.className="empty"; g.textContent="This one isn't paused any more."; body.appendChild(g); return; }
     var hd=document.createElement("div"); hd.className="head"; var b=document.createElement("b"); b.textContent=name; hd.append(iconFor(name,pkgOf(key)),b); body.appendChild(hd);
     var w0=cl[0]?JSON.parse(JSON.stringify(cl[0])):{from:"22:00",to:"07:00",days:ALL.slice()}, hasHours=cl.length>0, lvl=L;
-    var wk=weekOf(idOf(key)), nb=el("div","card appnums"), n1=el("div"), n2=el("div");
-    n1.append(el("div","n",String(wk.p)), el("div","l",(wk.p===1?"pause":"pauses")+" this week")); n2.append(el("div","n",String(wk.no)), el("div","l","said no this week")); nb.append(n1,n2); body.appendChild(nb);
+    body.appendChild(appStats(key));
     if(MORE_KEY!==key){ MORE_OPEN=false; MORE_KEY=key; }
     var ob=el("div"); ob.id="ownBox"; body.appendChild(ob); drawOwn(key, name, ob);
     var m0=body.children.length;
