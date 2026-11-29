@@ -34,8 +34,10 @@
   #afterImg{position:absolute;inset:0;background:linear-gradient(160deg,#2A3A6B,#0D1226 70%);background-size:cover;background-position:center}
   #after::before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(13,18,38,0) 8%,rgba(13,18,38,.9) 34%,rgba(13,18,38,.9) 76%,rgba(13,18,38,.55));z-index:1}
   #after>.inner{position:relative;z-index:2;padding:0 4px}
-  .goal{margin-top:12px;max-width:300px} .goal .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden} .goal .bar i{display:block;height:100%;width:100%;background:#F5C26B;border-radius:3px} .goal span{display:block;font-size:14px;margin-top:7px;opacity:.9}
+  .goal{margin-top:12px;max-width:300px} .goal .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden} .goal .bar i{display:block;height:100%;width:100%;background:var(--acc);border-radius:3px;transition:width .4s} .goal.over .bar i{background:#F5C26B} .goal span{display:block;font-size:14px;margin-top:7px;opacity:.9}
   html.day .goal .bar{background:rgba(13,18,38,.1)}
+  .opn{font-size:15px;opacity:.85;margin-top:10px}
+  .ublk{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)} .ublk .t{flex:1;min-width:0} .ublk .t div:first-child{font-size:15px;font-weight:600} .ublk .t div+div{font-size:13px;color:var(--sub);margin-top:2px}
   .ptag{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:6px 12px;border-radius:14px;background:rgba(255,255,255,.08);color:#C9D1E6;font-size:14px} .ptag svg{width:15px;height:15px}
   html.day .ptag{background:rgba(13,18,38,.06);color:#5B6585}
   .recapcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:inherit;border:0;cursor:pointer;padding:16px} .recapcard svg{width:22px;height:22px;color:var(--glow);flex:none} .recapcard .tx{flex:1} .recapcard b{display:block;font-size:16px;font-weight:600} .recapcard span.s{font-size:13px;color:var(--sub)}
@@ -267,7 +269,7 @@
     </svg>
     <div class="num"><b id="count">3</b><span>SECONDS</span></div>
   </div>
-  <div class="breath serif">One slow breath</div>
+  <div class="breath serif" id="breathT">Breathe in</div>
   <div class="muted" id="before">before Instagram</div>
   <div class="ptag" id="pTag" style="display:none"></div>
 </section>
@@ -278,7 +280,8 @@
   <div class="inner">
     <p id="msg" class="serif"></p>
     <div class="today" id="today" style="display:none"><b id="todayN"></b><span id="todayL"></span></div>
-    <div class="goal" id="goal" style="display:none"><div class="bar"><i></i></div><span id="goalT"></span></div>
+    <div class="opn" id="opens" style="display:none"></div>
+    <div class="goal" id="goal" style="display:none"><div class="bar"><i id="goalBar"></i></div><span id="goalT"></span></div>
     <div class="idea" id="idea" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 6-14 15-14 0 9-6 15-14 15"/><path d="M5 19l7-7"/></svg><span id="ideaT"></span></div>
     <button class="pill glass wide" id="never">Never mind</button>
     <div class="optl" id="openL">Or open it for</div>
@@ -312,7 +315,7 @@
   <button class="card recapcard" id="weekCard" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><div class="tx"><b>Your week is ready</b><span class="s" id="weekCardS"></span></div><span class="chev">›</span></button>
   <div class="card hero" id="hero" role="button" tabindex="0" aria-label="See your numbers" style="cursor:pointer">
     <svg class="ring2" viewBox="0 0 64 64"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><circle cx="32" cy="32" r="28" style="fill:var(--trk)"/><path d="M32 32V4a28 28 0 1 1-28 28z" fill="url(#hg)"/><circle cx="32" cy="32" r="7" style="fill:var(--heroc)"/></svg>
-    <div class="nums"><div><div class="n" id="heroN">0</div><div class="l" id="heroL">pauses</div></div><div><div class="n" id="heroS">0</div><div class="l">said no</div></div></div>
+    <div class="nums"><div><div class="n" id="heroN">0</div><div class="l" id="heroL">said no</div></div><div><div class="n" id="heroS">0</div><div class="l" id="heroSL">pauses</div></div></div>
     <span class="chev" style="margin-left:auto">›</span>
   </div>
   <div class="card" id="breakOn" style="display:none;padding:16px;margin-bottom:6px;border:1px solid var(--glow)">
@@ -486,7 +489,7 @@
   var MOON_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>', CLOCK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
   var LVN={normal:"Easy", hard:"Hard", strict:"Locked"}, ICONS={}, ALLAPPS=null;
   var NAT = !!(window.Android && window.Android.save);
-  var DEF = {apps:NAT?[]:["Instagram","YouTube"], sites:[], allow:{}, seconds:3, letin:10, log:{}, shuffle:true, grow:true, quiet:{night:{on:false,from:"22:00",to:"06:00"},morning:{on:false,from:"07:00",to:"07:30"},secs:10}, opens:{}, weekSeen:"", messages:["Remember why\nyou put it down."], block:null, hook:"", closed:{}, level:{}, hardCool:15, hardFrom:"09:00", hardTo:"21:00", pending:[], pkgs:{}, per:{}, parts:{}, pauseOff:false, delay:0, ideasOn:true, hist:{}, total:{p:0,nm:0}, lastPick:{}};
+  var DEF = {apps:NAT?[]:["Instagram","YouTube"], sites:[], allow:{}, seconds:5, letin:10, log:{}, shuffle:true, grow:true, quiet:{night:{on:false,from:"22:00",to:"06:00"},morning:{on:false,from:"07:00",to:"07:30"},secs:10}, opens:{}, weekSeen:"", messages:["Remember why\nyou put it down."], block:null, hook:"", closed:{}, level:{}, hardCool:15, hardFrom:"09:00", hardTo:"21:00", pending:[], pkgs:{}, per:{}, parts:{}, pauseOff:false, delay:0, ideasOn:true, hist:{}, total:{p:0,nm:0}, lastPick:{}, ext:{}};
   function load(){ try{ var raw=localStorage.getItem(KEY); if(!raw && typeof Android!=="undefined" && Android.state){ try{ raw=Android.state()||null; if(raw) localStorage.setItem(KEY, raw); }catch(e){} } var s=JSON.parse(raw); return Object.assign({},DEF,s||{}); }catch(e){ return Object.assign({},DEF); } }
   function save(){ var j=JSON.stringify(S); try{ localStorage.setItem(KEY, j); }catch(e){} if(NAT){ try{ Android.save(j); }catch(e){} } }
   var S = load();
@@ -494,7 +497,7 @@
   var $ = function(id){ return document.getElementById(id); };
   function applyLook(){ var day=S.look!=="night"; document.documentElement.classList.toggle("day", day); var m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute("content", day?"#F4F6FB":"#0D1226"); if(NAT){ try{ Android.look(day?"day":"night"); }catch(e){} } }
   applyLook();
-  S.closed=S.closed||{}; S.level=S.level||{}; S.per=S.per||{}; S.parts=S.parts||{}; S.hist=S.hist||{}; S.total=S.total||{p:0,nm:0}; S.lastPick=S.lastPick||{};
+  S.closed=S.closed||{}; S.level=S.level||{}; S.per=S.per||{}; S.parts=S.parts||{}; S.hist=S.hist||{}; S.total=S.total||{p:0,nm:0}; S.lastPick=S.lastPick||{}; S.ext=S.ext||{};
   if(S.strict){ Object.keys(S.strict).forEach(function(k){ var w=S.strict[k]; if(w&&w.from){ S.closed[k]=(S.closed[k]||[]).concat([{from:w.from,to:w.to,days:[0,1,2,3,4,5,6]}]); } if(w) S.level[k]="strict"; }); delete S.strict; }
   if(S.pending && S.pending.some(function(p){ return !p.op || !p.op.k || ["rm","set","hardCfg","per"].indexOf(p.op.k)<0; })) S.pending=[];
   S.pending=(S.pending||[]).filter(function(p){ return p.op.k!=="hardCfg"; }); delete S.waitH;
@@ -577,28 +580,30 @@
   // an item getting easier, by its level
   function itemLoosen(key, name, what, fn, op){
     var L=lv(key);
-    if(L==="strict"){ toast(name+" is Locked"); return false; }
     if(blockOn()){ toast("Locked until "+untilTxt()); return false; }
+    if(L==="strict"){ hardGate(what, Object.assign({}, op, {lk:1}), LOCK_MIN); return false; }
     if(L==="hard"){ hardGate(what, op); return false; }
     fn(); return true;
   }
   // Hard path: only in the allowed hours, then the code, then a cool-off before it happens
   function inDay(now){ now=now||new Date(); var m=now.getHours()*60+now.getMinutes(), a=mins(S.hardFrom), b=mins(S.hardTo); return a<b ? (m>=a && m<b) : (m>=a || m<b); }
-  function hardGate(what, op){
+  var LOCK_MIN=3*24*60; // Locked: making it easier waits 3 days
+  function leftTxt(m){ m=Math.max(0,Math.ceil(m)); if(m<120) return m+" min"; if(m<48*60) return Math.round(m/60)+" h"; var d=Math.round(m/1440); return d+(d===1?" day":" days"); }
+  function hardGate(what, op, cool){
     op=JSON.parse(JSON.stringify(op));
     if(!inDay()) return toast("Hard changes only "+t12(S.hardFrom)+" to "+t12(S.hardTo));
     if((S.pending||[]).some(function(p){ return JSON.stringify(p.op)===JSON.stringify(op); })) return toast("Already waiting");
     hardType(what, function(){
-      var c=+S.hardCool||15;
+      var c=cool||+S.hardCool||15;
       S.pending=(S.pending||[]).concat([{op:op, desc:what.replace(/^Type this to /,""), due:Date.now()+c*60000}]); save();
-      toast("Happens in "+c+" min"); if(window.__rerender) window.__rerender();
+      toast("Happens in "+leftTxt(c)); if(window.__rerender) window.__rerender();
     });
   }
   function applyOp(op){
-    if(op.k==="rm"){ if(lv(op.key)==="strict") return; if(op.kind==="app") S.apps=S.apps.filter(function(x){ return slug(x)!==slug(op.v); }); else S.sites=(S.sites||[]).filter(function(x){ return x!==op.v; }); delete S.closed[op.key]; delete S.level[op.key]; delete S.per[op.key]; delete S.parts[op.key]; dropScope(op.key); }
-    if(op.k==="set"){ if(lv(op.key)==="strict") return; if(op.closed.length) S.closed[op.key]=op.closed; else delete S.closed[op.key]; if(op.level==="normal") delete S.level[op.key]; else S.level[op.key]=op.level;
+    if(op.k==="rm"){ if(lv(op.key)==="strict" && !op.lk) return; if(op.kind==="app") S.apps=S.apps.filter(function(x){ return slug(x)!==slug(op.v); }); else S.sites=(S.sites||[]).filter(function(x){ return x!==op.v; }); delete S.closed[op.key]; delete S.level[op.key]; delete S.per[op.key]; delete S.parts[op.key]; dropScope(op.key); }
+    if(op.k==="set"){ if(lv(op.key)==="strict" && !op.lk) return; if(op.closed.length) S.closed[op.key]=op.closed; else delete S.closed[op.key]; if(op.level==="normal") delete S.level[op.key]; else S.level[op.key]=op.level;
       if(op.parts!==undefined){ if(Object.keys(op.parts).length) S.parts[op.key]=op.parts; else delete S.parts[op.key]; } }
-    if(op.k==="per"){ if(lv(op.key)==="strict") return; setPer(op.key, op.f, op.v); }
+    if(op.k==="per"){ if(lv(op.key)==="strict" && !op.lk) return; setPer(op.key, op.f, op.v); }
   }
   // due changes happen on their own; they wait while a block is on
   function applyDue(){ if(blockOn()) return false; var now=Date.now(), keep=[], did=false; (S.pending||[]).forEach(function(p){ if(p.due<=now){ applyOp(p.op); did=true; } else keep.push(p); }); if(did){ S.pending=keep; save(); } return did; }
@@ -637,6 +642,7 @@
   }
   function ord(n){ var s=["th","st","nd","rd"], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
 
+  var OPENS_TODAY=0, EXT_K=0, FLOW=null;
   if(siteParam && host(siteParam)){ runSite(host(siteParam)); } else if(appParam && partParam){ runPart(appParam, partParam); } else if(appParam){ runPause(appParam); } else { runSettings(); }
 
   function runSite(h){
@@ -653,24 +659,41 @@
   function runPause(p, site){
     var name = site || params.get("via") || appName(p), id = slug(p);
     if(site || params.get("via")) SITE_BLOCK = true;
-    if(!params.get("up") && !params.get("free")) countOpen(id);
+    var upMode = !!(params.get("up") || params.get("free"));
+    OPENS_TODAY = upMode ? 0 : countOpen(id);
     document.title = "Pause It · "+name;
     var key = (site?"site:":"app:")+(site||slug(p)), cl = S.closed[key];
     if(closedAt(cl, new Date())){ return showBlocked(name, span(cl), lv(key)==="strict" ? "Locked" : "Closed hours"); }
     if(S.block && Date.now() < S.block.until){ return showBlocked(name, S.block); }
+    FLOW = {id:id, opened:false, no:false, auto:false};
     $("before").textContent = "before "+name;
     var n = Math.max(1, Math.min(10, eff(key,"seconds")|0)), arc=$("arc"), C=2*Math.PI*60, tags=[];
     if(quietNow() && (+S.quiet.secs||0) > n){ n=+S.quiet.secs; tags.push("Quiet time"); }
-    if(S.grow!==false && !params.get("up") && !params.get("free") && !site){ var c=opensInHour(id); if(c>=3){ n+=2*(c-2); tags.push(nth(c)+" time this hour"); } }
+    if(S.grow!==false && !upMode && !site){ var c=opensInHour(id); if(c>=3){ n+=2*(c-2); tags.push(nth(c)+" time this hour"); } }
+    // staying longer after the time is up: a little longer each round in a row
+    if(upMode && !site){ var ex=S.ext[id]; EXT_K = ex && Date.now()-ex.t<3600e3 ? (+ex.n||0) : 0; n+=3*(EXT_K+1); tags.push(EXT_K ? "Staying longer, "+nth(EXT_K+1)+" time" : "Staying longer"); }
     n=Math.min(30,n);
     if(tags.length){ $("pTag").innerHTML=(tags[0]==="Quiet time"?MOON_SVG:CLOCK_SVG); $("pTag").appendChild(document.createTextNode(tags.join(" · "))); $("pTag").style.display=""; }
     arc.style.strokeDasharray = C; arc.style.strokeDashoffset = C; arc.style.transitionDuration = n+"s";
     $("count").textContent = n;
     show("pause");
-    requestAnimationFrame(function(){ requestAnimationFrame(function(){ arc.style.strokeDashoffset = 0; }); });
+    breathe(n, true);
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ arc.style.strokeDashoffset = 0; breathe(n); }); });
     var left = n, tick = setInterval(function(){ left--; if(left>0){ $("count").textContent=left; } else { clearInterval(tick); afterPause(name,id,site,key); } }, 1000);
   }
 
+  // the ring grows as you breathe in and shrinks as you breathe out, about 6 sec a breath
+  function breathe(n, prep){
+    var svg=document.querySelector(".ring svg"), halo=document.querySelector(".ring .halo"), t=$("breathT");
+    function set(s,d){ var tr="transform "+d+"s ease-in-out"; svg.style.transition=tr; svg.style.transform="rotate(-90deg) scale("+s+")"; halo.style.transition=tr+", opacity "+d+"s ease-in-out"; halo.style.transform="scale("+s+")"; halo.style.opacity=s>0.9?"1":"0.35"; }
+    if(prep){ set(0.84,0); t.textContent="Breathe in"; return; }
+    var k=Math.max(1,Math.round(n/6)), cyc=n/k, inn=cyc*0.42, out=cyc-inn, i=0;
+    (function step(){ if(i>=k) return; t.textContent="Breathe in"; set(1,inn);
+      setTimeout(function(){ t.textContent="Breathe out"; set(0.84,out); setTimeout(function(){ i++; step(); }, out*1000); }, inn*1000); })();
+  }
+  function unNever(id){ var h=hist(); if(h.nm[id]) h.nm[id]--; if(S.total.nm) S.total.nm--; save(); }
+  // leaving the pause without opening (back, home, swiping away) counts as saying no
+  window.__left=function(){ if(!FLOW || FLOW.opened || FLOW.no) return; FLOW.no=true; FLOW.auto=true; markNever(FLOW.id); };
   function afterPause(name,id,site,key){
     var up=!!params.get("up"), free=parseInt(params.get("free"),10)||0, last=+S.lastPick[id]||0;
     var msgs = effMsgs(key).filter(function(m){ return m.trim(); });
@@ -678,15 +701,20 @@
                          : up ? (last ? "Your "+last+" minutes\nare up." : "Your time\nis up.") : (pick(msgs) || "");
     var spent = parseInt(params.get("spent"),10);
     if(!site && spent>=0){ $("todayN").textContent=spentTxt(spent); $("todayL").textContent="on "+name+" today"; $("today").style.display=""; }
-    var gl=goalOf(key); if(!site && spent>=0 && gl && spent>=gl){ $("goalT").textContent="You’re past your "+goalTxt(gl)+" today"; $("goal").style.display=""; }
+    if(OPENS_TODAY){ $("opens").textContent="Your "+nth(OPENS_TODAY)+" time opening "+name+" today"; $("opens").style.display=""; }
+    var gl=goalOf(key); if(!site && spent>=0 && gl){ var over=spent>=gl; $("goalBar").style.width=Math.max(2,Math.min(100,Math.round(spent/gl*100)))+"%"; $("goal").classList.toggle("over",over);
+      $("goalT").textContent = over ? "You’re past your "+goalTxt(gl)+" today" : spentTxt(gl-spent)+" left of your "+goalTxt(gl)+" goal"; $("goal").style.display=""; }
     if(S.ideasOn!==false && !up && !free){ $("ideaT").textContent="Instead: "+IDEAS[Math.floor(Math.random()*IDEAS.length)].replace(/^./,function(c){return c.toLowerCase();}); $("idea").style.display=""; }
     $("never").textContent = (up||free) ? "Close "+name : "Never mind";
     $("openL").textContent = (up||free) ? "Or stay for" : "Or open "+name+" for";
     var chips=[].slice.call($("times").children);
+    chips.forEach(function(c){ c.style.display = (up||free) && c.dataset.m==="30" ? "none" : ""; });
     listPics(ownPics(key)?key:"").then(function(list){ var p=pick(list); if(p){ $("afterImg").style.backgroundImage = "url("+URL.createObjectURL(p.blob)+")"; } show("after"); });
-    var saidNo=false;
-    $("never").onclick = function(){ if(!saidNo){ saidNo=true; markNever(id); } if(fire("pause-home")) { $("afterNote").textContent = "Good choice."; } else { $("afterNote").textContent = "Good choice. You can close this page."; } };
-    chips.forEach(function(c){ c.onclick=function(){ var mins=+c.dataset.m; S.lastPick[id]=mins; save(); openFor(mins); }; });
+    $("never").onclick = function(){ if(!FLOW.no){ FLOW.no=true; markNever(id); } FLOW.auto=false; delete S.ext[id]; save(); if(fire("pause-home")) { $("afterNote").textContent = "Good choice."; } else { $("afterNote").textContent = "Good choice. You can close this page."; } };
+    chips.forEach(function(c){ c.onclick=function(){ var mins=+c.dataset.m; S.lastPick[id]=mins;
+      if(up||free) S.ext[id]={n:EXT_K+1, t:Date.now()}; else delete S.ext[id];
+      FLOW.opened=true; if(FLOW.auto){ FLOW.auto=false; FLOW.no=false; unNever(id); }
+      save(); openFor(mins); }; });
     function openFor(mins){
       if(NAT){ var u=capUntil((site?"site:"+site:"app:"+id), mins); $("afterNote").textContent = "Opening "+name+" for "+mins+" min…"; if(site){ S.allow[site]=u; save(); Android.openSite(site,u); } else Android.open(id,u); return; }
       if(site){ S.allow[site]=Date.now()+mins*60000; save(); $("afterNote").textContent = "Opening "+site+"…"; location.href="https://"+site; return; }
@@ -801,7 +829,7 @@
   function natSetup(){
     save();
     $("hookWrap").style.display="none"; $("siteHelp").style.display="";
-    window.__natCheck=function(){ var on=false; try{ on=Android.serviceOn(); }catch(e){} $("natOff").style.display = on ? "none" : ""; if(location.hash==="#setup/1") drawSetup(1); };
+    window.__natCheck=function(){ var on=false; try{ on=Android.serviceOn(); }catch(e){} $("natOff").style.display = on ? "none" : ""; if(location.hash==="#setup/1") drawSetup(1); USAGE=null; if(location.hash==="#pick") drawPick(); if(location.hash==="#setup/2") drawSetup(2); };
     window.__natCheck();
     document.addEventListener("visibilitychange", function(){ if(!document.hidden) window.__natCheck(); });
     $("natOn").onclick=function(){ go("setup/1"); };
@@ -815,7 +843,7 @@
     var more=el("button","seeall"); more.id="seeAll"; more.style.display="none"; more.onclick=function(){ go("all"); }; box.appendChild(more);
     $("appsCap").textContent = (S.sites||[]).length ? "Paused apps and websites" : "Paused apps";
     var hr=new Date().getHours(); $("hello").textContent = hr<5?"Good night":hr<12?"Good morning":hr<17?"Good afternoon":hr<21?"Good evening":"Good night";
-    var tp=+S.total.p||0; $("heroN").textContent=tp; $("heroL").textContent=tp===1?"pause":"pauses"; $("heroS").textContent=+S.total.nm||0; $("hero").onclick=function(){ go("week"); }; $("hero").onkeydown=function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go("week"); } };
+    var tp=+S.total.p||0; $("heroN").textContent=+S.total.nm||0; $("heroS").textContent=tp; $("heroSL").textContent=tp===1?"pause":"pauses"; $("hero").onclick=function(){ go("week"); }; $("hero").onkeydown=function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go("week"); } };
     renderClosedBar(); renderWeekCard(); fitHome();
     var all=S.apps.concat(S.sites||[]);
     var what = (S.sites||[]).length ? "Your paused apps and websites" : "Your paused apps";
@@ -859,19 +887,27 @@
   function renderSites(){ var sb=$("sites"); sb.innerHTML=""; (S.sites||[]).forEach(function(h){ sb.appendChild(itemRow(h, "site:"+h, "")); }); }
 
   // choose apps: every app on the phone, tick to pause
+  var USAGE=null;
+  // average minutes a day on each app over the last week: from Android when Usage access is on, otherwise what Pause It saw
+  function usage(){ if(USAGE) return USAGE; try{ USAGE=JSON.parse(Android.usage()); }catch(e){ USAGE={src:"none",m:{}}; } return USAGE; }
   function drawPick(){ fillPick($("pickList"), $("pickQ").value, function(){}); }
   function fillPick(box, qv, changed){
     box.innerHTML="";
     if(!NAT){ var e=document.createElement("div"); e.className="add"; var inp=document.createElement("input"); inp.placeholder="App name, like YouTube"; var b=document.createElement("button"); b.className="small"; b.textContent="Add";
       b.onclick=function(){ var v=inp.value.trim(); if(!v) return; if(S.apps.some(function(a){return slug(a)===slug(v)})) return toast("Already added"); S.apps.push(v); save(); inp.value=""; toast(v+" added"); }; e.append(inp,b); box.appendChild(e); return; }
     if(!ALLAPPS){ try{ ALLAPPS=JSON.parse(Android.apps()); }catch(e){ ALLAPPS=[]; } }
+    var U=usage(), UM=U.m||{};
     var q=String(qv||"").trim().toLowerCase(), list=ALLAPPS.filter(function(x){ return !q || x.label.toLowerCase().indexOf(q)>=0; });
+    list=list.slice().sort(function(a,b){ return (UM[b.pkg]||0)-(UM[a.pkg]||0) || a.label.localeCompare(b.label); });
+    if(!q && U.src!=="phone" && Android.openUsage){ var ub=el("div","ublk"), ut=el("div","t"); ut.append(el("div",null,"See your time on each app"), el("div",null,"Turn on Usage access for Pause It"));
+      var ubt=el("button","small","Allow"); ubt.onclick=function(){ try{ Android.openUsage(); }catch(e){} }; ub.append(ut,ubt); box.appendChild(ub); }
     if(!list.length){ var em=document.createElement("div"); em.className="empty"; em.textContent="No app called that"; box.appendChild(em); }
     list.forEach(function(x, idx){
       var sl=slug(x.label), key="app:"+sl;
       var r=document.createElement("button"); r.className="arow";
       var ic=document.createElement("div"); ic.className="aic"; ic.textContent=x.label.charAt(0).toUpperCase();
       var tx=document.createElement("div"); tx.className="tx"; var n=document.createElement("div"); n.textContent=x.label; tx.appendChild(n);
+      var um=UM[x.pkg]||0; if(um>=1) tx.appendChild(el("div",null,spentTxt(um)+" a day"));
       var tk=document.createElement("span"); tk.className="tick";
       function on(){ return S.apps.some(function(a){ return slug(a)===sl; }); }
       function paint(){ var o=on(); tk.classList.toggle("on", o); tk.textContent=o?"✓":""; }
@@ -940,9 +976,9 @@
     if(n===3){
       body.appendChild(el("div","step","Step 3 of 3"));
       body.appendChild(el("div","sbig serif","How long a pause?"));
-      body.appendChild(el("div","ssub","Before the app opens, you'll see a calm screen for this long."));
+      body.appendChild(el("div","ssub","Before the app opens, you'll take a slow breath for this long. 5 seconds is about one breath."));
       var g3=el("div","lens");
-      [1,2,3].forEach(function(v){ var b=el("button"); b.appendChild(el("b",null,String(v))); b.appendChild(el("span",null,v===1?"second":"seconds")); b.classList.toggle("sel", S.seconds===v);
+      [3,5,10].forEach(function(v){ var b=el("button"); b.appendChild(el("b",null,String(v))); b.appendChild(el("span",null,v===1?"second":"seconds")); b.classList.toggle("sel", S.seconds===v);
         b.onclick=function(){ if(v<S.seconds){ globalLoosen(function(){ S.seconds=v; }); drawSetup(3); return; } S.seconds=v; save(); drawSetup(3); }; g3.appendChild(b); });
       body.appendChild(g3);
       var f=el("button","big acc","Finish"); f.style.marginTop="26px"; f.onclick=function(){ to(4); }; body.appendChild(f);
@@ -1024,7 +1060,7 @@
 
     var c2=document.createElement("div"); c2.className="cap"; c2.textContent="How easy to change later?"; body.appendChild(c2);
     var k2=document.createElement("div"); k2.className="card";
-    var OPT={normal:["Easy","Change anything any time."], hard:["Hard","Type a code, then wait "+S.hardCool+" min."], strict:["Locked","You can add limits, but never remove them."]};
+    var OPT={normal:["Easy","Change anything any time."], hard:["Hard","Type a code, then wait "+S.hardCool+" min."], strict:["Locked","Add limits any time. Making it easier takes a code and a 3-day wait."]};
     var opts={};
     ["normal","hard","strict"].forEach(function(v){ var o=document.createElement("button"); o.className="opt"; var dt=document.createElement("span"); dt.className="dot"; var tx=document.createElement("div"); tx.className="tx"; var x1=document.createElement("div"); x1.textContent=OPT[v][0]; var x2=document.createElement("div"); x2.textContent=OPT[v][1]; tx.append(x1,x2); o.append(dt,tx); o.onclick=function(){ lvl=v; paint(); }; opts[v]=o; k2.appendChild(o); });
     function paint(){ for(var v in opts) opts[v].classList.toggle("sel", v===lvl); }
@@ -1044,9 +1080,8 @@
       var looser = RANK[lvl]<RANK[L] || !coversAll(draft, cl) || partsLooser;
       var setOp={k:"set", key:key, closed:draft, level:lvl, parts:np};
       function apply(){ applyOp(setOp); save(); toast("Saved"); history.back(); }
-      if(!looser && lvl==="strict" && L!=="strict") return ask("Lock "+name+" for good? You won't be able to make it easier, remove it, or shorten its closed hours. There is no undo.", "Yes, lock it", apply);
+      if(!looser && lvl==="strict" && L!=="strict") return ask("Lock "+name+"? Making it easier, removing it, or shortening its closed hours will take a code and a 3-day wait.", "Yes, lock it", apply);
       if(!looser) return apply();
-      if(L==="strict") return toast(RANK[lvl]<RANK[L] ? "Locked can't be made easier" : "Locked: closed times can only get longer");
       itemLoosen(key, name, "Type this to change "+name, apply, setOp);
     };
   }
@@ -1064,14 +1099,17 @@
     }
     var p=per(key), isApp=key.indexOf("app:")===0;
     if(isApp){
-      var off=pOff(key), pr=el("div","srow flat"), pt=el("div","t"); pt.append(el("div",null,"Pause when it opens"), el("div",null, off ? "Off: "+name+" opens right away" : "You see the pause before "+name+" opens"));
+      var off=pOff(key), pr=el("div","srow flat"), pt=el("div","t"); pt.append(el("div",null,"Pause when it opens"), el("div",null, off ? "Off: "+name+" opens right away. A small note shows after 20 min in a row." : "You see the pause before "+name+" opens"));
       var pg=el("button","tog"+(off?"":" on")); pg.setAttribute("aria-label","Pause when it opens"); pg.innerHTML="<i></i>"; pg.onclick=function(){ change(key, name, "pauseOff", off?undefined:true); };
       pr.append(pt,pg); k.appendChild(pr);
+      var npk=pkgOf(key);
+      if(NAT && npk && Android.openNotifs){ var nr=el("button","srow flat"), nt=el("div","t"); nt.append(el("div",null,"Notifications"), el("div",null,"Turn off "+name+"’s notifications so it pulls you back less"));
+        nr.append(nt, el("span","chev","›")); nr.onclick=function(){ try{ Android.openNotifs(npk); }catch(e){} }; k.appendChild(nr); }
       if(off){ var nv0=el("div","ssub2","You can still close parts of "+name+" below."); nv0.style.margin="0 0 12px"; if(partsOf(key).length) k.appendChild(nv0); return; }
       var d=delayOf(key), wr=row("When it pauses", null, [["Right away",0],["After 1 min",1],["3 min",3],["5 min",5]], d, "delay");
       wr.appendChild(el("div","ssub2", d ? "Use "+name+" freely for "+d+" min each hour, then the pause shows." : "The pause shows as soon as "+name+" opens."));
       var gv=goalOf(key), gr=row("Daily goal", null, [["Off",0],["15 min",15],["30 min",30],["1 h",60]], gv, "goal");
-      gr.appendChild(el("div","ssub2", gv ? "Once you pass "+goalTxt(gv)+" in a day, the pause tells you. You can still open "+name+"." : "Pick a time and the pause tells you when you pass it. Nothing closes."));
+      gr.appendChild(el("div","ssub2", gv ? "The pause shows how much of your "+goalTxt(gv)+" is left today. You can still open "+name+"." : "Pick a time and the pause shows how much is left. Nothing closes."));
     }
     var lr=el("div","srow"), ll=el("div","lb","Pause length "), lv=el("b","val"); ll.appendChild(lv); lr.appendChild(ll);
     var own=p.seconds!==undefined;
@@ -1104,7 +1142,7 @@
   function renderPending(){ var box=$("pend"), list=S.pending||[]; box.innerHTML=""; $("pendWrap").style.display=list.length?"":"none";
     list.forEach(function(p,i){ var r=document.createElement("div"); r.className="prow";
       var t=document.createElement("div"); t.className="t"; var a=document.createElement("div"); a.textContent=p.desc.charAt(0).toUpperCase()+p.desc.slice(1);
-      var left=Math.max(0,Math.ceil((p.due-Date.now())/60000)); var b=document.createElement("div"); b.textContent= blockOn()&&left===0 ? "Waits for the block to end" : "Happens in "+left+" min"; t.append(a,b);
+      var left=Math.max(0,Math.ceil((p.due-Date.now())/60000)); var b=document.createElement("div"); b.textContent= blockOn()&&left===0 ? "Waits for the block to end" : "Happens in "+leftTxt(left); t.append(a,b);
       var c=document.createElement("button"); c.className="small ghost"; c.style.height="34px"; c.textContent="Cancel"; c.onclick=function(){ S.pending.splice(i,1); save(); renderPending(); };
       r.append(t,c); box.appendChild(r); }); }
 
@@ -1202,9 +1240,9 @@
   function weekData(){ var d={}; if(NAT){ try{ d=JSON.parse(Android.week()||"{}"); }catch(e){ d={}; } } return d; }
   function weekSums(data, from, to){ var out={}; S.apps.forEach(function(a){ var pk=(S.pkgs||{})[slug(a)]||"", ms=0; for(var i=from;i<=to;i++){ var day=data[dayKey(Date.now()-i*864e5)]; if(day && pk && day[pk]) ms+=day[pk]; } out[a]=Math.round(ms/60000); }); return out; }
   function sumOf(o){ return Object.keys(o).reduce(function(t,k){ return t+o[k]; },0); }
-  function renderWeekCard(){ var c=$("weekCard"); if(!c) return; var show=false;
-    if(new Date().getDay()===0 && S.weekSeen!==dayKey()){ var tot=sumOf(weekSums(weekData(),1,7)); if(tot>0){ show=true; $("weekCardS").textContent=spentTxt(tot)+" on your paused apps"; } }
-    c.style.display=show?"":"none"; c.onclick=function(){ S.weekSeen=dayKey(); save(); go("week"); }; }
+  function renderWeekCard(){ var c=$("weekCard"); if(!c) return; var show=false, sun=new Date(); sun.setDate(sun.getDate()-sun.getDay()); var wkKey=dayKey(sun.getTime());
+    if(S.weekSeen!==wkKey){ var tot=sumOf(weekSums(weekData(),1,7)); if(tot>0){ show=true; $("weekCardS").textContent=spentTxt(tot)+" on your paused apps"; } }
+    c.style.display=show?"":"none"; c.onclick=function(){ S.weekSeen=wkKey; save(); go("week"); }; }
   function drawWeek(){ var data=weekData(), now=weekSums(data,1,7), was=weekSums(data,8,14), a=sumOf(now), b=sumOf(was);
     var d1=new Date(Date.now()-7*864e5), d2=new Date(Date.now()-864e5), M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
     $("wkDates").textContent=M[d1.getMonth()]+" "+d1.getDate()+" to "+(d1.getMonth()===d2.getMonth()?"":M[d2.getMonth()]+" ")+d2.getDate();

@@ -132,6 +132,78 @@ final class Bridge {
         a.startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     }
 
+    /** The phone's notification settings for one app. */
+    @JavascriptInterface
+    public void openNotifs(String pkg) {
+        try {
+            a.startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception e) {
+            a.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        }
+    }
+
+    @JavascriptInterface
+    public void openUsage() {
+        try {
+            a.startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception ignored) { }
+    }
+
+    private boolean usageOn() {
+        try {
+            android.app.AppOpsManager ops = (android.app.AppOpsManager) a.getSystemService(android.content.Context.APP_OPS_SERVICE);
+            int mode = android.os.Build.VERSION.SDK_INT >= 29
+                    ? ops.unsafeCheckOpNoThrow(android.app.AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), a.getPackageName())
+                    : ops.checkOpNoThrow(android.app.AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), a.getPackageName());
+            return mode == android.app.AppOpsManager.MODE_ALLOWED;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Average minutes a day on each app over the last 7 days: {"src":"phone"|"pause"|"none","m":{pkg:min}}. */
+    @JavascriptInterface
+    public String usage() {
+        JSONObject out = new JSONObject();
+        JSONObject m = new JSONObject();
+        String src = "none";
+        try {
+            if (usageOn()) {
+                android.app.usage.UsageStatsManager um = (android.app.usage.UsageStatsManager) a.getSystemService(android.content.Context.USAGE_STATS_SERVICE);
+                long now = System.currentTimeMillis();
+                java.util.Map<String, android.app.usage.UsageStats> all = um.queryAndAggregateUsageStats(now - 7L * 86400_000L, now);
+                if (all != null && !all.isEmpty()) {
+                    for (java.util.Map.Entry<String, android.app.usage.UsageStats> e : all.entrySet()) {
+                        long ms = e.getValue().getTotalTimeInForeground();
+                        if (ms > 0 && !e.getKey().equals(a.getPackageName())) m.put(e.getKey(), Math.round(ms / 7.0 / 60000.0));
+                    }
+                    src = "phone";
+                }
+            }
+            if (!"phone".equals(src)) {
+                // what Pause It itself saw while it was on
+                JSONObject wk = new JSONObject(Store.week(a));
+                int days = Math.max(1, wk.length());
+                java.util.Map<String, Long> sum = new java.util.HashMap<>();
+                java.util.Iterator<String> it = wk.keys();
+                while (it.hasNext()) {
+                    JSONObject d = wk.optJSONObject(it.next());
+                    if (d == null) continue;
+                    java.util.Iterator<String> ps = d.keys();
+                    while (ps.hasNext()) { String p = ps.next(); Long v = sum.get(p); sum.put(p, (v == null ? 0 : v) + d.optLong(p)); }
+                }
+                for (java.util.Map.Entry<String, Long> e : sum.entrySet()) {
+                    if (!e.getKey().equals(a.getPackageName())) m.put(e.getKey(), Math.round(e.getValue() / (double) days / 60000.0));
+                }
+                if (!sum.isEmpty()) src = "pause";
+            }
+            out.put("src", src).put("m", m);
+        } catch (Exception ignored) { }
+        return out.toString();
+    }
+
     @JavascriptInterface
     public void openAppInfo() {
         a.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.getPackageName()))

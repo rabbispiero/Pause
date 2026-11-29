@@ -336,7 +336,7 @@ public class GuardService extends AccessibilityService {
         if (sl == null) return;
         long now = System.currentTimeMillis();
         if (Store.appClosed(this, sl)) { guardApp(fg, sl, OPENED); return; }
-        if (Store.pauseOff(this, sl)) return;
+        if (Store.pauseOff(this, sl)) { longStay(sl, now); return; }
         long until = Store.allowed(this, "app:" + sl);
         if (until > 0 && now >= until) {
             // the picked time is used up: it counts once, so free minutes work again next hour
@@ -345,6 +345,17 @@ public class GuardService extends AccessibilityService {
         }
         int d = Store.delay(this, sl);
         if (d > 0 && now >= until && hourUsed(fg) >= d * 60000L) guardApp(fg, sl, FREE_USED);
+    }
+
+    /** No pause for this app: a small note after every so many minutes in a row instead. */
+    private void longStay(String sl, long now) {
+        int every = Store.nudge(this);
+        if (every <= 0) return;
+        long mins = (now - fgSince) / 60000;
+        if (mins >= (long) every * (nudged + 1)) {
+            nudged++;
+            showNote(mins + " min on " + Store.appName(this, sl));
+        }
     }
 
     private boolean screenOn() {

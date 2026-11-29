@@ -25,6 +25,7 @@ public class PauseActivity extends Activity {
     }
 
     private void show(Intent i) {
+        leaving = false;
         shownAt = System.currentTimeMillis();
         String q = i.getStringExtra("q");
         if (web != null) web.destroy();
@@ -36,7 +37,22 @@ public class PauseActivity extends Activity {
     protected void onResume() { super.onResume(); showing = true; }
 
     @Override
-    protected void onPause() { super.onPause(); showing = false; closedAt = System.currentTimeMillis(); }
+    protected void onPause() {
+        super.onPause();
+        showing = false;
+        closedAt = System.currentTimeMillis();
+        // left without opening (home, recents, screen off): the page counts it as saying no
+        if (web != null && !isFinishing()) web.evaluateJavascript("window.__left&&window.__left()", null);
+    }
+
+    private boolean leaving;
+
+    private void goHome() {
+        if (leaving) return;
+        leaving = true;
+        startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        finish();
+    }
 
     @Override
     protected void onDestroy() {
@@ -48,8 +64,9 @@ public class PauseActivity extends Activity {
     public void onBackPressed() {
         // A back press that lands right as the page opens came from leaving the app, not from you
         if (System.currentTimeMillis() - shownAt < 800) return;
-        // Back means never mind
-        startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        finish();
+        // Back means never mind: count it first, then go home
+        if (web == null) { goHome(); return; }
+        web.evaluateJavascript("window.__left&&window.__left()", v -> goHome());
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(this::goHome, 400);
     }
 }
