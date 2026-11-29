@@ -1119,16 +1119,16 @@
     ["normal","hard","strict"].forEach(function(v){ var o=document.createElement("button"); o.className="opt"; var dt=document.createElement("span"); dt.className="dot"; var tx=document.createElement("div"); tx.className="tx"; var x1=document.createElement("div"); x1.textContent=OPT[v][0]; var x2=document.createElement("div"); x2.textContent=OPT[v][1]; tx.append(x1,x2); o.append(dt,tx); o.onclick=function(){ if(v===lvl) return; if(v==="strict" && L!=="strict") return ask("Lock "+name+"? Making it easier, removing it, or shortening its closed hours will take a code and a 3-day wait.", "Yes, lock it", function(){ lvl=v; paint(); commit(); }); lvl=v; paint(); commit(); }; opts[v]=o; k2.appendChild(o); });
     function paint(){ for(var v in opts) opts[v].classList.toggle("sel", v===lvl); }
     paint(); body.appendChild(k2);
-    // order: when + limit, closed hours, then More options (pause details, parts, how easy to change)
+    // order: when + limit, closed hours, how easy to change, then More options (pause details, parts)
     var kids=[].slice.call(body.children), partsN=kids.slice(m0,m1), hoursN=kids.slice(m1,m2), lvlN=kids.slice(m2);
-    hoursN.forEach(function(n){ body.appendChild(n); });
+    hoursN.concat(lvlN).forEach(function(n){ body.appendChild(n); });
     var mb=el("button","morebtn"), mx=el("div"); mx.style.display=MORE_OPEN?"":"none";
     function mlbl(){ mb.textContent=MORE_OPEN?"Fewer options":"More options"; }
     mb.onclick=function(){ MORE_OPEN=!MORE_OPEN; mx.style.display=MORE_OPEN?"":"none"; mlbl(); }; mlbl();
     body.appendChild(mb); body.appendChild(mx);
     var omc=el("div","cap", key.indexOf("app:")===0 ? name+"’s pause" : "The pause"); mx.appendChild(omc);
     var om=el("div"); om.id="ownMore"; mx.appendChild(om); drawOwnMore(key, name, om);
-    partsN.concat(lvlN).forEach(function(n){ mx.appendChild(n); });
+    partsN.forEach(function(n){ mx.appendChild(n); });
     var dn=el("button","big acc","Done"); dn.style.marginTop="22px"; dn.onclick=function(){
       if(JUST_ADDED===key && !pOff(key)){ JUST_ADDED=""; $("setTxt").textContent="Pause It is on for "+name+". Open "+name+" now to see it."; $("setSh").classList.add("on");
         $("setOk").onclick=function(){ $("setSh").classList.remove("on"); history.back(); }; return; }
