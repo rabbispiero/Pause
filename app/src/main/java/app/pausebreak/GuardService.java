@@ -277,7 +277,8 @@ public class GuardService extends AccessibilityService {
         if (PauseActivity.showing || System.currentTimeMillis() < siteHoldUntil) return;
         String[] sites = Store.sites(this);
         Map<String, String> linked = Store.linkedSites(this);
-        if (sites.length == 0 && linked.isEmpty()) return;
+        java.util.List<String> runSites = Store.runSites(this);
+        if (sites.length == 0 && linked.isEmpty() && runSites.isEmpty()) return;
         AccessibilityNodeInfo root = getRootInActiveWindow();
         if (root == null) return;
         List<AccessibilityNodeInfo> nodes = root.findAccessibilityNodeInfosByViewId(barId);
@@ -295,6 +296,10 @@ public class GuardService extends AccessibilityService {
                 show("site:" + s, "?site=" + Uri.encode(s));
                 return;
             }
+        }
+        // websites closed by a running mode, even ones that aren't on the pause list
+        for (String s : runSites) {
+            if (host.equals(s) || host.endsWith("." + s)) { leaveSite(pkg, "site:" + s, "?site=" + Uri.encode(s)); return; }
         }
         // the website of a paused app closes while the app is closed (closed hours or a break)
         for (Map.Entry<String, String> e : linked.entrySet()) {

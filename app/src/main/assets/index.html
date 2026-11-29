@@ -478,7 +478,7 @@
  <div class="pg" id="modesPg">
   <div class="top"><button class="back" data-back>‹ Back</button></div>
   <div class="ttl">Modes</div>
-  <div class="grp">Close a set of apps for a while. Start one from Take a break, and pick how long each time.</div>
+  <div class="grp">Close a set of apps and websites for a while. Start one from Take a break, and pick how long each time.</div>
   <div class="card" id="modeList"></div>
   <button class="big acc" id="newMode">+ New mode</button>
  </div>
@@ -490,6 +490,8 @@
   <input id="modeName" placeholder="Like Work or Family time" maxlength="24" autocomplete="off">
   <div class="cap">Apps to close</div>
   <div class="card" id="modeApps"></div>
+  <div class="cap">Websites to close</div>
+  <div class="card" id="modeSites"></div>
   <div class="cap">Can you end it early?</div>
   <div class="sseg" id="modeStrict"></div>
   <button class="big acc" id="modeSave">Save mode</button>
@@ -597,6 +599,12 @@
   function isStrict(x){ return !x || x.strict!==false; }
   function runsOn(){ var now=Date.now(); return (S.runs||[]).filter(function(r){ return r && r.until>now; }); }
   function runFor(id){ return runsOn().filter(function(r){ return (r.apps||[]).some(function(a){ return slug(a.n)===id; }); })[0]||null; }
+  function siteIn(list, h){ return (list||[]).some(function(s){ return h===s || h.slice(-(s.length+1))==="."+s; }); }
+  function runForSite(h){ return runsOn().filter(function(r){ return siteIn(r.sites, h); })[0]||null; }
+  // apps and websites of a mode, for one line of text
+  function whatTxt(x){ return appsTxt((x.apps||[]).concat((x.sites||[]).map(function(s){ return {n:s}; }))); }
+  function whatCount(x){ var a=(x.apps||[]).length, w=(x.sites||[]).length, o=[];
+    if(a) o.push(a+(a===1?" app":" apps")); if(w) o.push(w+(w===1?" website":" websites")); return o.join(", "); }
   function modeById(id){ return (S.modes||[]).filter(function(m){ return m.id===id; })[0]||null; }
   function appsTxt(apps){ var n=(apps||[]).map(function(a){ return a.n; }); return n.length<=3 ? n.join(", ").replace(/, ([^,]*)$/," and $1") : n.slice(0,2).join(", ")+" and "+(n.length-2)+" more"; }
   function lv(key){ return S.level[key]||"normal"; }
@@ -741,6 +749,7 @@
     S.allow = S.allow||{};
     var blocked = S.block && Date.now() < S.block.until;
     if(closedAt(S.closed["site:"+h], new Date())) blocked = true;
+    if(runForSite(h)) blocked = true;
     if(!blocked && S.allow[h] && Date.now() < S.allow[h]){ if(NAT){ Android.openSite(h, S.allow[h]); } else location.replace("https://"+h); return; }
     runPause(h, h);
   }
@@ -759,7 +768,7 @@
     var key = (site?"site:":"app:")+(site||slug(p)), cl = S.closed[key];
     if(closedAt(cl, new Date())){ return showBlocked(name, span(cl), lv(key)==="strict" ? "Locked" : "Closed hours"); }
     if(S.block && Date.now() < S.block.until){ return showBlocked(name, S.block); }
-    var rn = !site && runFor(id); if(rn){ showBlocked(name, rn); $("bLbl").textContent = rn.name+" until"; return; }
+    var rn = site ? runForSite(site) : runFor(id); if(rn){ showBlocked(name, rn); $("bLbl").textContent = rn.name+" until"; return; }
     if(!site && params.get("cap")) return showCap(name, id, key);
     FLOW = {id:id, opened:false, no:false, auto:false};
     $("before").textContent = "before "+name;
@@ -880,7 +889,7 @@
   function nameOf(key){ if(key.indexOf("site:")===0) return key.slice(5); var sl=key.slice(4); return S.apps.filter(function(a){ return slug(a)===sl; })[0]||sl; }
   function rmOpOf(key){ return key.indexOf("site:")===0 ? {k:"rm", kind:"site", v:key.slice(5), key:key} : {k:"rm", kind:"app", v:nameOf(key), key:key}; }
   function describe(key){ var cl=S.closed[key]||[], L=lv(key), out=[];
-    var rn=key.indexOf("app:")===0 && runFor(key.slice(4)); if(rn) return "Closed · "+rn.name;
+    var rn=key.indexOf("app:")===0 ? runFor(key.slice(4)) : key.indexOf("site:")===0 && runForSite(key.slice(5)); if(rn) return "Closed · "+rn.name;
     if(cl.length) out.push(cl.length===1 ? "Closed "+t12(cl[0].from)+" to "+t12(cl[0].to)+(cl[0].days&&cl[0].days.length<7?", "+daysTxt(cl[0].days):"") : "Closed hours: "+cl.length+" times");
     else if(pOff(key)) out.push("No pause when it opens");
     else out.push(delayOf(key) ? "Pauses after "+delayOf(key)+" min" : "Pauses "+eff(key,"seconds")+" sec first");
@@ -1352,7 +1361,7 @@
     var a=el("button","wchip add","+ New mode"); a.onclick=function(){ $("breakSh").classList.remove("on"); MD=null; MODE_BACK="sheet"; go("mode/new"); }; b.appendChild(a); }
   function drawSheet(){ var r=targetRun(BLK.t), m=modeById(BLK.t);
     sseg($("blkStrict"), BLK.strict, function(v){ BLK.strict=v; drawSheet(); }, r && isStrict(r));
-    $("blkApps").style.display = m ? "" : "none"; if(m) $("blkApps").textContent = appsTxt(m.apps);
+    $("blkApps").style.display = m ? "" : "none"; if(m) $("blkApps").textContent = whatTxt(m);
     var sub="";
     if(r){ var f=fmt(new Date(r.until)); $("blkStart").textContent = isStrict(r) ? "Make it longer" : "Change end time"; sub=(m?m.name:"Your break")+" is on until "+f.t+" "+f.ap+"."+(isStrict(r)?" It can’t end early.":""); }
     else $("blkStart").textContent = m ? "Start "+m.name : "Start break";
@@ -1366,7 +1375,7 @@
     if(r){ if(isStrict(r) && until<=r.until){ toast("A strict break can only be made longer"); return false; }
       r.until=until; if(BLK.strict) r.strict=true; save(); renderBlock(); renderApps(); toast(nm+" now until "+g.t+" "+g.ap); return true; }
     if(!m) S.block={from:now.getTime(), until:until, strict:BLK.strict};
-    else { S.runs=runsOn(); S.runs.push({id:m.id, name:m.name, apps:JSON.parse(JSON.stringify(m.apps)), from:now.getTime(), until:until, strict:BLK.strict}); }
+    else { S.runs=runsOn(); S.runs.push({id:m.id, name:m.name, apps:JSON.parse(JSON.stringify(m.apps)), sites:(m.sites||[]).slice(), from:now.getTime(), until:until, strict:BLK.strict}); }
     save(); renderBlock(); renderApps(); toast(nm+" until "+g.t+" "+g.ap); return true;
   }
   // a card on home for the break and each mode that's on
@@ -1375,7 +1384,7 @@
     var live=runsOn(); if((S.runs||[]).length!==live.length){ S.runs=live; save(); }
     var box=$("breakOn"), cards=[]; box.innerHTML="";
     if(on) cards.push({k:"all", t:"On a break until ", u:S.block.until, sub:((S.sites||[]).length?"Your paused apps and websites are":"Your paused apps are")+" closed.", st:isStrict(S.block)});
-    live.forEach(function(r){ cards.push({k:r.id, t:r.name+" until ", u:r.until, sub:appsTxt(r.apps)+((r.apps||[]).length===1?" is":" are")+" closed.", st:isStrict(r)}); });
+    live.forEach(function(r){ cards.push({k:r.id, t:r.name+" until ", u:r.until, sub:whatTxt(r)+((r.apps||[]).length+(r.sites||[]).length===1?" is":" are")+" closed.", st:isStrict(r)}); });
     box.style.display=cards.length?"":"none";
     cards.forEach(function(c){ var d=el("div","card runcard"), ft=el("div","rf");
       d.append(el("div","rt",c.t+untilWord(c.u)), el("div","rs",c.sub));
@@ -1393,10 +1402,10 @@
   // modes pages
   function drawModes(){ var b=$("modeList"), ms=S.modes||[]; b.innerHTML=""; b.style.display=ms.length?"":"none";
     ms.forEach(function(m){ var r=el("button","arow"), tx=el("div","tx"), on=runsOn().some(function(x){ return x.id===m.id; });
-      tx.append(el("div",null,m.name), el("div",null,m.apps.length+(m.apps.length===1?" app":" apps")+" · "+(isStrict(m)?"Strict":"Flexible")+(on?" · On now":"")));
+      tx.append(el("div",null,m.name), el("div",null,whatCount(m)+" · "+(isStrict(m)?"Strict":"Flexible")+(on?" · On now":"")));
       r.append(tx, el("span","chev","›")); r.onclick=function(){ MD=null; MODE_BACK=""; go("mode/"+m.id); }; b.appendChild(r); }); }
   function modeDraft(id){ if(MD && MD.key===id) return MD; var m=id==="new"?null:modeById(id);
-    MD={key:id, id:m?m.id:"m"+Date.now().toString(36), name:m?m.name:"", apps:m?JSON.parse(JSON.stringify(m.apps)):[], strict:m?isStrict(m):true}; return MD; }
+    MD={key:id, id:m?m.id:"m"+Date.now().toString(36), name:m?m.name:"", apps:m?JSON.parse(JSON.stringify(m.apps)):[], sites:m?(m.sites||[]).slice():[], strict:m?isStrict(m):true}; return MD; }
   function mdHas(n){ return MD.apps.some(function(x){ return slug(x.n)===slug(n); }); }
   function mdToggle(a){ if(mdHas(a.n)) MD.apps=MD.apps.filter(function(x){ return slug(x.n)!==slug(a.n); }); else MD.apps.push({n:a.n, p:a.p||""}); }
   function drawMode(id){ var d=modeDraft(id), m=modeById(d.id);
@@ -1410,13 +1419,24 @@
       function paint(){ t.classList.toggle("on", mdHas(a.n)); }
       r.onclick=function(){ mdToggle(a); paint(); }; paint(); r.append(iconFor(a.n,a.p),tx,t); box.appendChild(r); });
     var add=el("button","copy","+ Another app"); add.style.padding="14px 0"; add.onclick=function(){ $("mpQ").value=""; go("modepick"); }; box.appendChild(add);
+    drawModeSites();
     (function pick(v){ sseg($("modeStrict"), v, function(x){ d.strict=x; pick(x); }); })(d.strict);
     $("modeDel").style.display = m ? "" : "none"; }
+  // your paused websites first, then any other websites added for this mode
+  function drawModeSites(){ var d=MD, box=$("modeSites"); box.innerHTML="";
+    var list=(S.sites||[]).slice(); d.sites.forEach(function(h){ if(list.indexOf(h)<0) list.push(h); });
+    list.forEach(function(h){ var r=el("button","arow"), tx=el("div","tx"), t=el("span","tog"); tx.appendChild(el("div",null,h)); t.appendChild(el("i"));
+      function paint(){ t.classList.toggle("on", d.sites.indexOf(h)>=0); }
+      r.onclick=function(){ var i=d.sites.indexOf(h); if(i>=0) d.sites.splice(i,1); else d.sites.push(h); paint(); }; paint(); r.append(iconFor(h,""),tx,t); box.appendChild(r); });
+    var e=el("div","add"), inp=el("input"), b=el("button","small","Add"); inp.placeholder="Website, like youtube.com"; inp.setAttribute("inputmode","url"); inp.setAttribute("autocapitalize","off"); inp.id="modeNewSite";
+    b.onclick=function(){ var v=host(inp.value); if(!v || v.indexOf(".")<0) return toast("Type a website, like youtube.com");
+      if(d.sites.indexOf(v)>=0) return toast("Already added"); d.sites.push(v); inp.value=""; drawModeSites(); };
+    e.append(inp,b); box.appendChild(e); }
   function saveMode(){ var d=MD; if(!d) return; var nm=String(d.name||"").trim();
     if(!nm) return toast("Give your mode a name");
-    if(!d.apps.length) return toast("Pick at least one app");
+    if(!d.apps.length && !d.sites.length) return toast("Pick at least one app or website");
     if((S.modes||[]).some(function(x){ return x.id!==d.id && x.name.toLowerCase()===nm.toLowerCase(); })) return toast("You have a mode called that");
-    var o={id:d.id, name:nm, apps:d.apps, strict:d.strict}, m=modeById(d.id);
+    var o={id:d.id, name:nm, apps:d.apps, sites:d.sites, strict:d.strict}, m=modeById(d.id);
     if(m) Object.assign(m,o); else S.modes.push(o);
     save(); MD=null; toast(nm+" saved"); var back=MODE_BACK; MODE_BACK=""; history.back();
     if(back==="sheet") setTimeout(function(){ openBreak(o.id); }, 120); }
@@ -1450,7 +1470,7 @@
     renderShuf(); renderPic(); renderMsgs();
   }
   function plural(n, w){ return n+" "+w+(n===1?"":"s"); }
-  function drawMore(){ $("navQuietSub").textContent=quietSummary(); $("navModesSub").textContent=(S.modes||[]).length ? S.modes.map(function(m){ return m.name; }).join(", ") : "Close a set of apps for a while";
+  function drawMore(){ $("navQuietSub").textContent=quietSummary(); $("navModesSub").textContent=(S.modes||[]).length ? S.modes.map(function(m){ return m.name; }).join(", ") : "Close a set of apps and websites for a while";
     var m=(S.messages||[]).filter(function(x){ return x.trim(); }).length;
     listPics("").then(function(l){ $("navPicsSub").textContent = plural(l.length,"picture")+" · "+plural(m,"message")+" · Shuffle "+(S.shuffle?"on":"off"); });
     var st=S.sites||[]; $("navSitesSub").textContent = !st.length ? "None yet" : st.length<=2 ? st.join(", ") : plural(st.length,"website");

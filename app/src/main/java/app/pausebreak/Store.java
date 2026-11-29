@@ -97,6 +97,26 @@ final class Store {
         return false;
     }
 
+    /** Websites closed by a running mode. */
+    static java.util.List<String> runSites(Context c) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (JSONObject r : runs(c)) {
+            JSONArray rs = r.optJSONArray("sites");
+            if (rs == null) continue;
+            for (int i = 0; i < rs.length(); i++) {
+                String h = rs.optString(i, "");
+                if (!h.isEmpty() && !out.contains(h)) out.add(h);
+            }
+        }
+        return out;
+    }
+
+    /** A running mode closes this website (or the site it belongs to). */
+    static boolean inRunSite(Context c, String host) {
+        for (String s : runSites(c)) if (host.equals(s) || host.endsWith("." + s)) return true;
+        return false;
+    }
+
     /** The package of an app in a running mode, or "". */
     private static String runPkg(Context c, String sl) {
         for (JSONObject r : runs(c)) {
@@ -329,11 +349,12 @@ final class Store {
         return false;
     }
 
-    /** On a break, or in this website's closed hours. */
+    /** On a break, in a running mode that closes it, or in this website's closed hours. */
     static boolean siteClosed(Context c, String host) {
         JSONObject s = state(c);
         JSONObject b = s.optJSONObject("block");
         if (b != null && b.optLong("until") > System.currentTimeMillis()) return true;
+        if (inRunSite(c, host)) return true;
         JSONObject cl = s.optJSONObject("closed");
         return cl != null && closedNow(cl.optJSONArray("site:" + host));
     }
