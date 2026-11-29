@@ -74,8 +74,7 @@
   .appnums{display:flex;gap:30px;padding:16px 20px!important}
   .appnums .n{font-size:28px;font-weight:300;line-height:1}
   .appnums .l{font-size:13px;color:var(--sub);margin-top:6px}
-  .tabhide{display:none!important} .apptabs{margin:4px 0 16px} .apptabs button{padding:12px 6px}
-  .astat{padding:16px 20px!important} .astat .appnums{padding:0!important;margin:12px 0 0}
+  .astat{padding:16px 20px!important;margin-top:10px} .astat .appnums{padding:0!important;margin:12px 0 0}
   .astat .ah{font-size:12px;color:var(--sub);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
   .astat .ah2{margin-top:22px}
   .wchart{display:flex;align-items:flex-end;gap:8px;height:130px;margin:12px 0 0}
@@ -1149,18 +1148,15 @@
       card.appendChild(el("div","wsum",spentTxt(tot)+" this week · said no "+wk.no+(wk.no===1?" time":" times")));
     }
     return card; }
-  // an app's page opens on its settings; the Stats tab shows its numbers instead
-  var APP_TAB={k:null, t:"set"};
-  function drawApp(key){ drawAppBody(key); appTabs(key); }
-  function appTabs(key){ var body=$("appBody"), hd=body.querySelector(".head"); if(!hd) return;
-    if(APP_TAB.k!==key) APP_TAB={k:key, t:"set"};
-    var tabs=el("div","sseg apptabs"), st=appStats(key); hd.after(tabs, st);
-    [["set","Settings"],["stats","Stats"]].forEach(function(x){ var b=el("button",null); b.appendChild(el("b",null,x[1]));
-      b.onclick=function(){ APP_TAB.t=x[0]; paint(); }; b.dataset.t=x[0]; tabs.appendChild(b); });
-    function paint(){ var on=APP_TAB.t==="stats";
-      [].forEach.call(tabs.children, function(b){ b.classList.toggle("sel", b.dataset.t===APP_TAB.t); });
-      [].forEach.call(body.children, function(c){ if(c===hd || c===tabs) return; c.classList.toggle("tabhide", c===st ? !on : on); }); }
-    paint(); }
+  // an app's numbers stay hidden until you tap Stats, under More options
+  var APP_STATS={k:null, on:false};
+  function drawApp(key){ drawAppBody(key); appStatsBtn(key); }
+  function appStatsBtn(key){ var body=$("appBody"), mb=body.querySelector(".morebtn"); if(!mb) return;
+    if(APP_STATS.k!==key) APP_STATS={k:key, on:false};
+    var sb=el("button","morebtn"), st=appStats(key); sb.style.marginTop="10px";
+    function paint(){ sb.textContent=APP_STATS.on?"Hide stats":"Stats"; st.style.display=APP_STATS.on?"":"none"; }
+    sb.onclick=function(){ APP_STATS.on=!APP_STATS.on; paint(); }; paint();
+    mb.nextSibling.after(sb, st); }
   function drawAppBody(key){
     var body=$("appBody"); body.innerHTML="";
     var name=nameOf(key), L=lv(key), cl=S.closed[key]||[];
