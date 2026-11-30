@@ -286,37 +286,31 @@
   html.day .stars{display:none}
   html.day .warn{color:#D64545}
   html.day .toast{background:#141A2E;color:#fff}
-  /* pause screen after the breath: the time choice comes first */
-  html #after.screen{--a1:#103c35;--a2:#14294a;--a3:#3a2418;--a4:#171a23;--afg:#f2f2f7;--asub:#a9aec0;--apaper:#171a23;--at5:#13352e;--at10:#25224a;--at15:#3a2a1a;--at30:#3d1f25;--ateal:#17a589;
-    background:linear-gradient(170deg,var(--a1) 0%,var(--a2) 38%,var(--a3) 70%,var(--a4) 100%);color:var(--afg);font-family:Nunito,system-ui,sans-serif;justify-content:stretch;align-items:stretch;overflow:hidden;padding-top:max(24px,env(safe-area-inset-top))}
-  html.day #after.screen{--a1:#bfeee0;--a2:#c9e4ff;--a3:#ffe3cf;--a4:#fffaf4;--afg:#1b1d33;--asub:#5a5f75;--apaper:#fffaf4;--at5:#d7f4ec;--at10:#ecebff;--at15:#fff0e0;--at30:#ffe7ea}
+  /* pause screen after the breath: soft colors, everything on one white card */
+  html #after.screen{--c1:#123a33;--c2:#24224a;--c3:#3a2618;--card:#1d212b;--afg:#f2f2f7;--asub:#a9aec0;--ateal:#3cc4a6;
+    background:linear-gradient(160deg,var(--c1),var(--c2) 55%,var(--c3));color:var(--afg);font-family:Nunito,system-ui,sans-serif;justify-content:center;align-items:stretch;overflow:hidden;padding-top:max(24px,env(safe-area-inset-top))}
+  html.day #after.screen{--c1:#d8f3ea;--c2:#e6e3ff;--c3:#ffe8d6;--card:#ffffff;--afg:#1b1d33;--asub:#5a5f75;--ateal:#139a80}
   html #after.screen::before{display:none}
-  html #after.screen .aorb{position:absolute;border-radius:50%;pointer-events:none;animation:abreathe 6s ease-in-out infinite;z-index:0}
-  html #after.screen .a1{top:8%;right:-40px;width:220px;height:220px;background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.45) 0%,#ffb36b 45%,rgba(255,143,143,0) 72%);opacity:.6}
-  html #after.screen .a2{top:28%;left:-60px;width:180px;height:180px;background:radial-gradient(circle,#7b6cf6 0%,rgba(123,108,246,0) 70%);opacity:.28;animation-direction:reverse}
-  @keyframes abreathe{0%,100%{transform:scale(.9)}50%{transform:scale(1.08)}}
-  @media (prefers-reduced-motion:reduce){html #after.screen .aorb{animation:none}}
-  html #after.screen>.inner{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;width:100%;max-width:440px;margin:0 auto;padding:0}
-  html #after.screen .atop{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px}
-  html #after.screen .abot{display:flex;flex-direction:column;gap:8px;padding-top:16px}
-  html #after.screen #afterImg{position:relative;inset:auto;display:none;height:140px;border-radius:22px;background:none center/cover;margin-bottom:4px}
-  html #after.screen .apill{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;background:var(--apaper);border-radius:999px;padding:5px 14px 5px 5px;font-weight:700;font-size:15px}
-  html #after.screen .apill .aic{width:26px;height:26px;min-width:26px;border-radius:50%;font-size:13px;margin:0}
-  html #after.screen .aup{text-align:center;font-size:17px;font-weight:700;color:var(--asub);margin:6px 0 0}
-  html #after.screen .aq{text-align:center;font-size:26px;font-weight:800;line-height:1.15;letter-spacing:-.3px;margin:6px 0 4px}
-  html #after.screen .times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  html #after.screen .times button{font:800 24px Nunito,system-ui,sans-serif;color:var(--afg);border:0;border-radius:24px;height:84px;padding:0;box-shadow:none}
-  html #after.screen .times .t5{background:var(--at5)} html #after.screen .times .t10{background:var(--at10)} html #after.screen .times .t15{background:var(--at15)} html #after.screen .times .t30{background:var(--at30)}
-  html #after.screen .anever{background:none;border:0;color:var(--afg);font:700 20px Nunito,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;padding:10px;align-self:center}
-  html #after.screen .note{margin-top:0;color:var(--afg)}
-  html #after.screen .astats{display:flex;gap:10px}
-  html #after.screen .astat{flex:1;background:var(--apaper);border-radius:16px;padding:8px 12px}
-  html #after.screen .astat b{display:block;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
-  html #after.screen .astat span{font-size:13px;color:var(--asub)}
-  html #after.screen .goal{margin:0;max-width:none} html #after.screen .goal span{font-size:13px;color:var(--asub)}
-  html #after.screen .idea{display:flex;align-items:center;gap:10px;margin:0;background:var(--at5);border:0;color:var(--afg);border-radius:16px;padding:8px 12px;font-size:14px;font-weight:600}
-  html #after.screen .idea .ic{width:26px;height:26px;border-radius:50%;background:var(--ateal);display:grid;place-items:center;flex:none}
-  html #after.screen .idea svg{width:16px;height:16px;stroke:#fff}
+  html #after.screen>.inner{position:relative;z-index:1;width:100%;max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+  html #after.screen .acard{background:var(--card);border-radius:28px;padding:26px 20px 22px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+  html #after.screen #afterImg{position:relative;inset:auto;display:none;width:100%;height:130px;border-radius:20px;background:none center/cover;margin-bottom:10px}
+  html #after.screen .aicw .aic{width:64px;height:64px;min-width:64px;border-radius:18px;font-size:28px;color:#fff;margin:0 0 8px}
+  html #after.screen .aq{font-size:26px;font-weight:800;line-height:1.2;letter-spacing:-.3px;margin:0}
+  html #after.screen .asub{font-size:16px;font-weight:600;color:var(--asub);margin:2px 0 0}
+  html #after.screen .times{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+  html #after.screen .times button{font:800 21px Nunito,system-ui,sans-serif;color:var(--ateal);background:none;border:2px solid var(--ateal);border-radius:18px;height:64px;padding:0;box-shadow:none}
+  html #after.screen .times button:active{background:var(--ateal);color:var(--card)}
+  html #after.screen .anever{background:none;border:0;color:var(--afg);font:700 19px Nunito,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;padding:8px;align-self:center}
+  html #after.screen .aidea{text-align:center;font-size:15px;font-weight:600;color:var(--asub);margin:0}
+  html #after.screen .note{margin-top:0;color:var(--afg);text-align:center}
+  /* the card comes in gently instead of popping up */
+  @keyframes arise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  html #after.screen.on .acard{animation:arise .6s ease-out both}
+  html #after.screen.on .times button{animation:arise .5s ease-out both}
+  html #after.screen.on .times button:nth-child(1){animation-delay:.25s} html #after.screen.on .times button:nth-child(2){animation-delay:.32s}
+  html #after.screen.on .times button:nth-child(3){animation-delay:.39s} html #after.screen.on .times button:nth-child(4){animation-delay:.46s}
+  html #after.screen.on .anever,html #after.screen.on .aidea{animation:arise .5s ease-out .6s both}
+  @media (prefers-reduced-motion:reduce){html #after.screen.on .acard,html #after.screen.on .times button,html #after.screen.on .anever,html #after.screen.on .aidea{animation:none}}
 </style>
 </head>
 <body>
@@ -340,25 +334,18 @@
 
 <!-- 2. after the pause -->
 <section id="after" class="screen">
-  <div class="aorb a1" aria-hidden="true"></div><div class="aorb a2" aria-hidden="true"></div>
   <div class="inner">
-    <div class="atop">
+    <div class="acard">
       <div id="afterImg"></div>
-      <span class="apill" id="aPill"><span id="aName"></span></span>
-      <div class="aup" id="msg" style="display:none"></div>
+      <div class="aicw" id="aIc"></div>
       <p class="aq" id="aQ"></p>
+      <p class="asub" id="aSub" style="display:none"></p>
+      <p class="asub" id="goalT" style="display:none"></p>
       <div class="times" id="times"><button class="t5" data-m="5">5 min</button><button class="t10" data-m="10">10 min</button><button class="t15" data-m="15">15 min</button><button class="t30" data-m="30">30 min</button></div>
-      <button class="anever" id="never">Never mind</button>
-      <div class="note" id="afterNote"></div>
     </div>
-    <div class="abot">
-      <div class="astats" id="aStats" style="display:none">
-        <div class="astat" id="opens" style="display:none"><b id="opensN"></b><span>open today</span></div>
-        <div class="astat" id="today" style="display:none"><b id="todayN"></b><span>used today</span></div>
-      </div>
-      <div class="goal" id="goal" style="display:none"><div class="bar"><i id="goalBar"></i></div><span id="goalT"></span></div>
-      <div class="idea" id="idea" style="display:none"><span class="ic" id="ideaIc"></span><span id="ideaT"></span></div>
-    </div>
+    <button class="anever" id="never">Never mind</button>
+    <p class="aidea" id="idea" style="display:none"></p>
+    <div class="note" id="afterNote"></div>
   </div>
 </section>
 
@@ -865,25 +852,23 @@
   function unNever(id){ var h=hist(); if(h.nm[id]) h.nm[id]--; if(S.total.nm) S.total.nm--; save(); }
   // leaving the pause without opening (back, home, swiping away) counts as saying no
   window.__left=function(){ if(!FLOW || FLOW.opened || FLOW.no) return; FLOW.no=true; FLOW.auto=true; markNever(FLOW.id); };
+  function lc1(t){ t=String(t); return t.charAt(0).toLowerCase()+t.slice(1); }
   function afterPause(name,id,site,key){
     var up=!!params.get("up"), free=parseInt(params.get("free"),10)||0, last=+S.lastPick[id]||0;
     var upMsg = free ? (free===1 ? "Your free minute is up" : "Your "+free+" free minutes are up") : up ? (last ? "Your "+last+" minutes are up" : "Your time is up") : "";
-    $("msg").textContent=upMsg; $("msg").style.display = upMsg ? "" : "none";
     $("aQ").textContent = upMsg ? "Need more time on "+name+"?" : "How long do you need "+name+"?";
-    var pl=$("aPill"), oi=pl.querySelector(".aic"); if(oi) oi.remove(); pl.insertBefore(iconFor(name, site?"":pkgOf(key)), $("aName")); $("aName").textContent=name;
-    var spent = parseInt(params.get("spent"),10), hasStat=false;
-    if(!site && spent>=0){ $("todayN").textContent=spentTxt(spent); $("today").style.display=""; hasStat=true; }
-    if(OPENS_TODAY){ $("opensN").textContent=nth(OPENS_TODAY); $("opens").style.display=""; hasStat=true; }
-    $("aStats").style.display = hasStat ? "" : "none";
-    var gl=goalOf(key)+(closesAt(key)?capAdded(key):0), gw=closesAt(key)?"limit":"goal"; if(!site && spent>=0 && gl){ var over=spent>=gl; $("goalBar").style.width=Math.max(2,Math.min(100,Math.round(spent/gl*100)))+"%"; $("goal").classList.toggle("over",over);
-      $("goalT").textContent = over ? "You’re past your "+goalTxt(gl)+" today" : spentTxt(gl-spent)+" left of your "+limTxt(gl)+" "+gw; $("goal").style.display=""; }
+    var ic=$("aIc"); ic.innerHTML=""; ic.appendChild(iconFor(name, site?"":pkgOf(key))); ic.style.display="";
+    var sub = upMsg || (OPENS_TODAY ? nth(OPENS_TODAY)+" time today" : "");
+    $("aSub").textContent=sub; $("aSub").style.display = sub ? "" : "none";
+    var spent = parseInt(params.get("spent"),10);
+    var gl=goalOf(key)+(closesAt(key)?capAdded(key):0), gw=closesAt(key)?"limit":"goal"; if(!site && spent>=0 && gl){ var over=spent>=gl;
+      $("goalT").textContent = over ? "You’re past your "+goalTxt(gl)+" today" : spentTxt(gl-spent)+" left of your "+limTxt(gl)+" "+gw; $("goalT").style.display=""; }
     if(S.ideasOn!==false && !up && !free){ var chat=!site && CHAT_PKGS.indexOf(pkgOf(key)||"")>=0;
-      $("ideaIc").innerHTML = chat ? PHONE_SVG : LEAF_SVG;
-      $("ideaT").textContent = chat ? "Call someone instead" : IDEAS[Math.floor(Math.random()*IDEAS.length)]+" instead"; $("idea").style.display=""; }
+      $("idea").textContent = chat ? "Or call someone instead" : "Or "+lc1(IDEAS[Math.floor(Math.random()*IDEAS.length)])+" instead"; $("idea").style.display=""; }
     $("never").textContent = (up||free) ? "Close "+name : "Never mind";
     var chips=[].slice.call($("times").children);
     chips.forEach(function(c){ c.style.display = (up||free) && c.dataset.m==="30" ? "none" : ""; });
-    listPics(ownPics(key)?key:"").then(function(list){ var p=pick(list); if(p){ $("afterImg").style.backgroundImage = "url("+URL.createObjectURL(p.blob)+")"; $("afterImg").style.display="block"; } show("after"); });
+    listPics(ownPics(key)?key:"").then(function(list){ var p=pick(list); if(p){ $("afterImg").style.backgroundImage = "url("+URL.createObjectURL(p.blob)+")"; $("afterImg").style.display="block"; $("aIc").style.display="none"; } show("after"); });
     $("never").onclick = function(){ if(!FLOW.no){ FLOW.no=true; markNever(id); } FLOW.auto=false; delete S.ext[id]; save(); if(fire("pause-home")) { $("afterNote").textContent = "Good choice."; } else { $("afterNote").textContent = "Good choice. You can close this page."; } };
     chips.forEach(function(c){ c.onclick=function(){ var mins=+c.dataset.m; S.lastPick[id]=mins;
       if(up||free) S.ext[id]={n:EXT_K+1, t:Date.now()}; else delete S.ext[id];
