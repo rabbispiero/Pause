@@ -666,8 +666,8 @@
   // parts of an app you can close on their own, found by the app's package (or its name on the web)
   var PARTS={"com.instagram.android":[["reels","Reels","Reels are"],["stories","Stories","Stories are"]],
     "com.whatsapp":[["status","Status (Updates tab)","Status is"]], "com.whatsapp.w4b":[["status","Status (Updates tab)","Status is"]],
-    "com.google.android.youtube":[["shorts","Shorts","Shorts are"]]};
-  var PARTSBYNAME={instagram:"com.instagram.android", whatsapp:"com.whatsapp", youtube:"com.google.android.youtube"};
+    "com.google.android.youtube":[["shorts","Shorts","Shorts are"]], "com.facebook.katana":[["reels","Reels","Reels are"]]};
+  var PARTSBYNAME={instagram:"com.instagram.android", whatsapp:"com.whatsapp", youtube:"com.google.android.youtube", facebook:"com.facebook.katana"};
   function partsOf(key){ if(key.indexOf("app:")!==0) return []; var pk=pkgOf(key)||PARTSBYNAME[key.slice(4)]; return PARTS[pk]||[]; }
   function partWins(key, part){ return ((S.parts[key]||{})[part])||[]; }
   function closedParts(key, d){ d=d||new Date(); return partsOf(key).filter(function(p){ return closedAt(partWins(key,p[0]), d); }); }

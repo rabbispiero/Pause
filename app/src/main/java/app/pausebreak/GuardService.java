@@ -55,6 +55,8 @@ public class GuardService extends AccessibilityService {
             {"com.instagram.android", "stories", "reel_viewer", ""},
             {"com.whatsapp", "status", "status_playback,status_viewer", "Updates"},
             {"com.whatsapp.w4b", "status", "status_playback,status_viewer", "Updates"},
+            // Facebook names few of its views, so its Reels are spotted by the selected Reels tab
+            {"com.facebook.katana", "reels", "", "Reels"},
             {"com.google.android.youtube", "shorts", "reel_recycler,reel_player,reel_watch,shorts_player", "Shorts"},
     };
 
