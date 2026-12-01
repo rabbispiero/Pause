@@ -30,7 +30,7 @@ public class PauseActivity extends Activity {
         String q = i.getStringExtra("q");
         if (web != null) web.destroy();
         web = Web.make(this, q == null ? "" : q);
-        setContentView(web);
+        setContentView(Web.fit(this, web));
     }
 
     @Override

@@ -310,6 +310,27 @@
   html #after.screen.on .times button:nth-child(1){animation-delay:.25s} html #after.screen.on .times button:nth-child(2){animation-delay:.32s}
   html #after.screen.on .times button:nth-child(3){animation-delay:.39s} html #after.screen.on .times button:nth-child(4){animation-delay:.46s}
   html #after.screen.on .anever,html #after.screen.on .aidea{animation:arise .5s ease-out .6s both}
+  /* sideways phone (like a game that opens sideways): ring on the left, words on the right; card in two columns */
+  @media (orientation:landscape) and (max-height:560px){
+    #pause.screen.on{display:grid;grid-template-columns:auto auto;grid-template-rows:1fr auto auto auto 1fr;column-gap:64px;align-content:center;justify-content:center;align-items:center;padding:12px 24px}
+    #pause .ring{grid-column:1;grid-row:1 / span 5;width:min(190px,48vh);height:min(190px,48vh)}
+    #pause .ring svg{width:100%;height:100%}
+    #pause .halo{inset:-14px}
+    #pause .ring .num b{font-size:min(70px,18vh)}
+    #pause .breath{grid-column:2;grid-row:2;margin-top:0}
+    #pause #before{grid-column:2;grid-row:3}
+    #pause .ptag{grid-column:2;grid-row:4;justify-self:start}
+    html #after.screen{justify-content:flex-start;overflow-y:auto;padding:12px 24px}
+    html #after.screen>.inner{max-width:720px;margin:auto;gap:6px}
+    html #after.screen .acard{display:grid;grid-template-columns:1fr 1.1fr;column-gap:24px;row-gap:4px;align-content:center;align-items:center;justify-items:start;text-align:left;padding:18px 22px}
+    html #after.screen .acard>*{grid-column:1}
+    html #after.screen .acard>.times{grid-column:2;grid-row:1 / span 6;margin-top:0}
+    html #after.screen #afterImg{height:84px;margin-bottom:4px}
+    html #after.screen .aicw .aic{width:48px;height:48px;min-width:48px;font-size:22px;margin:0 0 4px}
+    html #after.screen .aq{font-size:23px}
+    html #after.screen .times button{height:54px}
+    html #after.screen .anever{padding:6px}
+  }
   @media (prefers-reduced-motion:reduce){html #after.screen.on .acard,html #after.screen.on .times button,html #after.screen.on .anever,html #after.screen.on .aidea{animation:none}}
 </style>
 </head>

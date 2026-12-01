@@ -6,6 +6,8 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.view.View;
+import android.view.WindowInsets;
+import android.widget.FrameLayout;
 import android.view.Window;
 import android.view.WindowInsetsController;
 import android.net.Uri;
@@ -49,6 +51,33 @@ final class Web {
                 }
             }
         } catch (Exception ignored) { }
+    }
+
+    /** Holds the page clear of the status bar, navigation bar and camera cutout, upright or sideways. */
+    @SuppressWarnings("deprecation")
+    static View fit(Activity a, WebView w) {
+        final FrameLayout f = new FrameLayout(a);
+        boolean day = !"night".equals(Store.state(a).optString("look", "day"));
+        f.setBackgroundColor(Color.parseColor(day ? DAY : NIGHT));
+        f.addView(w, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        f.setOnApplyWindowInsetsListener((v, in) -> {
+            int l, t, r, b;
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets s = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                l = s.left; t = s.top; r = s.right; b = s.bottom;
+            } else {
+                l = in.getSystemWindowInsetLeft(); t = in.getSystemWindowInsetTop(); r = in.getSystemWindowInsetRight(); b = in.getSystemWindowInsetBottom();
+                if (Build.VERSION.SDK_INT >= 28 && in.getDisplayCutout() != null) {
+                    android.view.DisplayCutout c = in.getDisplayCutout();
+                    l = Math.max(l, c.getSafeInsetLeft()); t = Math.max(t, c.getSafeInsetTop());
+                    r = Math.max(r, c.getSafeInsetRight()); b = Math.max(b, c.getSafeInsetBottom());
+                }
+            }
+            v.setPadding(l, t, r, b);
+            // the page sits inside the padding, so it must not pad itself again
+            return Build.VERSION.SDK_INT >= 30 ? WindowInsets.CONSUMED : in.consumeSystemWindowInsets();
+        });
+        return f;
     }
 
     static WebView make(final Activity a, String query) {
