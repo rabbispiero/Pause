@@ -216,6 +216,12 @@
   .arow .tx{flex:1;min-width:0} .arow .tx div:first-child{font-size:17px;font-weight:500}
   .arow .tx div+div{font-size:14px;color:var(--sub);margin-top:3px}
   .chev{color:var(--sub);font-size:24px}
+  .abhead{text-align:center;margin:4px 0 6px} .abname{font-size:28px;margin-top:8px} .abver{font-size:13px;color:var(--sub);margin-top:2px}
+  .faq details{border-bottom:1px solid var(--line);padding:14px 0} .faq details:last-child{border-bottom:0}
+  .faq summary{font-size:16px;font-weight:500;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:8px}
+  .faq summary::-webkit-details-marker{display:none} .faq summary::after{content:"›";color:var(--sub);font-size:22px;line-height:1;transition:transform .2s}
+  .faq details[open] summary::after{transform:rotate(90deg)}
+  .faq p{font-size:15px;line-height:1.5;color:var(--sub);margin:10px 0 0} .faq .big{height:48px;font-size:16px;margin-top:12px}
   .tick{width:28px;height:28px;border-radius:14px;border:2px solid var(--off);flex:none;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#0D1226}
   .tick.on{background:var(--acc);border-color:var(--acc)}
   .empty{color:var(--sub);font-size:16px;padding:18px 0;text-align:center}
@@ -469,7 +475,10 @@
   <div class="seg" id="look">
     <button data-v="day">Day</button><button data-v="night">Night</button>
   </div>
-  <button class="linkbtn" id="privBtn" onclick="location.href='privacy.html'">Privacy policy</button>
+  <div class="cap">About</div>
+  <div class="card">
+    <button class="srow flat" id="navAbout" data-go="about"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><div class="t"><div>About and help</div><div>Help, feedback and privacy</div></div><span class="chev">›</span></button>
+  </div>
 
  </div>
 
@@ -501,6 +510,33 @@
   <div class="card appnums" style="margin-top:14px"><div><div class="n" id="wkP">0</div><div class="l">pauses</div></div><div><div class="n" id="wkS">0</div><div class="l">said no</div></div></div>
   <div class="cap" style="margin-top:14px">Since you started</div>
   <div class="card appnums"><div><div class="n" id="atP">0</div><div class="l">pauses</div></div><div><div class="n" id="atS">0</div><div class="l">said no</div></div></div>
+ </div>
+
+ <div class="pg" id="aboutPg">
+  <div class="top"><button class="back" data-back>‹ Back</button></div>
+  <div class="abhead">
+    <svg width="64" height="64" viewBox="0 0 108 108"><defs><linearGradient id="abg" x1="24" y1="24" x2="84" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><rect width="108" height="108" rx="24" fill="#F4F6FB"/><circle cx="54" cy="54" r="30" fill="#E2E7F2"/><path d="M54 54V24A30 30 0 1 1 24 54z" fill="url(#abg)"/><circle cx="54" cy="54" r="7" fill="#F4F6FB"/></svg>
+    <div class="serif abname">Pause It</div>
+    <div class="abver" id="abVer"></div>
+  </div>
+  <div class="cap">Help</div>
+  <div class="card faq">
+    <details><summary>Pause It stopped working</summary>
+      <p>Some phones turn off helper apps to save battery. Tap Open App info, then Battery, and pick Unrestricted. Then check that Pause It is still on in Accessibility.</p>
+      <button class="big ghost" id="abInfo">Open App info</button></details>
+    <details><summary>It says “Restricted setting”</summary>
+      <p>Tap Open App info, tap the ⋮ menu at the top right, then Allow restricted settings. Then turn Pause It on again.</p>
+      <button class="big ghost" id="abInfo2">Open App info</button></details>
+    <details><summary>The app shows for a moment first</summary>
+      <p>A paused app can flash for a split second before the pause covers it. That’s normal.</p></details>
+    <details><summary>How do I stop pausing an app?</summary>
+      <p>Tap the app on the main screen and turn its pause off. If you made it hard to change, Pause It asks you to wait or type a few words first.</p></details>
+  </div>
+  <div class="cap">Contact</div>
+  <div class="card">
+    <button class="srow flat" id="abFeedback" style="display:none"><div class="t"><div>Send feedback</div><div>Ideas, problems or a kind word</div></div><span class="chev">›</span></button>
+    <button class="srow flat" id="abPrivacy"><div class="t"><div>Privacy policy</div><div>Pause It keeps everything on your phone</div></div><span class="chev">›</span></button>
+  </div>
  </div>
 
  <div class="pg" id="picsPg">
@@ -965,13 +1001,25 @@
     else if(h==="pics"||h.indexOf("pics/")===0){ pg="picsPg"; drawPics(h==="pics"?"":decodeURIComponent(h.slice(5))); }
     else if(h==="quiet"){ pg="quietPg"; drawQuiet(); } else if(h==="week"){ pg="weekPg"; drawWeek(); } else if(h==="all"){ pg="allPg"; renderAll(); }
     else if(h==="sites"){ pg="sitesPg"; renderSites(); }
+    else if(h==="about"){ pg="aboutPg"; drawAbout(); }
     else if(h==="modes"){ pg="modesPg"; drawModes(); } else if(h.indexOf("mode/")===0){ pg="modePg"; drawMode(decodeURIComponent(h.slice(5))); } else if(h==="modepick"){ pg="modePickPg"; drawModePick(); } else if(h.indexOf("app/")===0){ pg="appPg"; drawApp(decodeURIComponent(h.slice(4))); }
     else if(h.indexOf("setup/")===0){ pg="setupPg"; drawSetup(+h.slice(6)||0); }
     if(pg==="pickPg") drawPick();
     if(pg==="home") renderApps();
-    ["home","setupPg","pickPg","appPg","morePg","picsPg","sitesPg","quietPg","weekPg","allPg","modesPg","modePg","modePickPg"].forEach(function(x){ $(x).classList.toggle("on", x===pg); });
+    ["home","setupPg","pickPg","appPg","morePg","aboutPg","picsPg","sitesPg","quietPg","weekPg","allPg","modesPg","modePg","modePickPg"].forEach(function(x){ $(x).classList.toggle("on", x===pg); });
     window.scrollTo(0,0); if(pg==="home"){ fitHome(); setTimeout(fitHome,300); } }
   function go(h){ location.hash=h; }
+
+  // ---------- About and help
+  var FEEDBACK_TO = "";   // the email "Send feedback" opens to; the row stays hidden until it's set
+  function drawAbout(){
+    var v=""; try{ v=Android.version(); }catch(e){}
+    $("abVer").textContent = v ? "Version "+v : "";
+    $("abInfo").onclick = $("abInfo2").onclick = function(){ try{ Android.openAppInfo(); }catch(e){} };
+    $("abPrivacy").onclick = function(){ location.href="privacy.html"; };
+    var fb=$("abFeedback"); fb.style.display = (NAT && FEEDBACK_TO) ? "" : "none";
+    fb.onclick = function(){ try{ Android.feedback(FEEDBACK_TO); }catch(e){} };
+  }
 
   function runSettings(){
     $("settings").classList.add("on");

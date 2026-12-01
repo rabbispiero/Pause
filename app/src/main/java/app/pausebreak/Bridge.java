@@ -204,6 +204,26 @@ final class Bridge {
         return out.toString();
     }
 
+    /** "1.0.123", for the About page. */
+    @JavascriptInterface
+    public String version() {
+        try { return a.getPackageManager().getPackageInfo(a.getPackageName(), 0).versionName; }
+        catch (Exception e) { return ""; }
+    }
+
+    /** Opens the person's email app with a note to the developer. They see it all before sending. */
+    @JavascriptInterface
+    public void feedback(String to) {
+        String body = "\n\n\n----\nPause It " + version() + "\nAndroid " + android.os.Build.VERSION.RELEASE
+                + "\n" + android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL;
+        Intent i = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"))
+                .putExtra(Intent.EXTRA_EMAIL, new String[]{to})
+                .putExtra(Intent.EXTRA_SUBJECT, "Pause It feedback")
+                .putExtra(Intent.EXTRA_TEXT, body)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try { a.startActivity(i); } catch (Exception e) { }
+    }
+
     @JavascriptInterface
     public void openAppInfo() {
         a.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.getPackageName()))
