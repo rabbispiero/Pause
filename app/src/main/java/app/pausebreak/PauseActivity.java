@@ -2,7 +2,9 @@ package app.pausebreak;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
+import android.window.OnBackInvokedDispatcher;
 import android.webkit.WebView;
 
 /** The breath, the picture and Open it. Shown over a paused app. */
@@ -16,6 +18,9 @@ public class PauseActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         show(getIntent());
+        // Android 13 and newer send Back here instead of onBackPressed
+        if (Build.VERSION.SDK_INT >= 33)
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
     }
 
     @Override
@@ -61,7 +66,10 @@ public class PauseActivity extends Activity {
     }
 
     @Override
-    public void onBackPressed() {
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() { back(); }
+
+    private void back() {
         // A back press that lands right as the page opens came from leaving the app, not from you
         if (System.currentTimeMillis() - shownAt < 800) return;
         // Back means never mind: count it first, then go home

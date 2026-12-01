@@ -2,7 +2,12 @@
 
 A real Android app: it notices when you open an app or website you picked and shows the pause first. No MacroDroid, no website.
 
-Play Store name: Pause a moment. Under the icon: Pause. App id: `app.pauseamoment` (can't change after the Play Store).
+## Google Play
+- Store name: **Pause It: Breathe, Then Scroll** (30 letters, Google's limit). Another app called "Pause it" is already on Play, so the longer name keeps them apart.
+- Under the icon on the phone: **Pause It**.
+- App id: `app.pauseamoment` (can't change once it's on the Play Store).
+- Privacy policy for Play Console: https://github.com/rabbispiero/Pause/blob/main/PRIVACY.md (the same text is in the app under Settings and on the permission screen).
+- Pause It has no internet permission: it collects and shares nothing, so the Data safety form is "No data collected, no data shared".
 
 ## How it's built
 GitHub builds the app file on every change (`.github/workflows/build.yml`) and puts **Pause.apk** on the repo's "latest" release.

@@ -2,7 +2,9 @@ package app.pausebreak;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
+import android.window.OnBackInvokedDispatcher;
 import android.webkit.WebView;
 
 /** The settings screen. */
@@ -14,6 +16,16 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         web = Web.make(this, null);
         setContentView(web);
+        // Android 13 and newer send Back here instead of onBackPressed
+        if (Build.VERSION.SDK_INT >= 33)
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
+    }
+
+    /** Back goes one page back in Pause It, then leaves it. */
+    private void back() {
+        if (web != null && web.canGoBack()) web.goBack();
+        else if (isTaskRoot()) moveTaskToBack(true);
+        else finish();
     }
 
     @Override
@@ -29,8 +41,6 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    public void onBackPressed() {
-        if (web != null && web.canGoBack()) web.goBack();
-        else super.onBackPressed();
-    }
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() { back(); }
 }

@@ -6,9 +6,15 @@
 <meta name="theme-color" content="#0D1226">
 <title>Pause It</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 108 108%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%2724%27 y1=%2724%27 x2=%2784%27 y2=%2784%27 gradientUnits=%27userSpaceOnUse%27%3E%3Cstop offset=%270%27 stop-color=%27%2334D399%27/%3E%3Cstop offset=%271%27 stop-color=%27%233B82F6%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%27108%27 height=%27108%27 rx=%2724%27 fill=%27%23F4F6FB%27/%3E%3Ccircle cx=%2754%27 cy=%2754%27 r=%2730%27 fill=%27%23E2E7F2%27/%3E%3Cpath d=%27M54 54V24A30 30 0 1 1 24 54z%27 fill=%27url(%23g)%27/%3E%3Ccircle cx=%2754%27 cy=%2754%27 r=%277%27 fill=%27%23F4F6FB%27/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@200;400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* fonts ship inside the app, so nothing is downloaded */
+  @font-face{font-family:'DM Serif Display';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/dmserif-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+  @font-face{font-family:'DM Serif Display';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/dmserif-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+  @font-face{font-family:'Inter';font-style:normal;font-weight:200 700;font-display:swap;src:url(fonts/inter-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+  @font-face{font-family:'Inter';font-style:normal;font-weight:200 700;font-display:swap;src:url(fonts/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+  @font-face{font-family:'Nunito';font-style:normal;font-weight:600 800;font-display:swap;src:url(fonts/nunito-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+  @font-face{font-family:'Nunito';font-style:normal;font-weight:600 800;font-display:swap;src:url(fonts/nunito-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+</style>
 <style>
   :root{--bg:#0D1226;--card:#161D38;--line:#232C4C;--seg:#1F2847;--glow:#6EE7D2;--acc:#3FCFB7;--sub:#8792B3;--off:#2E3858;--fg:#fff;--trk:#1F2847;--heroc:#1A2348;--hero1:#1B2650;--hero2:#141B36;--bdr:rgba(255,255,255,.06)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -252,6 +258,10 @@
   .sv{display:flex;justify-content:center;margin:18px 0 8px}
   .sbig{font-size:34px;line-height:1.15;text-align:center;margin:10px 8px 10px}
   .ssub{font-size:16px;line-height:1.5;color:var(--sub);text-align:center;margin:0 12px 22px}
+  .disc{padding:14px 18px;font-size:15px;line-height:1.5}
+  .disc p{margin:6px 0}
+  .disc ul{margin:6px 0;padding-left:20px}
+  .disc li{margin:4px 0}
   .step{font-size:13px;font-weight:600;letter-spacing:1.2px;color:var(--acc);text-align:center;text-transform:uppercase}
   .nlist{counter-reset:n;margin:0;padding:6px 0}
   .nlist div{display:flex;gap:14px;align-items:flex-start;padding:12px 0;font-size:16px;line-height:1.4;border-bottom:1px solid var(--line)}
@@ -459,14 +469,8 @@
   <div class="seg" id="look">
     <button data-v="day">Day</button><button data-v="night">Night</button>
   </div>
+  <button class="linkbtn" id="privBtn" onclick="location.href='privacy.html'">Privacy policy</button>
 
-  <div id="hookWrap">
-  <div class="cap">Phone link (MacroDroid)</div>
-  <div class="card" style="padding:14px 16px">
-    <input id="hook" placeholder="Paste a MacroDroid webhook link">
-    <div class="help" style="margin:10px 0 0">Lets "Open it" open the app and "Never mind" go to your home screen.</div>
-  </div>
-  </div>
  </div>
 
  <div class="pg" id="quietPg">
@@ -641,9 +645,8 @@
   function delPic(key){ return db().then(function(d){ return new Promise(function(res){ var tx=d.transaction("img","readwrite"); tx.objectStore("img").delete(key); tx.oncomplete=res; tx.onerror=res; }); }); }
   function pick(arr){ if(!arr.length) return null; return S.shuffle ? arr[Math.floor(Math.random()*arr.length)] : arr[0]; }
 
-  // MacroDroid webhook: https://trigger.macrodroid.com/<device>/<anything>
-  function device(){ var m=String(S.hook||"").match(/trigger\.macrodroid\.com\/([^\/?#\s]+)/); return m?m[1]:""; }
-  function fire(id,q){ if(NAT){ if(id==="pause-home"){ Android.home(); return true; } return false; } var d=device(); if(!d) return false; var u="https://trigger.macrodroid.com/"+d+"/"+id+(q||""); try{ fetch(u,{mode:"no-cors",cache:"no-store"}); }catch(e){ new Image().src=u; } return true; }
+  // Pause It never goes online: only the phone itself opens or leaves apps
+  function fire(id,q){ if(NAT && id==="pause-home"){ Android.home(); return true; } return false; }
 
   // ---------- locks. Normal: change any time outside a block. Hard: type a long code to loosen. Strict: never loosens here.
   var ALL=[0,1,2,3,4,5,6], RANK={normal:0,hard:1,strict:2};
@@ -997,7 +1000,6 @@
     $("ideaTog").onclick = function(){ S.ideasOn = S.ideasOn===false; save(); renderShuf(); };
     // the pause screen counts pauses in its own page: pick those up when you come back here
     document.addEventListener("visibilitychange", function(){ if(document.hidden) return; var f=load(); ["log","hist","total","lastPick"].forEach(function(k){ if(f[k]) S[k]=f[k]; }); if(location.hash===""||location.hash==="#") renderApps(); });
-    $("hook").value = S.hook; $("hook").oninput = function(){ S.hook=this.value.trim(); save(); };
     $("addSite").onclick = function(){ var v=host($("newSite").value); if(!v || v.indexOf(".")<0) return toast("Type a website, like youtube.com"); S.sites=S.sites||[]; if(S.sites.indexOf(v)>=0) return toast("Already added"); S.sites.push(v); save(); $("newSite").value=""; renderSites(); };
     $("newSite").onkeydown = function(e){ if(e.key==="Enter") $("addSite").click(); };
     $("picIn").onchange = function(){ var fs=[].slice.call(this.files), el=this; if(!fs.length) return;
@@ -1015,7 +1017,7 @@
 
   function natSetup(){
     save();
-    $("hookWrap").style.display="none"; $("siteHelp").style.display="";
+    $("siteHelp").style.display="";
     window.__natCheck=function(){ var on=false; try{ on=Android.serviceOn(); }catch(e){} $("natOff").style.display = on ? "none" : ""; if(location.hash==="#setup/1") drawSetup(1); USAGE=null; if(location.hash==="#pick") drawPick(); if(location.hash==="#setup/2") drawSetup(2); };
     window.__natCheck();
     document.addEventListener("visibilitychange", function(){ if(!document.hidden) window.__natCheck(); });
@@ -1131,6 +1133,22 @@
         var ok=el("div","sv"); ok.innerHTML='<svg width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="44" fill="rgba(63,207,183,.16)"/><path d="M30 49l12 12 24-26" fill="none" style="stroke:var(--glow)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>'; body.appendChild(ok);
         body.appendChild(el("div","ssub","Nice. Pause It can now step in when you open an app you picked."));
         var nx=el("button","big acc", again?"Done":"Next"); nx.onclick=function(){ if(again) finish(); else to(2); }; body.appendChild(nx);
+        return;
+      }
+      // Google asks for this before the Accessibility step: what Pause It sees, why, and a clear yes or no
+      if(!S.a11yOk){
+        var dc=el("div","card disc");
+        dc.appendChild(el("p",null,"Pause It uses Android’s Accessibility Service. With it, Pause It can see:"));
+        var dl=el("ul");
+        ["Which app is open, so it can pause the apps you pick.",
+         "The website address in your browser, only to pause the sites you pick.",
+         "Which tab is selected in apps like Instagram, YouTube and Facebook, only to close parts you choose, like Reels."].forEach(function(x){ dl.appendChild(el("li",null,x)); });
+        dc.appendChild(dl);
+        dc.appendChild(el("p",null,"It doesn’t read your messages or what you type. The only things it keeps are counts, like how many times you opened an app, and they stay on your phone. Nothing is sent anywhere or shared with anyone."));
+        body.appendChild(dc);
+        var ag=el("button","big acc","Agree"); ag.onclick=function(){ S.a11yOk=true; save(); drawSetup(1); }; body.appendChild(ag);
+        var no=el("button","linkbtn","No thanks"); no.onclick=function(){ if(again) history.back(); else to(2); }; body.appendChild(no);
+        var pp=el("button","linkbtn","Privacy policy"); pp.onclick=function(){ location.href="privacy.html"; }; body.appendChild(pp);
         return;
       }
       var mv=el("div","sv"), mk=el("div","mock"); mk.innerHTML='<div class="r"><span class="mi"><svg width="34" height="34" viewBox="0 0 108 108"><defs><linearGradient id="mg" x1="24" y1="24" x2="84" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><rect width="108" height="108" fill="#F4F6FB"/><circle cx="54" cy="54" r="30" fill="#E2E7F2"/><path d="M54 54V24A30 30 0 1 1 24 54z" fill="url(#mg)"/><circle cx="54" cy="54" r="7" fill="#F4F6FB"/></svg></span><b>Pause It</b><span class="sw"><i></i></span></div>'; mv.appendChild(mk); body.appendChild(mv);
