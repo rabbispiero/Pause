@@ -39,15 +39,21 @@ public class PauseActivity extends Activity {
     }
 
     @Override
-    protected void onResume() { super.onResume(); showing = true; }
+    protected void onResume() { super.onResume(); showing = true; GuardService.pageShown(); }
 
     @Override
     protected void onPause() {
         super.onPause();
         showing = false;
         closedAt = System.currentTimeMillis();
-        // left without opening (home, recents, screen off): the page counts it as saying no
-        if (web != null && !isFinishing()) web.evaluateJavascript("window.__left&&window.__left()", null);
+        // left without opening (home, recents): the page counts it as saying no.
+        // The screen turning off doesn't count: you didn't decide anything.
+        boolean awake = true;
+        try {
+            android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+            awake = pm == null || pm.isInteractive();
+        } catch (Exception ignored) { }
+        if (web != null && !isFinishing() && awake) web.evaluateJavascript("window.__left&&window.__left()", null);
     }
 
     private boolean leaving;

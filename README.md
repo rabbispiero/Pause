@@ -29,5 +29,4 @@ GitHub builds the app file on every change (`.github/workflows/build.yml`) and p
 - Turning off Pause in Accessibility, or uninstalling it, gets around everything (Strict too).
 - Some phones stop accessibility apps to save battery. If it stops catching apps, set Pause's battery use to Unrestricted.
 - A paused app can flash for a split second before the pause covers it.
-- Your Gentech filter may need to allow the app or the download.
 - For the Play Store, Google reviews apps that use Accessibility like this and asks for a clear explanation and a short video.

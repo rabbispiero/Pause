@@ -39,6 +39,10 @@ public class GuardService extends AccessibilityService {
     private final Set<String> skip = new HashSet<>();
     private String fg = "";
     private long fgSince = 0;
+    /** When the visit to the app in front began (fgSince moves forward each time the time is saved). */
+    private long visitSince = 0;
+    private View cover;
+    static volatile GuardService me;
     private int nudged = 0;
     private View note;
     private String lastShownKey = "";
@@ -63,6 +67,7 @@ public class GuardService extends AccessibilityService {
     private final Runnable tick = new Runnable() {
         @Override
         public void run() {
+            saveTime();
             checkTimeUp();
             h.postDelayed(this, 5000);
         }
@@ -78,7 +83,23 @@ public class GuardService extends AccessibilityService {
             List<InputMethodInfo> list = im.getInputMethodList();
             for (InputMethodInfo i : list) skip.add(i.getPackageName());
         } catch (Exception ignored) { }
+        me = this;
         h.postDelayed(tick, 5000);
+        // Android can restart Pause It while a paused app is already open: look right away
+        h.postDelayed(new Runnable() { public void run() {
+            String front = frontPkg();
+            if (front != null) onFront(front);
+        } }, 1500);
+    }
+
+    /** Save time as it goes, about once a minute, so long visits and ones past midnight aren't lost. */
+    private void saveTime() {
+        if (fg.isEmpty() || !screenOn()) return;
+        long now = System.currentTimeMillis();
+        if (now - fgSince < 60_000L) return;
+        Store.addSpent(this, fg, now - fgSince);
+        Store.addHour(this, fg, fgSince, now);
+        fgSince = now;
     }
 
     @Override
@@ -140,6 +161,7 @@ public class GuardService extends AccessibilityService {
             }
             fg = pkg;
             fgSince = now;
+            visitSince = now;
             nudged = 0;
         }
         if (pkg.equals(getPackageName())) return;
@@ -373,7 +395,7 @@ public class GuardService extends AccessibilityService {
     private void longStay(String sl, long now) {
         int every = Store.nudge(this);
         if (every <= 0) return;
-        long mins = (now - fgSince) / 60000;
+        long mins = (now - visitSince) / 60000;
         if (mins >= (long) every * (nudged + 1)) {
             nudged++;
             showNote(mins + " min on " + Store.appName(this, sl));
@@ -431,6 +453,7 @@ public class GuardService extends AccessibilityService {
         if (key.equals(lastShownKey) && now - lastShownAt < 1200 && PauseActivity.closedAt < lastShownAt) return false;
         lastShownKey = key;
         lastShownAt = now;
+        coverOn();
         Intent i = new Intent(this, PauseActivity.class)
                 .putExtra("q", q)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -455,12 +478,54 @@ public class GuardService extends AccessibilityService {
         return s.substring(0, cut);
     }
 
+    /** Cover the screen at once, so the paused app doesn't show while the pause page opens. */
+    private void coverOn() {
+        try {
+            final WindowManager wm = (WindowManager) getSystemService(WINDOW_SERVICE);
+            if (wm == null) return;
+            coverOff();
+            boolean day = !"night".equals(Store.state(this).optString("look", "day"));
+            View v = new View(this);
+            v.setBackgroundColor(android.graphics.Color.parseColor(day ? Web.DAY : Web.NIGHT));
+            // Touches pass through, so even if it ever stayed up, the phone keeps working
+            WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
+                    WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
+                    WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                            | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                    PixelFormat.OPAQUE);
+            wm.addView(v, lp);
+            cover = v;
+            final View mine = v;
+            // never longer than 2.5 sec
+            h.postDelayed(new Runnable() { public void run() { if (cover == mine) coverOff(); } }, 2500);
+        } catch (Exception ignored) { }
+    }
+
+    private void coverOff() {
+        if (cover == null) return;
+        try {
+            WindowManager wm = (WindowManager) getSystemService(WINDOW_SERVICE);
+            if (wm != null) wm.removeView(cover);
+        } catch (Exception ignored) { }
+        cover = null;
+    }
+
+    /** The pause page is showing: take the cover away. */
+    static void pageShown() {
+        final GuardService g = me;
+        if (g == null) return;
+        g.h.postDelayed(new Runnable() { public void run() { g.coverOff(); } }, 200);
+    }
+
     @Override
     public void onInterrupt() { }
 
     @Override
     public void onDestroy() {
         h.removeCallbacks(tick);
+        coverOff();
+        if (me == this) me = null;
         super.onDestroy();
     }
 }
