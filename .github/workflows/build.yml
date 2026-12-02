@@ -59,17 +59,24 @@ jobs:
 
       - name: Build
         if: github.event_name != 'schedule'
-        run: gradle --no-daemon assembleRelease
+        run: gradle --no-daemon assembleRelease bundleRelease
 
-      - name: Name the file
+      # Pause.apk is for installing by hand. Pause.aab is the store file for
+      # Google Play. Play keeps the real app key (Play App Signing); this saved
+      # key is only the upload key, which Google can reset if it is ever lost.
+      - name: Name the files
         if: github.event_name != 'schedule'
-        run: cp app/build/outputs/apk/release/*.apk Pause.apk
+        run: |
+          cp app/build/outputs/apk/release/*.apk Pause.apk
+          cp app/build/outputs/bundle/release/*.aab Pause.aab
 
       - uses: actions/upload-artifact@v4
         if: github.event_name != 'schedule'
         with:
           name: Pause
-          path: Pause.apk
+          path: |
+            Pause.apk
+            Pause.aab
 
       - name: Put it on the Latest release
         if: github.event_name != 'schedule'
@@ -77,4 +84,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view latest >/dev/null 2>&1 || gh release create latest --title "Pause (latest build)" --notes "Install Pause.apk on your phone."
-          gh release upload latest Pause.apk --clobber
+          gh release upload latest Pause.apk Pause.aab --clobber
