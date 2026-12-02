@@ -580,7 +580,7 @@
  <div class="pg" id="allPg">
   <div class="top"><button class="back" data-back>‹ Back</button></div>
   <div class="ttl" id="allTtl">Paused apps</div>
-  <div class="card" id="allList"></div>
+  <div id="allList"></div>
  </div>
 
  <div class="pg" id="sitesPg">
@@ -1137,7 +1137,13 @@
     r.append(iconFor(name,pkg),tx,c); r.onclick=function(){ go("app/"+encodeURIComponent(key)); }; return r; }
   function allRows(box){ S.apps.forEach(function(a){ var key="app:"+slug(a); box.appendChild(itemRow(a, key, pkgOf(key))); });
     (S.sites||[]).forEach(function(h){ box.appendChild(itemRow(h, "site:"+h, "")); }); }
-  function renderAll(){ var b=$("allList"); b.innerHTML=""; allRows(b); $("allTtl").textContent=(S.sites||[]).length?"Paused apps and websites":"Paused apps"; }
+  function renderAll(){ var b=$("allList"); b.innerHTML=""; var st=S.sites||[];
+    // apps and websites in their own groups, each with a small heading
+    if(!st.length){ var c=el("div","card"); allRows(c); b.appendChild(c); }
+    else {
+      if(S.apps.length){ var ca=el("div","card"); S.apps.forEach(function(a){ var key="app:"+slug(a); ca.appendChild(itemRow(a, key, pkgOf(key))); }); b.append(el("div","cap","Apps"), ca); }
+      var cs=el("div","card"); st.forEach(function(h){ cs.appendChild(itemRow(h, "site:"+h, "")); }); b.append(el("div","cap","Websites"), cs); }
+    $("allTtl").textContent=(S.sites||[]).length?"Paused apps and websites":"Paused apps"; }
   // home fits on one screen: show as many rows as fit, then "See all"
   function fitHome(){ var box=$("apps"), more=$("seeAll"); if(!more) return;
     var rows=[].filter.call(box.children,function(x){ return x.classList.contains("arow"); });
@@ -1593,6 +1599,7 @@
     // your paused apps first, then any other apps picked for this mode
     var list=S.apps.map(function(a){ return {n:a, p:(S.pkgs||{})[slug(a)]||""}; });
     d.apps.forEach(function(a){ if(!list.some(function(x){ return slug(x.n)===slug(a.n); })) list.push(a); });
+    var UM=usage().m||{}; list.sort(function(a,b){ return (UM[b.p]||0)-(UM[a.p]||0); }); // most used first
     list.forEach(function(a){ var r=el("button","arow"), tx=el("div","tx"), t=el("span","tog"); tx.appendChild(el("div",null,a.n)); t.appendChild(el("i"));
       function paint(){ t.classList.toggle("on", mdHas(a.n)); }
       r.onclick=function(){ mdToggle(a); paint(); }; paint(); r.append(iconFor(a.n,a.p),tx,t); box.appendChild(r); });
@@ -1628,6 +1635,7 @@
     if(!list.length) box.appendChild(el("div","empty","No app called that"));
     list.forEach(function(x, idx){ var a={n:x.label, p:x.pkg}, r=el("button","arow"), ic=el("div","aic",x.label.charAt(0).toUpperCase()), tx=el("div","tx"), tk=el("span","tick");
       tx.appendChild(el("div",null,x.label));
+      var um=UM[x.pkg]||0; if(um>=1) tx.appendChild(el("div",null,spentTxt(um)+" a day"));
       function paint(){ var o=mdHas(a.n); tk.classList.toggle("on",o); tk.textContent=o?"✓":""; }
       r.onclick=function(){ mdToggle(a); paint(); }; paint(); r.append(ic,tx,tk); box.appendChild(r);
       setTimeout(function(){ var u=iconFor(x.label,x.pkg); if(u.className.indexOf("img")>=0){ ic.className=u.className; ic.textContent=""; ic.style.backgroundImage=u.style.backgroundImage; } }, 20+idx*8); }); }
