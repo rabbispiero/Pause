@@ -1,6 +1,6 @@
 # Pause It privacy policy
 
-Last updated: December 1, 2026
+Last updated: December 2, 2026
 
 Pause It puts a short pause before the apps and websites you pick. It works entirely on your phone. It has no account, no ads and no tracking, and it doesn't use the internet.
 
@@ -15,6 +15,8 @@ Pause It puts a short pause before the apps and websites you pick. It works enti
 Pause It doesn't read your messages or what you type, and it doesn't record your screen.
 
 **Usage access (optional).** If you turn it on, Pause It reads how long you used each app, only to sort your app list and show your time on each app.
+
+**Notification access (optional).** Only if you turn on "Hide notifications while closed" for an app. Pause It then looks at which app sent each notification, and holds back that app's notifications while it's closed, so they show when it opens again. It doesn't read what notifications say, and doesn't keep or send them.
 
 ## What Pause It keeps
 

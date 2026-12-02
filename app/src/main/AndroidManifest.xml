@@ -56,5 +56,16 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/guard" />
         </service>
+
+        <!-- optional: holds back notifications from an app only while it's closed; it never reads them -->
+        <service
+            android:name=".NoteService"
+            android:exported="true"
+            android:label="@string/note_service_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

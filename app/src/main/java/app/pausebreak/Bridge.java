@@ -134,6 +134,26 @@ final class Bridge {
 
     /** The phone's notification settings for one app. */
     @JavascriptInterface
+    public boolean noteAccess() {
+        String on = Settings.Secure.getString(a.getContentResolver(), "enabled_notification_listeners");
+        return on != null && on.contains(new ComponentName(a, NoteService.class).flattenToString());
+    }
+
+    /** Opens the phone's page for notification access, on Pause It where the phone allows it. */
+    @JavascriptInterface
+    public void openNoteAccess() {
+        try {
+            Intent i = android.os.Build.VERSION.SDK_INT >= 30
+                    ? new Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+                        .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, new ComponentName(a, NoteService.class).flattenToString())
+                    : new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS);
+            a.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception e) {
+            try { a.startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) { }
+        }
+    }
+
+    @JavascriptInterface
     public void openNotifs(String pkg) {
         try {
             a.startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)

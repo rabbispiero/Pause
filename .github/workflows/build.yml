@@ -78,8 +78,9 @@ jobs:
             Pause.apk
             Pause.aab
 
+      # only builds of main go on the Latest release; a test branch only keeps its files on the run page
       - name: Put it on the Latest release
-        if: github.event_name != 'schedule'
+        if: github.event_name != 'schedule' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

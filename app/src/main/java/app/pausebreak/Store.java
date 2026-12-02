@@ -31,6 +31,7 @@ final class Store {
             }
         } catch (Exception ignored) { }
         e.apply();
+        NoteService.refresh();
     }
 
     static synchronized JSONObject state(Context c) {
@@ -367,6 +368,61 @@ final class Store {
         if (inRun(c, slug)) return true;
         JSONObject cl = s.optJSONObject("closed");
         return cl != null && closedNow(cl.optJSONArray("app:" + slug));
+    }
+
+    /** "Hide notifications while closed" is on for this app. */
+    static boolean muteNotes(Context c, String slug) {
+        JSONObject p = per(c, slug);
+        return p != null && p.optBoolean("muteNotes", false);
+    }
+
+    /** Any app has "Hide notifications while closed" on. */
+    static boolean anyMute(Context c) {
+        JSONObject ps = state(c).optJSONObject("per");
+        if (ps == null) return false;
+        java.util.Iterator<String> it = ps.keys();
+        while (it.hasNext()) {
+            JSONObject p = ps.optJSONObject(it.next());
+            if (p != null && p.optBoolean("muteNotes", false)) return true;
+        }
+        return false;
+    }
+
+    /** When this app opens again, if it's closed now (break, mode, closed hours, daily limit); 0 if it's open. */
+    static long closedUntil(Context c, String slug, String pkg) {
+        long now = System.currentTimeMillis(), until = 0;
+        JSONObject s = state(c);
+        JSONObject b = s.optJSONObject("block");
+        if (b != null && b.optLong("until") > now) until = b.optLong("until");
+        for (JSONObject r : runs(c)) {
+            JSONArray ra = r.optJSONArray("apps");
+            if (ra == null) continue;
+            for (int i = 0; i < ra.length(); i++) {
+                JSONObject a = ra.optJSONObject(i);
+                if (a != null && slug(a.optString("n")).equals(slug)) until = Math.max(until, r.optLong("until"));
+            }
+        }
+        JSONObject cl = s.optJSONObject("closed");
+        JSONArray ws = cl == null ? null : cl.optJSONArray("app:" + slug);
+        Calendar d = Calendar.getInstance();
+        if (ws != null) for (int i = 0; i < ws.length(); i++) {
+            JSONObject w = ws.optJSONObject(i);
+            if (w == null || !inWindow(w, d)) continue;
+            int t = mins(w.optString("to"));
+            Calendar e = (Calendar) d.clone();
+            e.set(Calendar.HOUR_OF_DAY, t / 60); e.set(Calendar.MINUTE, t % 60);
+            e.set(Calendar.SECOND, 0); e.set(Calendar.MILLISECOND, 0);
+            if (e.getTimeInMillis() <= now) e.add(Calendar.DAY_OF_MONTH, 1);
+            until = Math.max(until, e.getTimeInMillis());
+        }
+        long cap = capMs(c, slug);
+        if (cap > 0 && spentMs(c, pkg) >= cap) {
+            Calendar e = (Calendar) d.clone();
+            e.set(Calendar.HOUR_OF_DAY, 0); e.set(Calendar.MINUTE, 0); e.set(Calendar.SECOND, 0); e.set(Calendar.MILLISECOND, 0);
+            e.add(Calendar.DAY_OF_MONTH, 1);
+            until = Math.max(until, e.getTimeInMillis());
+        }
+        return until;
     }
 
     /** Closed times for one part of an app (like Reels), or null. */
