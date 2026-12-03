@@ -381,6 +381,37 @@
     html #after.screen .anever{min-height:54px}
   }
   @media (prefers-reduced-motion:reduce){html #after.screen.on .acard,html #after.screen.on .times button,html #after.screen.on .anever,html #after.screen.on .aidea{animation:none}}
+  /* closed / mode screen: pastel glass. Soft color blobs behind one frosted card; buttons are frosted too */
+  html #blocked.screen{--c1:#123a33;--c2:#24224a;--c3:#3a2618;--gfill:rgba(255,255,255,.08);--gline:rgba(255,255,255,.16);--gbtn:rgba(255,255,255,.10);--gfg:#f2f2f7;--gsub:#a9aec0;--gteal:#6fdcc2;--tfill:rgba(60,196,166,.18);--tline:rgba(60,196,166,.45);--blo:.35;
+    background:linear-gradient(160deg,var(--c1),var(--c2) 55%,var(--c3));color:var(--gfg);overflow:hidden;justify-content:flex-start;padding-top:max(24px,env(safe-area-inset-top))}
+  html.day #blocked.screen{--c1:#d8f3ea;--c2:#e6e3ff;--c3:#ffe8d6;--gfill:rgba(255,255,255,.5);--gline:rgba(255,255,255,.85);--gbtn:rgba(255,255,255,.55);--gfg:#1b1d33;--gsub:#5a5f75;--gteal:#0B7F6B;--tfill:rgba(19,154,128,.16);--tline:rgba(19,154,128,.35);--blo:.6}
+  html #blocked .stars{display:none}
+  #blocked .bblob{position:absolute;border-radius:50%;filter:blur(48px);opacity:var(--blo);pointer-events:none;z-index:0}
+  #blocked .bblob.b1{width:62vw;height:62vw;max-width:300px;max-height:300px;background:#4fd8b8;top:12%;left:-18%}
+  #blocked .bblob.b2{width:56vw;height:56vw;max-width:280px;max-height:280px;background:#a593ff;top:38%;right:-16%}
+  #blocked .bblob.b3{width:52vw;height:52vw;max-width:260px;max-height:260px;background:#ffb98a;bottom:8%;left:8%}
+  #blocked .bwrap{position:relative;z-index:1;flex:1;width:100%;max-width:420px;display:flex;align-items:center;justify-content:center;min-height:0}
+  #blocked .bcard{width:100%;display:flex;flex-direction:column;align-items:center;padding:26px 20px 22px;border-radius:30px;background:var(--gfill);border:1px solid var(--gline);box-shadow:0 10px 30px rgba(20,26,46,.10);-webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%)}
+  html #blocked .lbl{color:var(--gsub);opacity:1;font-size:17px;text-align:center}
+  html #blocked #bTime{font-size:104px;margin:8px 0 4px}
+  html #blocked #bAmpm{color:var(--gteal);font-weight:700}
+  html #blocked .bar{margin-top:30px;max-width:none;background:rgba(127,127,140,.2)} html #blocked .bar i{background:var(--gteal)}
+  html #blocked .barlbl{max-width:none;color:var(--gsub);opacity:1}
+  html #blocked #bApp{margin:22px auto 0;max-width:290px;opacity:1;color:var(--gsub);font-size:15px;text-wrap:balance}
+  #blocked .bmode{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:16px;background:var(--tfill);color:var(--gteal);font:800 14px Nunito,system-ui,sans-serif;margin-bottom:14px}
+  #blocked .bmode i{width:8px;height:8px;border-radius:50%;background:var(--gteal);display:block}
+  #blocked .bcheer{font:800 19px/1.3 Nunito,system-ui,sans-serif;text-align:center;text-wrap:balance;max-width:290px;margin:18px auto 0;color:var(--gfg)}
+  #blocked.tapped .bar,#blocked.tapped .barlbl{display:none}
+  #blocked.tapped #bApp{margin-top:8px;font-size:14px}
+  html #blocked .bottom{position:relative;z-index:1;left:auto;right:auto;bottom:auto;width:100%;max-width:420px;margin-top:16px;display:flex;flex-direction:column;gap:10px}
+  html #blocked .bottom .pill{width:100%;font-family:Nunito,system-ui,sans-serif;font-weight:800;background:var(--gbtn);color:var(--gfg);border:1px solid var(--gline);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+  html #blocked #bMore{margin:0}
+  html #blocked #bMore,html #blocked .addrow .pill{background:var(--tfill);border-color:var(--tline);color:var(--gteal)}
+  #blocked .addl{font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;text-align:center;color:var(--gsub);margin-bottom:8px}
+  #blocked .addrow{display:flex;gap:8px} #blocked .addrow .pill{flex:1;height:52px;font-size:17px;padding:0}
+  html #blocked .addrow .pill:active{background:var(--gteal);color:#fff}
+  html #blocked .note{margin-top:2px}
+  @media (max-height:700px){ html #blocked #bTime{font-size:84px} #blocked .bcard{padding:18px 16px} html #blocked .bar{margin-top:20px} }
 </style>
 </head>
 <body>
@@ -424,14 +455,22 @@
 
 <!-- 3. blocked -->
 <section id="blocked" class="screen">
+  <div class="bblob b1"></div><div class="bblob b2"></div><div class="bblob b3"></div>
   <div class="stars" id="stars"></div>
-  <div class="lbl" id="bLbl">Off until</div>
-  <div id="bTime">8:30</div>
-  <div id="bAmpm">PM TONIGHT</div>
-  <div class="bar"><i id="bBar"></i></div>
-  <div class="barlbl"><span id="bStart"></span><span id="bLeft"></span></div>
-  <div id="bApp"></div>
-  <div class="bottom"><button class="pill dim" id="bMore" style="display:none"></button><button class="pill dim" id="bHome">Back to home</button><div class="note" id="bNote"></div></div>
+  <div class="bwrap"><div class="bcard">
+    <div class="bmode" id="bMode" style="display:none"><i></i><span id="bModeT"></span></div>
+    <div class="lbl" id="bLbl">Off until</div>
+    <div id="bTime">8:30</div>
+    <div id="bAmpm">PM TONIGHT</div>
+    <div class="bcheer" id="bCheer" style="display:none"></div>
+    <div class="bar"><i id="bBar"></i></div>
+    <div class="barlbl"><span id="bStart"></span><span id="bLeft"></span></div>
+    <div id="bApp"></div>
+  </div></div>
+  <div class="bottom">
+    <div id="bAdd" style="display:none"><div class="addl">Add time</div><div class="addrow"><button class="pill" data-add="5">+5 min</button><button class="pill" data-add="15">+15 min</button><button class="pill" data-add="30">+30 min</button></div></div>
+    <button class="pill dim" id="bMore" style="display:none"></button><button class="pill dim" id="bHome">Back to home</button><div class="note" id="bNote"></div>
+  </div>
 </section>
 
 <!-- 4. settings -->
@@ -941,7 +980,7 @@
     var key = (site?"site:":"app:")+(site||slug(p)), cl = S.closed[key];
     if(closedAt(cl, new Date())){ return showBlocked(name, span(cl), lv(key)==="strict" ? "Locked" : "Closed hours"); }
     if(S.block && Date.now() < S.block.until){ return showBlocked(name, S.block); }
-    var rn = site ? runForSite(site) : runFor(id); if(rn){ showBlocked(name, rn); $("bLbl").textContent = rn.name+" until"; addTimeBtn(rn); return; }
+    var rn = site ? runForSite(site) : runFor(id); if(rn){ showBlocked(name, rn); showTapped(name, rn); addTimeBtn(rn); return; }
     if(!site && params.get("cap")) return showCap(name, id, key);
     FLOW = {id:id, opened:false, no:false, auto:false};
     $("before").textContent = "before "+name;
@@ -970,13 +1009,20 @@
       setTimeout(function(){ t.textContent="Breathe out"; set(0.84,out); setTimeout(function(){ i++; step(); }, out*1000); }, inn*1000); })();
   }
   // a mode's screen: "Add 15 min" makes the mode longer, one tap at a time
-  function addTimeBtn(r){ var b=$("bMore"); b.textContent="Add 15 min"; b.style.display="";
-    b.onclick=function(){ var e=r.onEnd; r=makeManual(r); r.onEnd=e; BCUR=r; r.until=Math.max(r.until, Date.now())+15*60000; save(); paintBlocked(r); var f=fmt(new Date(r.until)); $("bNote").textContent=r.name+" now until "+f.t+" "+f.ap; }; }
+  function addTimeBtn(r){ $("bAdd").style.display="";
+    $("bAdd").querySelectorAll("[data-add]").forEach(function(b){ b.onclick=function(){ var m=+b.getAttribute("data-add"), e=r.onEnd; r=makeManual(r); r.onEnd=e; BCUR=r; r.until=Math.max(r.until, Date.now())+m*60000; save(); paintBlocked(r); var f=fmt(new Date(r.until)); $("bNote").textContent=r.name+" now until "+f.t+" "+f.ap; }; }); }
+  // you tapped an app a mode keeps closed: say which mode it is, when the app opens, and a kind word
+  var CHEER="Focus on what's important. You're doing great.";
+  function modeTag(n){ return /mode$/i.test(n) ? n : n+" mode"; }
+  function showTapped(name, r){ $("blocked").classList.add("tapped");
+    $("bModeT").textContent=modeTag(r.name); $("bMode").style.display="";
+    $("bLbl").textContent=name+" opens at";
+    $("bCheer").textContent=CHEER; $("bCheer").style.display=""; }
   // starting a mode opens its screen straight away; Back to home (or the phone's back) goes to Pause It's home
   function showModeScreen(r){ var n=(r.apps||[]).length+(r.sites||[]).length;
     go("running");
     showBlocked(r.name, r); $("bLbl").textContent=r.name+" until";
-    $("bApp").innerHTML=""; $("bApp").append(whatTxt(r)+(n===1?" has":" have")+" no open button", document.createElement("br"), "until then.");
+    $("bApp").textContent=whatTxt(r)+(n===1?" has":" have")+" no open button until then.";
     $("bHome").textContent="Back to home"; $("bHome").onclick=function(){ history.back(); };
     r.onEnd=function(){ if(location.hash==="#running") history.back(); };
     addTimeBtn(r); }
@@ -1062,10 +1108,11 @@
   function showBlocked(name, B, auto, part){
     BCUR=B; paintBlocked(B); clearInterval(BTICK);
     BTICK=setInterval(function(){ var C=BCUR; if(!$("blocked").classList.contains("on")){ clearInterval(BTICK); return; } paintBlocked(C); if(Date.now()>=C.until){ clearInterval(BTICK); if(C.onEnd) C.onEnd(); } }, 1000);
-    $("bMore").style.display="none"; $("bNote").textContent="";
+    $("bMore").style.display="none"; $("bAdd").style.display="none"; $("bNote").textContent="";
+    $("blocked").classList.remove("tapped"); $("bMode").style.display="none"; $("bCheer").style.display="none";
     $("bApp").innerHTML = "";
-    if(part){ $("bLbl").textContent=part.lbl; $("bApp").append(part.txt[0], document.createElement("br"), part.txt[1]); $("bHome").textContent=part.btn; }
-    else { $("bLbl").textContent = auto ? name+" closed until" : "On a break until"; $("bApp").append(name+" has no open button", document.createElement("br"), "until then."); }
+    if(part){ $("bLbl").textContent=part.lbl; $("bApp").textContent=part.txt[0]+" "+part.txt[1]; $("bHome").textContent=part.btn; }
+    else { $("bLbl").textContent = auto ? name+" closed until" : "On a break until"; $("bApp").textContent=name+" has no open button until then."; }
     var st=$("stars"); [[15,12],[82,18],[28,26],[74,10],[52,16],[10,36],[90,33]].forEach(function(p){ var i=document.createElement("i"); i.style.left=p[0]+"%"; i.style.top=p[1]+"%"; st.appendChild(i); });
     if(SITE_BLOCK && !part) $("bHome").textContent = "Back to browser";
     $("bHome").onclick = part ? part.go : function(){ if(!leave()) $("bNote").textContent = "You can close this page."; };
