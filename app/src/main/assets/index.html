@@ -217,6 +217,10 @@
   .arow .tx div+div{font-size:14px;color:var(--sub);margin-top:3px}
   .chev{color:var(--sub);font-size:24px}
   .abhead{text-align:center;margin:4px 0 6px} .abname{font-size:28px;margin-top:8px} .abver{font-size:13px;color:var(--sub);margin-top:2px}
+  .abwhy{font-size:17px;font-weight:600;color:var(--glow);margin:10px 12px 0;line-height:1.4}
+  .abtxt{padding:14px 18px} .abtxt p{font-size:16px;line-height:1.5;margin:0 0 4px}
+  .feat div{padding:12px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.45;color:var(--sub)} .feat div:last-child{border-bottom:0}
+  .feat b{display:block;font-size:16px;font-weight:600;color:var(--fg);margin-bottom:2px}
   .faq details{border-bottom:1px solid var(--line);padding:14px 0} .faq details:last-child{border-bottom:0}
   .faq summary{font-size:16px;font-weight:500;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:8px}
   .faq summary::-webkit-details-marker{display:none} .faq summary::after{content:"›";color:var(--sub);font-size:22px;line-height:1;transition:transform .2s}
@@ -240,6 +244,7 @@
   .big.acc{background:linear-gradient(135deg,#6EE7D2,#3FCFB7);box-shadow:0 10px 28px rgba(63,207,183,.28)}
   .big:disabled{opacity:.4;box-shadow:none}
   .hello{font-size:15px;color:var(--sub);margin:16px 8px 0}
+  #home{position:relative} .helpq{position:absolute;top:8px;right:4px;width:38px;height:38px;border-radius:19px;border:1.5px solid var(--line);background:var(--card);color:var(--sub);font:700 19px/1 inherit;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
   #home h1{margin-top:2px}
   .hero{display:flex;align-items:center;gap:16px;padding:18px 18px!important;background:linear-gradient(140deg,var(--hero1),var(--hero2))!important}
   .hero .n{font-size:44px;font-weight:200;line-height:1}
@@ -423,6 +428,7 @@
 <main id="settings">
  <div class="glowbg"></div>
  <div class="pg" id="home">
+  <button class="helpq" data-go="about" aria-label="Guide and help">?</button>
   <div class="hello" id="hello"></div>
   <h1 class="serif">Pause It</h1>
   <div class="onln" id="natOnLn" style="display:none">Pause It is on</div>
@@ -485,7 +491,7 @@
   </div>
   <div class="cap">Help</div>
   <div class="card">
-    <button class="srow flat" id="navAbout" data-go="about"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><div class="t"><div>About and help</div><div>Help, feedback and privacy</div></div><span class="chev">›</span></button>
+    <button class="srow flat" id="navAbout" data-go="about"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><div class="t"><div>Guide and help</div><div>Get the most from Pause It, help and feedback</div></div><span class="chev">›</span></button>
   </div>
   <div class="card" style="margin-top:22px">
     <button class="srow flat" data-go="moreopt"><div class="t"><div>More options</div><div>Longer pauses, modes, quiet times, websites</div></div><span class="chev">›</span></button>
@@ -542,6 +548,28 @@
     <svg width="64" height="64" viewBox="0 0 108 108"><defs><linearGradient id="abg" x1="24" y1="24" x2="84" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><rect width="108" height="108" rx="24" fill="#F4F6FB"/><circle cx="54" cy="54" r="30" fill="#E2E7F2"/><path d="M54 54V24A30 30 0 1 1 24 54z" fill="url(#abg)"/><circle cx="54" cy="54" r="7" fill="#F4F6FB"/></svg>
     <div class="serif abname">Pause It</div>
     <div class="abver" id="abVer"></div>
+    <div class="abwhy">Learn to use your phone with purpose, not just for scrolling.</div>
+  </div>
+  <div class="cap">Get the most from Pause It</div>
+  <div class="card abtxt">
+    <p>Most phone checks happen out of habit, before we even decide to. Studies of apps like this one show that a short pause before an app opens helps people open it less, because it turns a habit back into a choice.</p>
+    <div class="nlist">
+      <div>Start with 2 or 3 apps you open without thinking. You can add more later.</div>
+      <div>Take the breath for real, and ask yourself what you came for.</div>
+      <div>If you go in, pick a time. Deciding before you start makes it easier to stop.</div>
+      <div>Leaving is a win. Every time you close the pause, you get a little stronger.</div>
+      <div>Look at Your week once a week to see what changed.</div>
+    </div>
+  </div>
+  <div class="cap">What Pause It can do</div>
+  <div class="card abtxt feat">
+    <div><b>Pause before apps and websites</b>A breath, then you choose how long or go back.</div>
+    <div><b>Daily limit</b>A gentle reminder, or close the app, after your time for the day.</div>
+    <div><b>Closed hours</b>Keep an app closed at night or during family time.</div>
+    <div><b>Take a break</b>Close your paused apps for a while with one tap.</div>
+    <div><b>Modes</b>Close a group of apps for work or study, by hand or on a schedule.</div>
+    <div><b>Hide notifications</b>An app's notifications wait while it's closed.</div>
+    <div><b>Your week</b>See how often you paused and how much time you got back.</div>
   </div>
   <div class="cap">Help</div>
   <div class="card faq">
@@ -556,9 +584,9 @@
     <details><summary>How do I stop pausing an app?</summary>
       <p>Tap the app on the main screen and turn its pause off. If you made it hard to change, Pause It asks you to wait or type a few words first.</p></details>
   </div>
-  <div class="cap">Contact</div>
+  <div class="cap">Feedback</div>
   <div class="card">
-    <button class="srow flat" id="abFeedback" style="display:none"><div class="t"><div>Send feedback</div><div>Ideas, problems or a kind word</div></div><span class="chev">›</span></button>
+    <button class="srow flat" id="abFeedback" style="display:none"><div class="t"><div>Send feedback</div><div>We read every message: ideas, problems or a kind word</div></div><span class="chev">›</span></button>
     <button class="srow flat" id="abPrivacy"><div class="t"><div>Privacy policy</div><div>Pause It keeps everything on your phone</div></div><span class="chev">›</span></button>
   </div>
  </div>
