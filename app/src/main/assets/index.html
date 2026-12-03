@@ -251,6 +251,8 @@
   .tile b{font-size:16px;font-weight:600}
   .tipcard{padding:16px!important;border:1px solid var(--glow)!important;margin-bottom:6px} .tipcard b{display:block;font-size:16px;font-weight:600} .tipcard .s{display:block;font-size:13px;color:var(--sub);margin-top:4px} .tipcard .btns{display:flex;gap:10px;margin-top:12px} .tipcard .small.no{background:none;color:var(--sub);font-weight:500}
   #bMore{margin-bottom:10px}
+  #blocked{background:var(--bg);z-index:50}
+  #bBar{transition:width 1s linear}
   .wopts{display:flex;gap:10px;padding:14px 0 4px} .wopt{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 8px;border-radius:16px;background:var(--trk);border:2px solid transparent;font:inherit;color:inherit;cursor:pointer;text-align:center} .wopt.sel{border-color:var(--acc)} .wopt .wl{font-size:14px;font-weight:600;line-height:1.25}
   .flow{display:flex;align-items:center;gap:4px} .flow .ar{font-size:12px;color:var(--sub)} .mph{width:26px;height:42px;border-radius:6px;background:rgba(127,127,127,.22);display:flex;align-items:center;justify-content:center} .mph.grid{display:grid;grid-template-columns:repeat(2,6px);gap:4px;align-content:center;justify-content:center} .mph.grid i{width:6px;height:6px;border-radius:2px;background:rgba(127,127,127,.6)} .mph.ring b{width:15px;height:15px;border-radius:50%;border:2.5px solid var(--acc)} .mph.clock span{font-size:9px;font-weight:700;line-height:1.1;text-align:center}
   .morebtn{display:block;width:100%;margin:18px 0 4px;padding:14px;border-radius:14px;background:none;border:1px solid var(--line);color:var(--fg);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
@@ -883,7 +885,7 @@
     var key = (site?"site:":"app:")+(site||slug(p)), cl = S.closed[key];
     if(closedAt(cl, new Date())){ return showBlocked(name, span(cl), lv(key)==="strict" ? "Locked" : "Closed hours"); }
     if(S.block && Date.now() < S.block.until){ return showBlocked(name, S.block); }
-    var rn = site ? runForSite(site) : runFor(id); if(rn){ showBlocked(name, rn); $("bLbl").textContent = rn.name+" until"; return; }
+    var rn = site ? runForSite(site) : runFor(id); if(rn){ showBlocked(name, rn); $("bLbl").textContent = rn.name+" until"; addTimeBtn(rn); return; }
     if(!site && params.get("cap")) return showCap(name, id, key);
     FLOW = {id:id, opened:false, no:false, auto:false};
     $("before").textContent = "before "+name;
@@ -911,6 +913,17 @@
     (function step(){ if(i>=k) return; t.textContent="Breathe in"; set(1,inn);
       setTimeout(function(){ t.textContent="Breathe out"; set(0.84,out); setTimeout(function(){ i++; step(); }, out*1000); }, inn*1000); })();
   }
+  // a mode's screen: "Add 15 min" makes the mode longer, one tap at a time
+  function addTimeBtn(r){ var b=$("bMore"); b.textContent="Add 15 min"; b.style.display="";
+    b.onclick=function(){ r.until=Math.max(r.until, Date.now())+15*60000; save(); paintBlocked(r); var f=fmt(new Date(r.until)); $("bNote").textContent=r.name+" now until "+f.t+" "+f.ap; }; }
+  // starting a mode opens its screen straight away; Back to home (or the phone's back) goes to Pause It's home
+  function showModeScreen(r){ var n=(r.apps||[]).length+(r.sites||[]).length;
+    go("running");
+    showBlocked(r.name, r); $("bLbl").textContent=r.name+" until";
+    $("bApp").innerHTML=""; $("bApp").append(whatTxt(r)+(n===1?" has":" have")+" no open button", document.createElement("br"), "until then.");
+    $("bHome").textContent="Back to home"; $("bHome").onclick=function(){ history.back(); };
+    r.onEnd=function(){ if(location.hash==="#running") history.back(); };
+    addTimeBtn(r); }
   // the daily limit is used up: closed until midnight; with "flex" you can add 15 min, today only
   function showCap(name, id, key){
     var strict=gMode(key)==="strict", lim=goalOf(key)+capAdded(key), st=new Date(), mid=new Date(); st.setHours(0,0,0,0); mid.setHours(24,0,0,0);
@@ -973,7 +986,8 @@
 
   // after a closed website, go back to the browser (now off that site), not the home screen
   function leave(){ if(SITE_BLOCK && NAT && Android.back){ Android.back(); return true; } return fire("pause-home"); }
-  function showBlocked(name, B, auto, part){
+  // the time, the line and the minutes left; called every second while the screen shows, so the line moves
+  function paintBlocked(B){
     var u = new Date(B.until), f = fmt(u), now = new Date();
     $("bTime").textContent = f.t;
     var tomorrow = u.toDateString() !== now.toDateString();
@@ -981,8 +995,14 @@
     var tot = B.until - B.from, done = Date.now() - B.from;
     $("bBar").style.width = Math.max(2, Math.min(100, done/tot*100)) + "%";
     $("bStart").textContent = fmt(new Date(B.from)).t;
-    var mins = Math.ceil((B.until - Date.now())/60000), h = Math.floor(mins/60), m = mins%60;
+    var mins = Math.max(0, Math.ceil((B.until - Date.now())/60000)), h = Math.floor(mins/60), m = mins%60;
     $("bLeft").textContent = (h? h+" h ":"") + m + " min left";
+  }
+  var BTICK=null;
+  function showBlocked(name, B, auto, part){
+    paintBlocked(B); clearInterval(BTICK);
+    BTICK=setInterval(function(){ if(!$("blocked").classList.contains("on")){ clearInterval(BTICK); return; } paintBlocked(B); if(Date.now()>=B.until){ clearInterval(BTICK); if(B.onEnd) B.onEnd(); } }, 1000);
+    $("bMore").style.display="none"; $("bNote").textContent="";
     $("bApp").innerHTML = "";
     if(part){ $("bLbl").textContent=part.lbl; $("bApp").append(part.txt[0], document.createElement("br"), part.txt[1]); $("bHome").textContent=part.btn; }
     else { $("bLbl").textContent = auto ? name+" closed until" : "On a break until"; $("bApp").append(name+" has no open button", document.createElement("br"), "until then."); }
@@ -1018,6 +1038,7 @@
     $("askYes").onclick=function(){ $("askSh").classList.remove("on"); cb(); }; $("askNo").onclick=function(){ $("askSh").classList.remove("on"); }; }
 
   function route(){ var h=location.hash.slice(1), pg="home";
+    if(h!=="running" && $("blocked").classList.contains("on") && $("settings").classList.contains("on")){ $("blocked").classList.remove("on"); renderBlock(); }
     if(NAT && !S.setupDone && h.indexOf("setup/")!==0) h="setup/0";
     if(h==="more"){ pg="morePg"; drawMore(); } else if(h==="pick") pg="pickPg";
     else if(h==="pics"||h.indexOf("pics/")===0){ pg="picsPg"; drawPics(h==="pics"?"":decodeURIComponent(h.slice(5))); }
@@ -1070,7 +1091,7 @@
     $("shuf").onclick = function(){ S.shuffle=!S.shuffle; save(); renderShuf(); };
     $("ideaTog").onclick = function(){ S.ideasOn = S.ideasOn===false; save(); renderShuf(); };
     // the pause screen counts pauses in its own page: pick those up when you come back here
-    document.addEventListener("visibilitychange", function(){ if(document.hidden) return; var f=load(); ["log","hist","total","lastPick"].forEach(function(k){ if(f[k]) S[k]=f[k]; }); if(location.hash===""||location.hash==="#") renderApps(); });
+    document.addEventListener("visibilitychange", function(){ if(document.hidden) return; var f=load(); ["log","hist","total","lastPick","runs"].forEach(function(k){ if(f[k]) S[k]=f[k]; }); renderBlock(); if(location.hash===""||location.hash==="#") renderApps(); });
     $("addSite").onclick = function(){ var v=host($("newSite").value); if(!v || v.indexOf(".")<0) return toast("Type a website, like youtube.com"); S.sites=S.sites||[]; if(S.sites.indexOf(v)>=0) return toast("Already added"); S.sites.push(v); save(); $("newSite").value=""; renderSites(); };
     $("newSite").onkeydown = function(e){ if(e.key==="Enter") $("addSite").click(); };
     $("picIn").onchange = function(){ var fs=[].slice.call(this.files), el=this; if(!fs.length) return;
@@ -1573,7 +1594,9 @@
       r.until=until; if(BLK.strict) r.strict=true; save(); renderBlock(); renderApps(); toast(nm+" now until "+g.t+" "+g.ap); return true; }
     if(!m) S.block={from:now.getTime(), until:until, strict:BLK.strict};
     else { S.runs=runsOn(); S.runs.push({id:m.id, name:m.name, apps:JSON.parse(JSON.stringify(m.apps)), sites:(m.sites||[]).slice(), from:now.getTime(), until:until, strict:BLK.strict}); }
-    save(); renderBlock(); renderApps(); toast(nm+" until "+g.t+" "+g.ap); return true;
+    save(); renderBlock(); renderApps();
+    if(m){ var nr=S.runs[S.runs.length-1]; setTimeout(function(){ showModeScreen(nr); }, 0); } else toast(nm+" until "+g.t+" "+g.ap);
+    return true;
   }
   // a card on home for the break and each mode that's on
   function renderBlock(){
