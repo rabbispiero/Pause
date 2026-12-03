@@ -336,6 +336,13 @@
   html #after.screen .choices{width:100%}
   html #after.screen .times button{font:800 21px Nunito,system-ui,sans-serif;color:var(--ttxt);background:var(--tfill);border:2px solid var(--tline);border-radius:18px;height:64px;padding:0;box-shadow:none}
   html #after.screen .times button:active{background:var(--ateal);color:var(--card)}
+  /* Never mind celebration: a soft green burst, a check and "Nice choice" for one second */
+  #cheer{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(63,207,183,.55) 0,rgba(63,207,183,.18) 38%,rgba(63,207,183,0) 70%)}
+  #cheer.on{display:flex;animation:chBg .5s ease-out both}
+  #cheer .cb{display:flex;flex-direction:column;align-items:center;gap:10px;animation:chPop .5s cubic-bezier(.2,1.4,.4,1) both}
+  #cheer b{font-size:24px;font-weight:700;color:var(--fg)}
+  @keyframes chPop{0%{transform:scale(.4);opacity:0}45%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
+  @keyframes chBg{0%{opacity:0}30%{opacity:1}100%{opacity:1}}
   /* Never mind: same size as one time button, always on its own row under the times, never pushed */
   html #after.screen .nmrow{display:flex;justify-content:center;margin-top:10px}
   html #after.screen .anever{width:calc(50% - 5px);min-height:64px;padding:4px 8px;border-radius:18px;background:var(--nfill);border:2px solid var(--nline);color:var(--ntxt);font:800 19px Nunito,system-ui,sans-serif;line-height:1.15;box-shadow:none}
@@ -405,6 +412,7 @@
       <div class="choices">
         <div class="times" id="times"><button class="t5" data-m="5">5 min</button><button class="t10" data-m="10">10 min</button><button class="t15" data-m="15">15 min</button><button class="t30" data-m="30">30 min</button></div>
         <div class="nmrow"><button class="anever" id="never">Never mind</button></div>
+        <div id="cheer" aria-live="polite"><div class="cb"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#3FCFB7"/><path d="M19 33l9 9 17-19" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Nice choice</b></div></div>
       </div>
     </div>
     <p class="aidea" id="idea" style="display:none"></p>
@@ -1010,7 +1018,10 @@
     chips.forEach(function(c){ c.style.display = (up||free) && c.dataset.m==="30" ? "none" : ""; });
     $("times").style.gridTemplateColumns = (up||free) ? "repeat(3,minmax(0,1fr))" : "";
     listPics(ownPics(key)?key:"").then(function(list){ var p=pick(list); if(p){ $("afterImg").style.backgroundImage = "url("+URL.createObjectURL(p.blob)+")"; $("afterImg").style.display="block"; $("aIc").style.display="none"; } show("after"); });
-    $("never").onclick = function(){ if(!FLOW.no){ FLOW.no=true; markNever(id); } FLOW.auto=false; delete S.ext[id]; save(); if(fire("pause-home")) { $("afterNote").textContent = "Good choice."; } else { $("afterNote").textContent = "Good choice. You can close this page."; } };
+    $("never").onclick = function(){ if(CHEERING) return; if(!FLOW.no){ FLOW.no=true; markNever(id); } FLOW.auto=false; delete S.ext[id]; save();
+      // one second of celebration, then leave as before
+      CHEERING=true; var ch=$("cheer"); ch.classList.remove("on"); void ch.offsetWidth; ch.classList.add("on");
+      setTimeout(function(){ CHEERING=false; if(fire("pause-home")) { $("afterNote").textContent = "Good choice."; } else { $("afterNote").textContent = "Good choice. You can close this page."; } setTimeout(function(){ ch.classList.remove("on"); }, 400); }, 1000); };
     chips.forEach(function(c){ c.onclick=function(){ var mins=+c.dataset.m; S.lastPick[id]=mins;
       if(up||free) S.ext[id]={n:EXT_K+1, t:Date.now()}; else delete S.ext[id];
       FLOW.opened=true; if(FLOW.auto){ FLOW.auto=false; FLOW.no=false; unNever(id); }
@@ -1031,6 +1042,7 @@
   }
 
   // after a closed website, go back to the browser (now off that site), not the home screen
+  var CHEERING=false;
   function leave(){ if(SITE_BLOCK && NAT && Android.back){ Android.back(); return true; } return fire("pause-home"); }
   // the time, the line and the minutes left; called every second while the screen shows, so the line moves
   function paintBlocked(B){
