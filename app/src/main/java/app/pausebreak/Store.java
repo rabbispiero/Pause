@@ -76,13 +76,44 @@ final class Store {
     static java.util.List<JSONObject> runs(Context c) {
         java.util.List<JSONObject> out = new java.util.ArrayList<>();
         JSONArray rs = state(c).optJSONArray("runs");
-        if (rs == null) return out;
         long now = System.currentTimeMillis();
-        for (int i = 0; i < rs.length(); i++) {
+        if (rs != null) for (int i = 0; i < rs.length(); i++) {
             JSONObject r = rs.optJSONObject(i);
             if (r != null && r.optLong("until") > now) out.add(r);
         }
+        // modes on a schedule turn on by itself inside their times (unless you started or ended one yourself this time)
+        JSONArray ms = state(c).optJSONArray("modes");
+        if (ms != null) {
+            Calendar d = Calendar.getInstance();
+            for (int i = 0; i < ms.length(); i++) {
+                JSONObject m = ms.optJSONObject(i);
+                JSONObject w = m == null ? null : m.optJSONObject("sched");
+                if (w == null || !w.optBoolean("on", false) || !inWindow(w, d)) continue;
+                String id = m.optString("id");
+                boolean mine = false;
+                for (JSONObject r : out) if (id.equals(r.optString("id"))) mine = true;
+                if (mine) continue;
+                long u = windowEnd(w, d);
+                if (m.optLong("skipUntil", 0) >= u) continue;
+                try {
+                    out.add(new JSONObject().put("id", id).put("name", m.optString("name"))
+                            .put("apps", m.optJSONArray("apps") == null ? new JSONArray() : m.optJSONArray("apps"))
+                            .put("sites", m.optJSONArray("sites") == null ? new JSONArray() : m.optJSONArray("sites"))
+                            .put("until", u));
+                } catch (Exception ignored) { }
+            }
+        }
         return out;
+    }
+
+    /** When a time window that's on now ends (today, or tomorrow if it runs past midnight). */
+    static long windowEnd(JSONObject w, Calendar d) {
+        int t = mins(w.optString("to"));
+        Calendar e = (Calendar) d.clone();
+        e.set(Calendar.HOUR_OF_DAY, t / 60); e.set(Calendar.MINUTE, t % 60);
+        e.set(Calendar.SECOND, 0); e.set(Calendar.MILLISECOND, 0);
+        if (e.getTimeInMillis() <= d.getTimeInMillis()) e.add(Calendar.DAY_OF_MONTH, 1);
+        return e.getTimeInMillis();
     }
 
     /** A running mode closes this app. */
@@ -408,12 +439,7 @@ final class Store {
         if (ws != null) for (int i = 0; i < ws.length(); i++) {
             JSONObject w = ws.optJSONObject(i);
             if (w == null || !inWindow(w, d)) continue;
-            int t = mins(w.optString("to"));
-            Calendar e = (Calendar) d.clone();
-            e.set(Calendar.HOUR_OF_DAY, t / 60); e.set(Calendar.MINUTE, t % 60);
-            e.set(Calendar.SECOND, 0); e.set(Calendar.MILLISECOND, 0);
-            if (e.getTimeInMillis() <= now) e.add(Calendar.DAY_OF_MONTH, 1);
-            until = Math.max(until, e.getTimeInMillis());
+            until = Math.max(until, windowEnd(w, d));
         }
         long cap = capMs(c, slug);
         if (cap > 0 && spentMs(c, pkg) >= cap) {
