@@ -1090,7 +1090,7 @@
     window.__rerender=function(){ renderApps(); renderSites(); renderPending(); if(location.hash.indexOf("#app/")===0) route(); };
     setInterval(function(){ if(applyDue()){ window.__rerender(); } renderPending(); renderBlock(); if(location.hash===""||location.hash==="#") renderApps(); }, 30000);
     [].forEach.call(document.querySelectorAll("[data-back]"),function(b){ b.onclick=function(){ history.back(); }; });
-    $("addApp").onclick=function(){ go("pick"); };
+    $("addApp").onclick=function(){ PICKSTART=S.apps.map(slug); $("pickQ").value=""; go("pick"); };
     $("moreBtn").onclick=function(){ go("more"); };
     $("breakBtn").onclick=function(){ openBreak(); };
     $("blkSld").oninput=function(){ var m=posMin(+$("blkSld").value); $("blkSld").style.setProperty("--p", $("blkSld").value+"%"); blkShow(m); };
@@ -1099,7 +1099,7 @@
       var m=Math.round((u-Date.now())/60000), f=fmt(u); $("blkVal").textContent=minTxt(m)+" · until "+f.t+" "+f.ap; var q=minPos(Math.min(120,Math.max(5,m))); $("blkSld").value=String(q); $("blkSld").style.setProperty("--p", q+"%"); });
     $("breakX").onclick=function(){ $("breakSh").classList.remove("on"); };
     $("closedX").onclick=function(){ $("closedSh").classList.remove("on"); };
-    $("pickDone").onclick=function(){ history.back(); };
+    $("pickDone").onclick=function(){ var nw=pickNew(); if(nw.length) toast(nw.length===1 ? nw[0]+" added" : nw.length+" apps added"); history.back(); };
     $("pickQ").oninput=drawPick;
     $("addMsg").onclick = function(){ msgList(true).push(""); save(); renderMsgs(); var t=$("msgs").querySelectorAll("textarea"); t[t.length-1].focus(); };
     [].forEach.call(document.querySelectorAll("[data-go]"),function(b){ b.onclick=function(){ go(b.dataset.go); }; });
@@ -1200,7 +1200,11 @@
   document.addEventListener("visibilitychange", function(){ if(document.hidden) return; USAGE=null; if(location.hash==="#setup/2"){ drawSetup(2); return; } var c=PICKCTX; if(c && document.body.contains(c.box)) fillPick(c.box, c.qv, c.changed); });
   // average minutes a day on each app over the last week: from Android when Usage access is on, otherwise what Pause It saw
   function usage(){ if(USAGE) return USAGE; try{ USAGE=JSON.parse(Android.usage()); }catch(e){ USAGE={src:"none",m:{}}; } return USAGE; }
-  function drawPick(){ fillPick($("pickList"), $("pickQ").value, function(added, key){ if(added){ JUST_ADDED=key; go("app/"+encodeURIComponent(key)); } }); }
+  // tick as many apps as you like, then one button adds them all
+  var PICKSTART=null;
+  function pickNew(){ var st=PICKSTART||[]; return S.apps.filter(function(a){ return st.indexOf(slug(a))<0; }); }
+  function pickLbl(){ var n=pickNew().length; $("pickDone").textContent = n ? (n===1 ? "Add 1 app" : "Add "+n+" apps") : "Done"; }
+  function drawPick(){ if(!PICKSTART) PICKSTART=S.apps.map(slug); fillPick($("pickList"), $("pickQ").value, pickLbl); pickLbl(); }
   function fillPick(box, qv, changed){
     box.innerHTML="";
     if(!NAT){ var e=document.createElement("div"); e.className="add"; var inp=document.createElement("input"); inp.placeholder="App name, like YouTube"; var b=document.createElement("button"); b.className="small"; b.textContent="Add";
