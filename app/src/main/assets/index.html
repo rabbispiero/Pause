@@ -1195,7 +1195,9 @@
   function renderSites(){ var sb=$("sites"); sb.innerHTML=""; (S.sites||[]).forEach(function(h){ sb.appendChild(itemRow(h, "site:"+h, "")); }); }
 
   // choose apps: every app on the phone, tick to pause
-  var USAGE=null;
+  var USAGE=null, PICKCTX=null, USKIP=false;
+  // back from the Usage access screen: read the times again and redraw the open list
+  document.addEventListener("visibilitychange", function(){ if(document.hidden) return; USAGE=null; if(location.hash==="#setup/2"){ drawSetup(2); return; } var c=PICKCTX; if(c && document.body.contains(c.box)) fillPick(c.box, c.qv, c.changed); });
   // average minutes a day on each app over the last week: from Android when Usage access is on, otherwise what Pause It saw
   function usage(){ if(USAGE) return USAGE; try{ USAGE=JSON.parse(Android.usage()); }catch(e){ USAGE={src:"none",m:{}}; } return USAGE; }
   function drawPick(){ fillPick($("pickList"), $("pickQ").value, function(added, key){ if(added){ JUST_ADDED=key; go("app/"+encodeURIComponent(key)); } }); }
@@ -1207,7 +1209,8 @@
     var U=usage(), UM=U.m||{};
     var q=String(qv||"").trim().toLowerCase(), list=ALLAPPS.filter(function(x){ return !q || x.label.toLowerCase().indexOf(q)>=0; });
     list=list.slice().sort(function(a,b){ return (UM[b.pkg]||0)-(UM[a.pkg]||0) || a.label.localeCompare(b.label); });
-    if(false){ var ub=el("div","ublk"), ut=el("div","t"); ut.append(el("div",null,"See your time on each app"), el("div",null,"Turn on Usage access for Pause It"));
+    PICKCTX={box:box, qv:qv, changed:changed};
+    if(U.src!=="phone" && !q){ var ub=el("div","ublk"), ut=el("div","t"); ut.append(el("div",null,"See your time on each app"), el("div",null,"Allow usage access to put your most used apps first"));
       var ubt=el("button","small","Allow"); ubt.onclick=function(){ try{ Android.openUsage(); }catch(e){} }; ub.append(ut,ubt); box.appendChild(ub); }
     if(!list.length){ var em=document.createElement("div"); em.className="empty"; em.textContent="No app called that"; box.appendChild(em); }
     list.forEach(function(x, idx){
@@ -1288,6 +1291,16 @@
       hb.onclick=function(){ hp.style.display = hp.style.display==="none" ? "" : "none"; };
       body.appendChild(hb); body.appendChild(hp);
       if(!again){ var sk=el("button","linkbtn","Do this later"); sk.onclick=function(){ to(2); }; body.appendChild(sk); }
+    }
+    if(n===2 && !again && !USKIP && usage().src!=="phone"){
+      // ask for usage access first, so the list can show the most used apps on top
+      body.appendChild(el("div","sbig serif","See which apps you use most"));
+      body.appendChild(el("div","ssub","Allow usage access so Pause It can show how long you spend on each app. It only reads the time, and nothing leaves your phone."));
+      var uv=el("div","sv"), uk=el("div","mock"); uk.innerHTML='<div class="r"><span class="mi"><svg width="34" height="34" viewBox="0 0 108 108"><defs><linearGradient id="mg2" x1="24" y1="24" x2="84" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><rect width="108" height="108" fill="#F4F6FB"/><circle cx="54" cy="54" r="30" fill="#E2E7F2"/><path d="M54 54V24A30 30 0 1 1 24 54z" fill="url(#mg2)"/><circle cx="54" cy="54" r="7" fill="#F4F6FB"/></svg></span><b>Pause It</b><span class="sw"><i></i></span></div>'; uv.appendChild(uk); body.appendChild(uv);
+      body.appendChild(el("div","ssub","Find Pause It in the list and turn it on."));
+      var ua=el("button","big acc","Allow"); ua.onclick=function(){ try{ Android.openUsage(); }catch(e){} }; body.appendChild(ua);
+      var un=el("button","linkbtn","Not now"); un.onclick=function(){ USKIP=true; drawSetup(2); }; body.appendChild(un);
+      return;
     }
     if(n===2){
       body.appendChild(el("div","sbig serif","Which apps take too much of your time?"));
