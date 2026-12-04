@@ -803,8 +803,9 @@
       var u=winEnd(w,d); if(m.skipUntil && m.skipUntil>=u) return;
       out.push({id:m.id, name:m.name, apps:m.apps||[], sites:m.sites||[], from:winStart(w,d), until:u, strict:isStrict(m), sched:true}); });
     return out; }
-  // a mode you started by opening one of its apps: the phone keeps it (on while you're in that app, and 10 min after you leave)
-  var OPEN_AFTER=10, OPEN_C=null, OPEN_T=0;
+  // a mode you started by opening one of its apps: the phone keeps it (on while you're in that app, and 1 minute after you leave)
+  var OPEN_AFTER=1, OPEN_C=null, OPEN_T=0;
+  function graceTxt(){ return OPEN_AFTER===1 ? "1 minute" : OPEN_AFTER+" minutes"; }
   function openRunNow(){ if(!NAT || !Android.openRun) return null; var now=Date.now();
     if(now-OPEN_T>1000){ OPEN_T=now; try{ OPEN_C=JSON.parse(Android.openRun()||"null"); }catch(e){ OPEN_C=null; } }
     return OPEN_C && OPEN_C.until>now ? OPEN_C : null; }
@@ -1739,7 +1740,7 @@
     var box=$("breakOn"), cards=[]; box.innerHTML="";
     if(on) cards.push({k:"all", t:"On a break until ", u:S.block.until, sub:((S.sites||[]).length?"Your paused apps and websites are":"Your paused apps are")+" closed.", st:isStrict(S.block)});
     live.forEach(function(r){ var cl=whatTxt(r)+((r.apps||[]).length+(r.sites||[]).length===1?" is":" are")+" closed.";
-      if(r.open && !r.left) cards.push({k:r.id, t:modeTag(r.name)+" is on", u:0, sub:"While you're in "+r.appName+", and "+OPEN_AFTER+" min after you leave. "+cl, st:isStrict(r)});
+      if(r.open && !r.left) cards.push({k:r.id, t:modeTag(r.name)+" is on", u:0, sub:"While you're in "+r.appName+", and "+graceTxt()+" after you leave. "+cl, st:isStrict(r)});
       else cards.push({k:r.id, t:r.name+" until ", u:r.until, sub:cl, st:isStrict(r)}); });
     box.style.display=cards.length?"":"none";
     cards.forEach(function(c){ var d=el("div","card runcard"), ft=el("div","rf");
@@ -1780,7 +1781,7 @@
   // "When I open an app": opening that app asks to start this mode; it stays on while you're in it, and a few minutes after
   function drawModeOpen(box){ var o=MD.open, r=el("div","srow flat"), t=el("div","t"), nm=String(MD.name||"").trim()||"this mode";
     r.style.borderTop="1px solid var(--line)";
-    t.append(el("div",null,"When I open an app"), el("div",null, o.on && o.apps.length ? "Asks to start "+nm+" when you open "+appsTxt(o.apps).replace(/ and /g," or ")+". On while you're in it, and "+OPEN_AFTER+" min after." : "Asks to start it when you open an app you pick"));
+    t.append(el("div",null,"When I open an app"), el("div",null, o.on && o.apps.length ? "Asks to start "+nm+" when you open "+appsTxt(o.apps).replace(/ and /g," or ")+". On while you're in it, and "+graceTxt()+" after you leave." : "Asks to start it when you open an app you pick"));
     var tg=el("button","tog"+(o.on?" on":"")); tg.setAttribute("aria-label","When I open an app"); tg.innerHTML="<i></i>";
     tg.onclick=function(){ o.on=!o.on; drawModeSched(); if(o.on && !o.apps.length) pickFor("open"); };
     r.append(t,tg); box.appendChild(r); if(!o.on) return;
