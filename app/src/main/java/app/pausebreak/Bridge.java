@@ -119,6 +119,16 @@ final class Bridge {
     @JavascriptInterface
     public String week() { return Store.week(a); }
 
+    /** The mode started by opening one of its apps, as JSON, or "". */
+    @JavascriptInterface
+    public String openRun() {
+        org.json.JSONObject o = Store.openRun(a);
+        return o == null ? "" : o.toString();
+    }
+
+    @JavascriptInterface
+    public void endOpenRun() { Store.endOpenRun(a); }
+
     @JavascriptInterface
     public boolean serviceOn() { return on(a); }
 

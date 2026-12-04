@@ -103,7 +103,89 @@ final class Store {
                 } catch (Exception ignored) { }
             }
         }
+        // a mode you started when you opened one of its apps: on while you're in that app, and a while after you leave
+        JSONObject o = openRun(c);
+        if (o != null) {
+            boolean dup = false;
+            for (JSONObject r : out) if (o.optString("id").equals(r.optString("id"))) dup = true;
+            if (!dup) out.add(o);
+        }
         return out;
+    }
+
+    /** How long a mode started from an app stays on after you leave that app. Keep in step with OPEN_AFTER in index.html. */
+    static final long OPEN_AFTER = 10 * 60000L;
+
+    /** The mode you started by opening one of its apps, with its end time worked out; null if none is on. */
+    static synchronized JSONObject openRun(Context c) {
+        String raw = prefs(c).getString("openRun", "");
+        if (raw.isEmpty()) return null;
+        try {
+            JSONObject o = new JSONObject(raw);
+            long now = System.currentTimeMillis(), left = o.optLong("left", 0);
+            long until = left > 0 ? left + OPEN_AFTER : now + OPEN_AFTER;
+            if (now >= until) { prefs(c).edit().remove("openRun").apply(); return null; }
+            o.put("until", until);
+            o.put("open", true);
+            return o;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Start a mode because you opened one of its apps (you tapped Start). */
+    static synchronized void startOpenRun(Context c, JSONObject m, String pkg, String appName) {
+        try {
+            JSONObject o = new JSONObject()
+                    .put("id", m.optString("id")).put("name", m.optString("name"))
+                    .put("apps", m.optJSONArray("apps") == null ? new JSONArray() : m.optJSONArray("apps"))
+                    .put("sites", m.optJSONArray("sites") == null ? new JSONArray() : m.optJSONArray("sites"))
+                    .put("strict", m.optBoolean("strict", true))
+                    .put("from", System.currentTimeMillis())
+                    .put("app", pkg).put("appName", appName).put("left", 0);
+            prefs(c).edit().putString("openRun", o.toString()).apply();
+        } catch (Exception ignored) { }
+        NoteService.refresh();
+    }
+
+    /** Another app came to the front: the mode keeps going a short while, then ends. Back in its app, it goes on. */
+    static synchronized void openRunFront(Context c, String pkg) {
+        String raw = prefs(c).getString("openRun", "");
+        if (raw.isEmpty() || openRun(c) == null) return;
+        try {
+            JSONObject o = new JSONObject(raw);
+            boolean back = pkg.equals(o.optString("app"));
+            long left = o.optLong("left", 0);
+            if (back && left > 0) o.put("left", 0);
+            else if (!back && left == 0) o.put("left", System.currentTimeMillis());
+            else return;
+            prefs(c).edit().putString("openRun", o.toString()).apply();
+        } catch (Exception ignored) { }
+    }
+
+    static synchronized void endOpenRun(Context c) {
+        prefs(c).edit().remove("openRun").apply();
+        NoteService.refresh();
+    }
+
+    /** A saved mode that asks to start when this app opens, or null. */
+    static JSONObject openTrigger(Context c, String pkg) {
+        JSONArray ms = state(c).optJSONArray("modes");
+        if (ms == null) return null;
+        for (int i = 0; i < ms.length(); i++) {
+            JSONObject m = ms.optJSONObject(i);
+            JSONObject w = m == null ? null : m.optJSONObject("open");
+            JSONArray as = w == null || !w.optBoolean("on", false) ? null : w.optJSONArray("apps");
+            if (as == null) continue;
+            for (int k = 0; k < as.length(); k++) {
+                JSONObject a = as.optJSONObject(k);
+                if (a != null && pkg.equals(a.optString("p"))) {
+                    try { m = new JSONObject(m.toString()).put("appName", a.optString("n")); } catch (Exception ignored) { }
+                    return m;
+                }
+            }
+        }
+        return null;
     }
 
     /** When a time window that's on now ends (today, or tomorrow if it runs past midnight). */

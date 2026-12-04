@@ -616,7 +616,7 @@
     <div><b>Daily limit</b>A gentle reminder, or close the app, after your time for the day.</div>
     <div><b>Closed hours</b>Keep an app closed at night or during family time.</div>
     <div><b>Take a break</b>Close your paused apps for a while with one tap.</div>
-    <div><b>Modes</b>Close a group of apps for work or study, by hand or on a schedule.</div>
+    <div><b>Modes</b>Close a group of apps for work or study, by hand, on a schedule, or when you open an app you pick.</div>
     <div><b>Hide notifications</b>An app's notifications wait while it's closed.</div>
     <div><b>Your week</b>See how often you paused and how much time you got back.</div>
   </div>
@@ -702,7 +702,7 @@
 
  <div class="pg" id="modePickPg">
   <div class="top"><button class="back" data-back>‹ Back</button></div>
-  <div class="ttl">Apps for this mode</div>
+  <div class="ttl" id="mpTtl">Apps for this mode</div>
   <input id="mpQ" placeholder="Search your apps" autocomplete="off">
   <div class="card" id="mpList" style="margin-top:12px"></div>
   <div class="stick"><button class="big acc" id="mpDone" style="margin:0">Done</button></div>
@@ -803,9 +803,17 @@
       var u=winEnd(w,d); if(m.skipUntil && m.skipUntil>=u) return;
       out.push({id:m.id, name:m.name, apps:m.apps||[], sites:m.sites||[], from:winStart(w,d), until:u, strict:isStrict(m), sched:true}); });
     return out; }
-  function runsOn(){ return manualRuns().concat(schedRuns()); }
+  // a mode you started by opening one of its apps: the phone keeps it (on while you're in that app, and 10 min after you leave)
+  var OPEN_AFTER=10, OPEN_C=null, OPEN_T=0;
+  function openRunNow(){ if(!NAT || !Android.openRun) return null; var now=Date.now();
+    if(now-OPEN_T>1000){ OPEN_T=now; try{ OPEN_C=JSON.parse(Android.openRun()||"null"); }catch(e){ OPEN_C=null; } }
+    return OPEN_C && OPEN_C.until>now ? OPEN_C : null; }
+  function endOpenRun(){ try{ Android.endOpenRun(); }catch(e){} OPEN_C=null; OPEN_T=0; }
+  function runsOn(){ var out=manualRuns().concat(schedRuns()), o=openRunNow(); if(o && !out.some(function(r){ return r.id===o.id; })) out.push(o); return out; }
   // changing a scheduled mode that's on (longer, new end time) makes it one you started, until it ends
-  function makeManual(r){ if(!r.sched) return r; var m=modeById(r.id); if(m) m.skipUntil=r.until;
+  function makeManual(r){ if(r.open){ endOpenRun(); var oc={id:r.id, name:r.name, apps:JSON.parse(JSON.stringify(r.apps||[])), sites:(r.sites||[]).slice(), from:r.from, until:r.until, strict:r.strict};
+      S.runs=manualRuns(); S.runs.push(oc); return oc; }
+    if(!r.sched) return r; var m=modeById(r.id); if(m) m.skipUntil=r.until;
     var c={id:r.id, name:r.name, apps:JSON.parse(JSON.stringify(r.apps||[])), sites:(r.sites||[]).slice(), from:r.from, until:r.until, strict:r.strict};
     S.runs=manualRuns(); S.runs.push(c); return c; }
   function runFor(id){ return runsOn().filter(function(r){ return (r.apps||[]).some(function(a){ return slug(a.n)===id; }); })[0]||null; }
@@ -1730,10 +1738,12 @@
     var live=runsOn();
     var box=$("breakOn"), cards=[]; box.innerHTML="";
     if(on) cards.push({k:"all", t:"On a break until ", u:S.block.until, sub:((S.sites||[]).length?"Your paused apps and websites are":"Your paused apps are")+" closed.", st:isStrict(S.block)});
-    live.forEach(function(r){ cards.push({k:r.id, t:r.name+" until ", u:r.until, sub:whatTxt(r)+((r.apps||[]).length+(r.sites||[]).length===1?" is":" are")+" closed.", st:isStrict(r)}); });
+    live.forEach(function(r){ var cl=whatTxt(r)+((r.apps||[]).length+(r.sites||[]).length===1?" is":" are")+" closed.";
+      if(r.open && !r.left) cards.push({k:r.id, t:modeTag(r.name)+" is on", u:0, sub:"While you're in "+r.appName+", and "+OPEN_AFTER+" min after you leave. "+cl, st:isStrict(r)});
+      else cards.push({k:r.id, t:r.name+" until ", u:r.until, sub:cl, st:isStrict(r)}); });
     box.style.display=cards.length?"":"none";
     cards.forEach(function(c){ var d=el("div","card runcard"), ft=el("div","rf");
-      d.append(el("div","rt",c.t+untilWord(c.u)), el("div","rs",c.sub));
+      d.append(el("div","rt",c.t+(c.u?untilWord(c.u):"")), el("div","rs",c.sub));
       if(c.st) ft.append(el("span","rk","Strict · can’t end early"));
       else { ft.append(el("span","rk fl","Flexible")); var e=el("button","small gh","End early"), n=0, tm=null;
         // ending early takes 3 taps in a row
@@ -1743,7 +1753,7 @@
     if($("breakSh").classList.contains("on")) drawSheet();
   }
   function endEarly(k){ var r=targetRun(k); if(!r || isStrict(r)) return;
-    if(k==="all") S.block=null; else { if(r.sched){ var sm=modeById(k); if(sm) sm.skipUntil=r.until; } S.runs=manualRuns().filter(function(x){ return x.id!==k; }); } save(); renderBlock(); renderApps(); toast((k==="all"?"Break":r.name)+" ended"); }
+    if(k==="all") S.block=null; else if(r.open) endOpenRun(); else { if(r.sched){ var sm=modeById(k); if(sm) sm.skipUntil=r.until; } S.runs=manualRuns().filter(function(x){ return x.id!==k; }); } save(); renderBlock(); renderApps(); toast((k==="all"?"Break":r.name)+" ended"); }
 
   // modes pages
   function drawModes(){ var b=$("modeList"), ms=S.modes||[]; b.innerHTML=""; b.style.display=ms.length?"":"none";
@@ -1752,11 +1762,12 @@
       r.append(tx, el("span","chev","›")); r.onclick=function(){ MD=null; MODE_BACK=""; go("mode/"+m.id); }; b.appendChild(r); }); }
   function modeDraft(id){ if(MD && MD.key===id) return MD; var m=id==="new"?null:modeById(id);
     MD={key:id, id:m?m.id:"m"+Date.now().toString(36), name:m?m.name:"", apps:m?JSON.parse(JSON.stringify(m.apps)):[], sites:m?(m.sites||[]).slice():[], strict:m?isStrict(m):true,
-      sched:(m&&m.sched)?JSON.parse(JSON.stringify(m.sched)):{on:false, from:"09:00", to:"17:00", days:[1,2,3,4,5]}}; return MD; }
+      sched:(m&&m.sched)?JSON.parse(JSON.stringify(m.sched)):{on:false, from:"09:00", to:"17:00", days:[1,2,3,4,5]},
+      open:(m&&m.open)?JSON.parse(JSON.stringify(m.open)):{on:false, apps:[]}}; return MD; }
   function drawModeSched(){ var d=MD, w=d.sched, box=$("modeSched"); box.innerHTML="";
     var r=el("div","srow flat"), t=el("div","t"); t.append(el("div",null,"On a schedule"), el("div",null, w.on ? "Turns on and off by itself, "+winTxt(w) : "Starts and ends by itself at the times you pick"));
     var tg=el("button","tog"+(w.on?" on":"")); tg.setAttribute("aria-label","On a schedule"); tg.innerHTML="<i></i>"; tg.onclick=function(){ w.on=!w.on; drawModeSched(); };
-    r.append(t,tg); box.appendChild(r); if(!w.on) return;
+    r.append(t,tg); box.appendChild(r); if(w.on){
     var bx=el("div"); bx.style.padding="0 0 14px";
     var line=el("div","sline"); line.style.fontSize="16px"; var f1=el("input"), f2=el("input"); f1.type=f2.type="time"; f1.id="mdFrom"; f2.id="mdTo"; f1.value=w.from; f2.value=w.to;
     f1.onchange=function(){ if(this.value){ w.from=this.value; drawModeSched(); } }; f2.onchange=function(){ if(this.value){ w.to=this.value; drawModeSched(); } };
@@ -1765,6 +1776,25 @@
     "SMTWTFS".split("").forEach(function(ch,i){ var bb=el("button",null,ch); bb.setAttribute("aria-label",DN[i]); bb.classList.toggle("sel", w.days.indexOf(i)>=0);
       bb.onclick=function(){ var k=w.days.indexOf(i); if(k>=0) w.days.splice(k,1); else w.days.push(i); drawModeSched(); }; dd.appendChild(bb); });
     bx.append(line,dd); box.appendChild(bx); }
+    drawModeOpen(box); }
+  // "When I open an app": opening that app asks to start this mode; it stays on while you're in it, and a few minutes after
+  function drawModeOpen(box){ var o=MD.open, r=el("div","srow flat"), t=el("div","t"), nm=String(MD.name||"").trim()||"this mode";
+    r.style.borderTop="1px solid var(--line)";
+    t.append(el("div",null,"When I open an app"), el("div",null, o.on && o.apps.length ? "Asks to start "+nm+" when you open "+appsTxt(o.apps).replace(/ and /g," or ")+". On while you're in it, and "+OPEN_AFTER+" min after." : "Asks to start it when you open an app you pick"));
+    var tg=el("button","tog"+(o.on?" on":"")); tg.setAttribute("aria-label","When I open an app"); tg.innerHTML="<i></i>";
+    tg.onclick=function(){ o.on=!o.on; drawModeSched(); if(o.on && !o.apps.length) pickFor("open"); };
+    r.append(t,tg); box.appendChild(r); if(!o.on) return;
+    o.apps.forEach(function(a){ var ar=el("div","arow"), tx=el("div","tx"), x=el("button","small gh","Remove"); tx.appendChild(el("div",null,a.n));
+      x.onclick=function(){ o.apps=o.apps.filter(function(y){ return y.p!==a.p || y.n!==a.n; }); drawModeSched(); }; ar.append(iconFor(a.n,a.p),tx,x); box.appendChild(ar); });
+    var add=el("button","copy",o.apps.length?"+ Another app":"+ Pick an app"); add.style.padding="14px 0"; add.onclick=function(){ pickFor("open"); }; box.appendChild(add); }
+  // the app picker is for the apps a mode closes, or for the apps that start it
+  var PICK_FOR="close", PAUSE_PKG="app.pauseamoment";
+  function pickFor(w){ PICK_FOR=w; $("mpQ").value=""; go("modepick"); }
+  function pkHas(a){ return PICK_FOR==="open" ? MD.open.apps.some(function(x){ return x.p===a.p; }) : mdHas(a.n); }
+  function pkToggle(a){ if(PICK_FOR!=="open") return mdToggle(a);
+    if(pkHas(a)){ MD.open.apps=MD.open.apps.filter(function(x){ return x.p!==a.p; }); return; }
+    if(mdHas(a.n)) return toast((String(MD.name||"").trim()||"This mode")+" closes "+a.n+". Take it off Apps to close first.");
+    MD.open.apps.push({n:a.n, p:a.p||""}); }
   function mdHas(n){ return MD.apps.some(function(x){ return slug(x.n)===slug(n); }); }
   function mdToggle(a){ if(mdHas(a.n)) MD.apps=MD.apps.filter(function(x){ return slug(x.n)!==slug(a.n); }); else MD.apps.push({n:a.n, p:a.p||""}); }
   function drawMode(id){ var d=modeDraft(id), m=modeById(d.id);
@@ -1778,7 +1808,7 @@
     list.forEach(function(a){ var r=el("button","arow"), tx=el("div","tx"), t=el("span","tog"); tx.appendChild(el("div",null,a.n)); t.appendChild(el("i"));
       function paint(){ t.classList.toggle("on", mdHas(a.n)); }
       r.onclick=function(){ mdToggle(a); paint(); }; paint(); r.append(iconFor(a.n,a.p),tx,t); box.appendChild(r); });
-    var add=el("button","copy","+ Another app"); add.style.padding="14px 0"; add.onclick=function(){ $("mpQ").value=""; go("modepick"); }; box.appendChild(add);
+    var add=el("button","copy","+ Another app"); add.style.padding="14px 0"; add.onclick=function(){ pickFor("close"); }; box.appendChild(add);
     drawModeSites(); drawModeSched();
     (function pick(v){ sseg($("modeStrict"), v, function(x){ d.strict=x; pick(x); }); })(d.strict);
     $("modeDel").style.display = m ? "" : "none"; }
@@ -1797,23 +1827,25 @@
     if(!d.apps.length && !d.sites.length) return toast("Pick at least one app or website");
     if((S.modes||[]).some(function(x){ return x.id!==d.id && x.name.toLowerCase()===nm.toLowerCase(); })) return toast("You have a mode called that");
     var w=d.sched; if(w.on && (!w.days.length || w.from===w.to)) return toast(!w.days.length ? "Pick at least one day" : "Pick a start and an end time");
-    var o={id:d.id, name:nm, apps:d.apps, sites:d.sites, strict:d.strict, sched:w.on?{on:true, from:w.from, to:w.to, days:w.days.slice().sort()}:undefined}, m=modeById(d.id);
-    if(m){ Object.assign(m,o); if(!o.sched) delete m.sched; delete m.skipUntil; } else S.modes.push(o);
+    var op=d.open; if(op.on && !op.apps.length) return toast("Pick the app that starts it");
+    var both=op.on ? op.apps.filter(function(a){ return mdHas(a.n); })[0] : null; if(both) return toast(nm+" can't close "+both.n+" and start from it too");
+    var o={id:d.id, name:nm, apps:d.apps, sites:d.sites, strict:d.strict, sched:w.on?{on:true, from:w.from, to:w.to, days:w.days.slice().sort()}:undefined, open:op.on?{on:true, apps:op.apps.slice()}:undefined}, m=modeById(d.id);
+    if(m){ Object.assign(m,o); if(!o.sched) delete m.sched; if(!o.open) delete m.open; delete m.skipUntil; } else S.modes.push(o);
     save(); MD=null; toast(nm+" saved"); var back=MODE_BACK; MODE_BACK=""; history.back();
     if(back==="sheet") setTimeout(function(){ openBreak(o.id); }, 120); }
-  function drawModePick(){ if(!MD){ history.back(); return; } fillModePick(); }
+  function drawModePick(){ if(!MD){ history.back(); return; } $("mpTtl").textContent=PICK_FOR==="open"?"Which app starts it?":"Apps for this mode"; fillModePick(); }
   function fillModePick(){ var box=$("mpList"); box.innerHTML=""; if(!MD) return;
     if(!NAT){ var e=el("div","add"), inp=el("input"), b=el("button","small","Add"); inp.placeholder="App name, like YouTube";
-      b.onclick=function(){ var v=inp.value.trim(); if(!v) return; if(!mdHas(v)) MD.apps.push({n:v,p:""}); inp.value=""; toast(v+" added"); }; e.append(inp,b); box.appendChild(e); return; }
+      b.onclick=function(){ var v=inp.value.trim(); if(!v) return; var a={n:v,p:PICK_FOR==="open"?"web:"+slug(v):""}; if(!pkHas(a)) pkToggle(a); inp.value=""; toast(v+" added"); }; e.append(inp,b); box.appendChild(e); return; }
     if(!ALLAPPS){ try{ ALLAPPS=JSON.parse(Android.apps()); }catch(e){ ALLAPPS=[]; } }
     var UM=usage().m||{}, q=$("mpQ").value.trim().toLowerCase();
-    var list=ALLAPPS.filter(function(x){ return !q || x.label.toLowerCase().indexOf(q)>=0; }).sort(function(a,b){ return (UM[b.pkg]||0)-(UM[a.pkg]||0) || a.label.localeCompare(b.label); });
+    var list=ALLAPPS.filter(function(x){ return (!q || x.label.toLowerCase().indexOf(q)>=0) && !(PICK_FOR==="open" && x.pkg===PAUSE_PKG); }).sort(function(a,b){ return (UM[b.pkg]||0)-(UM[a.pkg]||0) || a.label.localeCompare(b.label); });
     if(!list.length) box.appendChild(el("div","empty","No app called that"));
     list.forEach(function(x, idx){ var a={n:x.label, p:x.pkg}, r=el("button","arow"), ic=el("div","aic",x.label.charAt(0).toUpperCase()), tx=el("div","tx"), tk=el("span","tick");
       tx.appendChild(el("div",null,x.label));
       var um=UM[x.pkg]||0; if(um>=1) tx.appendChild(el("div",null,spentTxt(um)+" a day"));
-      function paint(){ var o=mdHas(a.n); tk.classList.toggle("on",o); tk.textContent=o?"✓":""; }
-      r.onclick=function(){ mdToggle(a); paint(); }; paint(); r.append(ic,tx,tk); box.appendChild(r);
+      function paint(){ var o=pkHas(a); tk.classList.toggle("on",o); tk.textContent=o?"✓":""; }
+      r.onclick=function(){ pkToggle(a); paint(); }; paint(); r.append(ic,tx,tk); box.appendChild(r);
       setTimeout(function(){ var u=iconFor(x.label,x.pkg); if(u.className.indexOf("img")>=0){ ic.className=u.className; ic.textContent=""; ic.style.backgroundImage=u.style.backgroundImage; } }, 20+idx*8); }); }
 
   // pictures and messages page: PSCOPE is "" for your defaults, or one app's key
