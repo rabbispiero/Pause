@@ -163,147 +163,10 @@ public class GuardService extends AccessibilityService {
             fgSince = now;
             visitSince = now;
             nudged = 0;
-            // a mode started from an app: leaving that app starts its last 10 minutes, coming back keeps it on
-            Store.openRunFront(this, pkg);
-            if (!pkg.equals(askPkg)) hideAsk();
-            if (!pkg.equals(declined)) declined = "";
         }
         if (pkg.equals(getPackageName())) return;
         String sl = Store.guardedApps(this).get(pkg);
-        if (sl != null && guardApp(pkg, sl, OPENED)) return;
-        if (changed) maybeAsk(pkg);
-    }
-
-    // ---------- open an app, start a mode: a small card asks first
-    private View ask;
-    private String askPkg = "";
-    /** You tapped Not now for this app: don't ask again until you've gone to another app. */
-    private String declined = "";
-
-    private void maybeAsk(String pkg) {
-        if (ask != null || PauseActivity.showing || pkg.equals(declined)) return;
-        org.json.JSONObject m = Store.openTrigger(this, pkg);
-        if (m == null) return;
-        for (org.json.JSONObject r : Store.runs(this)) if (m.optString("id").equals(r.optString("id"))) return;
-        showAsk(m, pkg);
-    }
-
-    private void showAsk(final org.json.JSONObject m, final String pkg) {
-        try {
-            final WindowManager wm = (WindowManager) getSystemService(WINDOW_SERVICE);
-            if (wm == null) return;
-            float dp = getResources().getDisplayMetrics().density;
-            boolean day = !"night".equals(Store.state(this).optString("look", "day"));
-            int card = day ? 0xFFFFFFFF : 0xFF161D38, ink = day ? 0xFF1B1D33 : 0xFFF2F2F7, sub = day ? 0xFF5A5F75 : 0xFFA9AEC0;
-            int line = day ? 0xFFE8E2D8 : 0xFF26304F, teal = day ? 0xFF0B7F6B : 0xFF3FCFB7, onTeal = day ? 0xFFFFFFFF : 0xFF0D1226;
-            final String name = m.optString("name"), appName = m.optString("appName");
-            android.widget.LinearLayout box = new android.widget.LinearLayout(this);
-            box.setOrientation(android.widget.LinearLayout.VERTICAL);
-            int pad = (int) (20 * dp);
-            box.setPadding(pad, (int) (18 * dp), pad, pad);
-            GradientDrawable bg = new GradientDrawable();
-            bg.setColor(card);
-            bg.setCornerRadius(26 * dp);
-            bg.setStroke((int) Math.max(1, dp), line);
-            box.setBackground(bg);
-            if (android.os.Build.VERSION.SDK_INT >= 21) box.setElevation(10 * dp);
-
-            TextView t = new TextView(this);
-            t.setText("Start " + modeTag(name) + "?");
-            t.setTextColor(ink);
-            t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
-            t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-            box.addView(t);
-
-            TextView st = new TextView(this);
-            st.setText(whatLine(m) + " close while you're in " + appName + ".");
-            st.setTextColor(sub);
-            st.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-            st.setPadding(0, (int) (4 * dp), 0, (int) (16 * dp));
-            box.addView(st);
-
-            android.widget.LinearLayout row = new android.widget.LinearLayout(this);
-            row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
-            TextView go = button("Start", teal, onTeal, teal, dp);
-            TextView no = button("Not now", card, ink, line, dp);
-            android.widget.LinearLayout.LayoutParams lp1 = new android.widget.LinearLayout.LayoutParams(0, (int) (50 * dp), 1f);
-            android.widget.LinearLayout.LayoutParams lp2 = new android.widget.LinearLayout.LayoutParams(0, (int) (50 * dp), 1f);
-            lp2.leftMargin = (int) (10 * dp);
-            row.addView(go, lp1);
-            row.addView(no, lp2);
-            box.addView(row);
-
-            go.setOnClickListener(v -> {
-                hideAsk();
-                Store.startOpenRun(this, m, pkg, appName);
-                showNote(modeTag(name) + " is on");
-            });
-            no.setOnClickListener(v -> { declined = pkg; hideAsk(); });
-
-            WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
-                    WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT,
-                    WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
-                            | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-                    PixelFormat.TRANSLUCENT);
-            lp.gravity = Gravity.BOTTOM;
-            int side = (int) (14 * dp);
-            android.widget.FrameLayout wrap = new android.widget.FrameLayout(this);
-            wrap.setPadding(side, 0, side, (int) (28 * dp));
-            wrap.setClipToPadding(false);
-            wrap.addView(box);
-            wrap.setAlpha(0f);
-            wm.addView(wrap, lp);
-            ask = wrap;
-            askPkg = pkg;
-            wrap.animate().alpha(1f).setDuration(200).start();
-            // left alone, it goes away by itself after 30 sec, like Not now
-            final View mine = wrap;
-            h.postDelayed(() -> { if (ask == mine) { declined = pkg; hideAsk(); } }, 30000);
-        } catch (Exception ignored) { }
-    }
-
-    private TextView button(String label, int fill, int fgc, int edge, float dp) {
-        TextView b = new TextView(this);
-        b.setText(label);
-        b.setGravity(Gravity.CENTER);
-        b.setTextColor(fgc);
-        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
-        b.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        GradientDrawable d = new GradientDrawable();
-        d.setColor(fill);
-        d.setCornerRadius(16 * dp);
-        d.setStroke((int) Math.max(1, dp), edge);
-        b.setBackground(d);
-        b.setClickable(true);
-        return b;
-    }
-
-    private void hideAsk() {
-        if (ask == null) return;
-        try {
-            WindowManager wm = (WindowManager) getSystemService(WINDOW_SERVICE);
-            if (wm != null) wm.removeView(ask);
-        } catch (Exception ignored) { }
-        ask = null;
-        askPkg = "";
-    }
-
-    /** "Davening" -> "Davening mode", "Work mode" stays. Keep in step with modeTag in index.html. */
-    private static String modeTag(String n) {
-        return n.toLowerCase().endsWith("mode") ? n : n + " mode";
-    }
-
-    /** "WhatsApp, Instagram and YouTube" from a mode's apps and websites. */
-    private static String whatLine(org.json.JSONObject m) {
-        java.util.List<String> n = new java.util.ArrayList<>();
-        org.json.JSONArray a = m.optJSONArray("apps"), w = m.optJSONArray("sites");
-        if (a != null) for (int i = 0; i < a.length(); i++) { org.json.JSONObject x = a.optJSONObject(i); if (x != null) n.add(x.optString("n")); }
-        if (w != null) for (int i = 0; i < w.length(); i++) n.add(w.optString(i));
-        if (n.isEmpty()) return "Its apps";
-        if (n.size() == 1) return n.get(0);
-        if (n.size() <= 3) return android.text.TextUtils.join(", ", n.subList(0, n.size() - 1)) + " and " + n.get(n.size() - 1);
-        return n.get(0) + ", " + n.get(1) + " and " + (n.size() - 2) + " more";
+        if (sl != null) guardApp(pkg, sl, OPENED);
     }
 
     /** The app that owns the window you're using now. */
@@ -662,7 +525,6 @@ public class GuardService extends AccessibilityService {
     public void onDestroy() {
         h.removeCallbacks(tick);
         coverOff();
-        hideAsk();
         if (me == this) me = null;
         super.onDestroy();
     }
