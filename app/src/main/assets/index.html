@@ -803,9 +803,9 @@
       var u=winEnd(w,d); if(m.skipUntil && m.skipUntil>=u) return;
       out.push({id:m.id, name:m.name, apps:m.apps||[], sites:m.sites||[], from:winStart(w,d), until:u, strict:isStrict(m), sched:true}); });
     return out; }
-  // a mode you started by opening one of its apps: the phone keeps it (on while you're in that app, and 1 minute after you leave)
-  var OPEN_AFTER=1, OPEN_C=null, OPEN_T=0;
-  function graceTxt(){ return OPEN_AFTER===1 ? "1 minute" : OPEN_AFTER+" minutes"; }
+  // a mode you started by opening one of its apps: the phone keeps it (on while you're in that app, and 30 seconds after you leave)
+  var OPEN_C=null, OPEN_T=0;
+  function graceTxt(){ return "30 seconds"; } // keep in step with Store.OPEN_AFTER
   function openRunNow(){ if(!NAT || !Android.openRun) return null; var now=Date.now();
     if(now-OPEN_T>1000){ OPEN_T=now; try{ OPEN_C=JSON.parse(Android.openRun()||"null"); }catch(e){ OPEN_C=null; } }
     return OPEN_C && OPEN_C.until>now ? OPEN_C : null; }
