@@ -114,7 +114,7 @@ final class Store {
     }
 
     /** How long a mode started from an app stays on after you leave that app. Keep in step with OPEN_AFTER in index.html. */
-    static final long OPEN_AFTER = 10 * 60000L;
+    static final long OPEN_AFTER = 60000L;
 
     /** The mode you started by opening one of its apps, with its end time worked out; null if none is on. */
     static synchronized JSONObject openRun(Context c) {

@@ -163,7 +163,7 @@ public class GuardService extends AccessibilityService {
             fgSince = now;
             visitSince = now;
             nudged = 0;
-            // a mode started from an app: leaving that app starts its last 10 minutes, coming back keeps it on
+            // a mode started from an app: leaving that app starts its last minute, coming back keeps it on
             Store.openRunFront(this, pkg);
             if (!pkg.equals(askPkg)) hideAsk();
             if (!pkg.equals(declined)) declined = "";
@@ -216,7 +216,7 @@ public class GuardService extends AccessibilityService {
             box.addView(t);
 
             TextView st = new TextView(this);
-            st.setText(whatLine(m) + " close while you're in " + appName + ".");
+            st.setText(whatLine(m) + " close while you're in " + appName + ", and 1 minute after you leave.");
             st.setTextColor(sub);
             st.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
             st.setPadding(0, (int) (4 * dp), 0, (int) (16 * dp));
