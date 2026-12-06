@@ -593,6 +593,7 @@ public class GuardService extends AccessibilityService {
         coverOn();
         Intent i = new Intent(this, PauseActivity.class)
                 .putExtra("q", q)
+                .putExtra("over", fg) // the app under the pause, to go back to it as it was
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK
                         | Intent.FLAG_ACTIVITY_NO_ANIMATION | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
         startActivity(i);
@@ -653,6 +654,19 @@ public class GuardService extends AccessibilityService {
         final GuardService g = me;
         if (g == null) return;
         g.h.postDelayed(new Runnable() { public void run() { g.coverOff(); } }, 200);
+    }
+
+    /**
+     * The pause page closed so the app under it comes back exactly where you were.
+     * If that app doesn't come back by itself (Android closed it meanwhile), open it.
+     */
+    static void cameBack(final String pkg, final Intent launch) {
+        final GuardService g = me;
+        if (g == null) return;
+        g.h.postDelayed(new Runnable() { public void run() {
+            if (pkg.equals(g.fg) || launch == null) return;
+            try { g.startActivity(launch); } catch (Exception ignored) { }
+        } }, 900);
     }
 
     @Override

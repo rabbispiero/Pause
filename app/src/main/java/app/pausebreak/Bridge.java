@@ -72,10 +72,15 @@ final class Bridge {
         Store.allow(a, "app:" + slug, (long) until);
         String pkg = Store.pkgFor(a, slug);
         Intent i = pkg.isEmpty() ? null : a.getPackageManager().getLaunchIntentForPackage(pkg);
-        if (i != null) {
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            a.startActivity(i);
+        if (i != null) i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        // The pause is over this very app: just close the pause, so the app shows the page you were on.
+        // Opening it again (its start screen) made apps like Facebook jump to their home page.
+        if (!pkg.isEmpty() && a instanceof PauseActivity && pkg.equals(((PauseActivity) a).over)) {
+            done();
+            GuardService.cameBack(pkg, i);
+            return;
         }
+        if (i != null) a.startActivity(i);
         done();
     }
 

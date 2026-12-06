@@ -29,8 +29,13 @@ public class PauseActivity extends Activity {
         show(i);
     }
 
+    /** The app this pause is over, or "". */
+    volatile String over = "";
+
     private void show(Intent i) {
         leaving = false;
+        String o = i.getStringExtra("over");
+        over = o == null ? "" : o;
         shownAt = System.currentTimeMillis();
         String q = i.getStringExtra("q");
         if (web != null) web.destroy();
