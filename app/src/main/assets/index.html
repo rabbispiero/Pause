@@ -34,7 +34,7 @@
   .ring .num b{font-family:Nunito,Inter,sans-serif;font-size:84px;font-weight:800;line-height:1}
   .ring .num span{font-family:Nunito,Inter,sans-serif;font-weight:800;font-size:12px;letter-spacing:2px;opacity:.55;margin-top:8px}
   .halo{position:absolute;inset:-22px;border-radius:50%;box-shadow:0 0 60px 6px rgba(110,231,210,.18)}
-  #arc{transition:stroke-dashoffset linear}
+  #arc{transition:height linear}
   .breath{margin-top:44px;font-size:26px}
   .muted{opacity:.55;font-size:15px;margin-top:10px}
   /* after */
@@ -1236,7 +1236,7 @@
     if(upMode && !site){ var ex=S.ext[id]; EXT_K = ex && Date.now()-ex.t<3600e3 ? (+ex.n||0) : 0; n+=3*(EXT_K+1); tags.push(EXT_K ? "Staying longer, "+nth(EXT_K+1)+" time" : "Staying longer"); }
     n=Math.min(30,n);
     if(tags.length){ $("pTag").innerHTML=(tags[0]==="Quiet time"?MOON_SVG:CLOCK_SVG); $("pTag").appendChild(document.createTextNode(tags.join(" · "))); $("pTag").style.display=""; }
-    arc.style.transitionDuration = "0s"; arc.style.height = "0%";
+    arc.style.transitionDuration = "0s"; arc.style.height = "0%"; void arc.offsetHeight;
     $("count").textContent = n;
     show("pause");
     breathe(n, true);
@@ -1285,7 +1285,7 @@
   // the same breathing ring, then do something
   function breathThen(n, label, fn){
     var arc=$("arc"), C=2*Math.PI*60; $("before").textContent=label; $("pTag").style.display="none";
-    arc.style.transitionDuration="0s"; arc.style.height="0%"; $("count").textContent=n;
+    arc.style.transitionDuration="0s"; arc.style.height="0%"; void arc.offsetHeight; $("count").textContent=n;
     show("pause"); breathe(n, true);
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ arc.style.transitionDuration=n+"s"; arc.style.height="100%"; breathe(n); }); });
     var left=n, t=setInterval(function(){ left--; if(left>0) $("count").textContent=left; else { clearInterval(t); fn(); } }, 1000);
