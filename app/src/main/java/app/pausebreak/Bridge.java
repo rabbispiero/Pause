@@ -134,6 +134,33 @@ final class Bridge {
     @JavascriptInterface
     public void endOpenRun() { Store.endOpenRun(a); }
 
+    /** Smart help counts kept on the phone: busy hours, opens and time in parts like Reels. */
+    @JavascriptInterface
+    public String smart() { return Store.smart(a); }
+
+    /** Whether Pause It may show notifications. */
+    @JavascriptInterface
+    public boolean notifyOk() { return Smart.allowed(a); }
+
+    /** Ask Android to allow notifications (its own question), or open the setting if it was turned off. */
+    @JavascriptInterface
+    public void askNotify() {
+        a.runOnUiThread(new Runnable() { public void run() {
+            try {
+                if (Smart.allowed(a)) return;
+                if (android.os.Build.VERSION.SDK_INT >= 33
+                        && a.checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED
+                        && !Store.prefs(a).getBoolean("notifAsked", false)) {
+                    Store.prefs(a).edit().putBoolean("notifAsked", true).apply();
+                    a.requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 41);
+                    return;
+                }
+                a.startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, a.getPackageName()));
+            } catch (Exception ignored) { }
+        } });
+    }
+
     @JavascriptInterface
     public boolean serviceOn() { return on(a); }
 

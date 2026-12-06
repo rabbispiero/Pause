@@ -69,6 +69,8 @@ public class GuardService extends AccessibilityService {
         public void run() {
             saveTime();
             checkTimeUp();
+            samplePart();
+            Smart.check(GuardService.this);
             h.postDelayed(this, 5000);
         }
     };
@@ -99,6 +101,7 @@ public class GuardService extends AccessibilityService {
         if (now - fgSince < 60_000L) return;
         Store.addSpent(this, fg, now - fgSince);
         Store.addHour(this, fg, fgSince, now);
+        Store.addDayHours(this, fg, fgSince, now);
         fgSince = now;
     }
 
@@ -158,7 +161,12 @@ public class GuardService extends AccessibilityService {
             if (!fg.isEmpty()) {
                 Store.addSpent(this, fg, now - fgSince);
                 Store.addHour(this, fg, fgSince, now);
+                Store.addDayHours(this, fg, fgSince, now);
             }
+            if (!fg.isEmpty()) leftAt.put(fg, now);
+            // Smart help counts opens of paused apps (coming back within 30 seconds is the same visit)
+            Long left = leftAt.get(pkg);
+            if ((left == null || now - left > 30_000L) && Store.guardedApps(this).containsKey(pkg)) Store.addOpen(this, pkg, now);
             fg = pkg;
             fgSince = now;
             visitSince = now;
@@ -395,6 +403,25 @@ public class GuardService extends AccessibilityService {
     }
 
     private int seen;
+    private final Map<String, Long> leftAt = new java.util.HashMap<>();
+    private long lastSample = 0;
+
+    /** Smart help: about every 15 seconds, note which part (like Reels) is on screen in a paused app. */
+    private void samplePart() {
+        long now = System.currentTimeMillis();
+        if (now - lastSample < 15_000L) return;
+        long gap = lastSample == 0 ? 15_000L : Math.min(30_000L, now - lastSample);
+        lastSample = now;
+        if (fg.isEmpty() || PauseActivity.showing || !hasParts(fg) || !screenOn() || !Store.guardedApps(this).containsKey(fg)) return;
+        try {
+            AccessibilityNodeInfo root = getRootInActiveWindow();
+            if (root == null || root.getPackageName() == null || !fg.equals(root.getPackageName().toString())) return;
+            for (String[] p : PARTS) {
+                if (!p[0].equals(fg)) continue;
+                if (onScreen(root, p[2].split(","), p[3])) { Store.addPart(this, fg, p[1], now, gap / 1000); return; }
+            }
+        } catch (Exception ignored) { }
+    }
 
     private boolean onScreen(AccessibilityNodeInfo root, String[] bits, String tab) {
         seen = 0;
@@ -497,6 +524,7 @@ public class GuardService extends AccessibilityService {
             long now = System.currentTimeMillis();
             Store.addSpent(this, fg, now - fgSince);
             Store.addHour(this, fg, fgSince, now);
+            Store.addDayHours(this, fg, fgSince, now);
             fg = "";
             nudged = 0;
             return;

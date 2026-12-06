@@ -27,10 +27,12 @@
   .pill{height:56px;border-radius:28px;font-size:17px;font-weight:600}
   /* pause */
   .ring{position:relative;width:260px;height:260px}
-  .ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+  /* the countdown: a soft circle that breathes and slowly fills up like water */
+  .fillc{position:absolute;inset:12px;border-radius:50%;background:var(--trk);overflow:hidden;box-shadow:0 0 0 12px rgba(63,207,183,.13)}
+  .wave{position:absolute;left:-12%;right:-12%;bottom:0;height:0;background:linear-gradient(180deg,#8EEBDB,#3FCFB7);border-radius:46% 54% 0 0/18px 18px 0 0;transition:height linear}
   .ring .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-  .ring .num b{font-size:96px;font-weight:200;line-height:1}
-  .ring .num span{font-size:13px;letter-spacing:2px;opacity:.5;margin-top:8px}
+  .ring .num b{font-family:Nunito,Inter,sans-serif;font-size:84px;font-weight:800;line-height:1}
+  .ring .num span{font-family:Nunito,Inter,sans-serif;font-weight:800;font-size:12px;letter-spacing:2px;opacity:.55;margin-top:8px}
   .halo{position:absolute;inset:-22px;border-radius:50%;box-shadow:0 0 60px 6px rgba(110,231,210,.18)}
   #arc{transition:stroke-dashoffset linear}
   .breath{margin-top:44px;font-size:26px}
@@ -254,6 +256,30 @@
   .tile{background:var(--card);border:1px solid var(--bdr);border-radius:22px;padding:16px;color:var(--fg);text-align:left;min-height:104px;display:flex;flex-direction:column;justify-content:space-between}
   .tile svg{width:28px;height:28px;color:var(--glow)}
   .tile b{font-size:16px;font-weight:600}
+  /* Smart help: good days, the week in review */
+  .gdcard{display:block;width:100%;text-align:left;font:inherit;color:inherit;border:0;cursor:pointer;padding:16px 18px!important}
+  .gdh{display:flex;align-items:baseline;justify-content:space-between;gap:10px} .gdh b{font-size:16px;font-weight:700} .gdh span{font-size:12px;color:var(--sub);text-align:right}
+  .gdots{display:flex;justify-content:space-between;margin:14px 2px 10px}
+  .gd{display:flex;flex-direction:column;align-items:center;gap:6px;animation:gdpop .5s cubic-bezier(.3,1.6,.5,1) both}
+  .gd i{width:30px;height:30px;border-radius:50%;background:var(--trk);display:block}
+  .gd span{font-size:11px;font-weight:700;color:var(--sub)}
+  .gd.good i{background:linear-gradient(135deg,#34D399,#3B82F6);box-shadow:0 4px 12px rgba(52,211,153,.35);position:relative}
+  .gd.good i::after{content:"";position:absolute;left:10px;top:7px;width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+  .gd.none i{opacity:.45}
+  .gd.today i{background:none;border:3px dashed var(--acc)} .gd.today.sofar i{background:rgba(63,207,183,.25);border-style:solid}
+  .gd.today span{color:var(--glow)}
+  .gdl{font-size:15px;font-weight:600;color:var(--glow)}
+  @keyframes gdpop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+  .gdrh{display:flex;align-items:center;gap:12px;margin-bottom:10px} .gdrh b{font-size:16px;font-weight:600}
+  .rvdots{display:flex;gap:8px;justify-content:center;margin:4px 0 14px} .rvdots i{width:8px;height:8px;border-radius:4px;background:var(--trk);transition:width .3s} .rvdots i.on{width:24px;background:var(--acc)}
+  .rvslide{padding:26px 22px!important;min-height:300px;animation:arise .45s ease-out both;border-top:5px solid var(--acc)!important}
+  .rv-aim{border-top-color:#F5B95C!important} .rv-mode{border-top-color:#8B9CF7!important}
+  .rvcap{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--glow)}
+  .rvttl{font-size:30px;line-height:1.15;margin:8px 0 18px}
+  .rvli{position:relative;padding:10px 0 10px 28px;font-size:17px;line-height:1.4;border-top:1px solid var(--line)} .rvli:first-child{border-top:0}
+  .rvli::before{content:"";position:absolute;left:4px;top:17px;width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,#34D399,#3B82F6)}
+  .rv-aim .rvli::before{background:#F5B95C} .rv-mode .rvli::before{background:#8B9CF7}
+  #rvNext{margin-top:18px} .rvno{display:block;margin:12px auto 0}
   .tipcard{padding:16px!important;border:1px solid var(--glow)!important;margin-bottom:6px} .tipcard b{display:block;font-size:16px;font-weight:600} .tipcard .s{display:block;font-size:13px;color:var(--sub);margin-top:4px} .tipcard .btns{display:flex;gap:10px;margin-top:12px} .tipcard .small.no{background:none;color:var(--sub);font-weight:500}
   #bMore{margin-bottom:10px}
   #blocked{background:var(--bg);z-index:50}
@@ -282,7 +308,7 @@
   .ssub{font-size:18px;line-height:1.5;color:#B9C1DA;text-align:center;margin:0 8px 22px} html.day .ssub{color:#4A536E}
   .swhy{font-size:18px;line-height:1.4;font-weight:700;color:var(--glow);text-align:center;margin:0 8px 12px}
   /* green titles in the day look: darker green so they're easy to read (about 6 to 1 contrast) */
-  html.day .swhy, html.day .abwhy, html.day .step, html.day .hero .tday{color:#06685A}
+  html.day .swhy, html.day .abwhy, html.day .step, html.day .hero .tday, html.day .gdl, html.day .rvcap, html.day .gd.today span{color:#06685A}
   .disc{padding:14px 18px;font-size:16px;line-height:1.5}
   .disc p{margin:6px 0}
   .disc ul{margin:6px 0;padding-left:20px}
@@ -362,9 +388,8 @@
   @media (orientation:landscape) and (max-height:560px){
     #pause.screen.on{display:grid;grid-template-columns:auto auto;grid-template-rows:1fr auto auto auto 1fr;column-gap:64px;align-content:center;justify-content:center;align-items:center;padding:12px 24px}
     #pause .ring{grid-column:1;grid-row:1 / span 5;width:min(190px,48vh);height:min(190px,48vh)}
-    #pause .ring svg{width:100%;height:100%}
     #pause .halo{inset:-14px}
-    #pause .ring .num b{font-size:min(70px,18vh)}
+    #pause .ring .num b{font-size:min(64px,16vh)}
     #pause .breath{grid-column:2;grid-row:2;margin-top:0}
     #pause #before{grid-column:2;grid-row:3}
     #pause .ptag{grid-column:2;grid-row:4;justify-self:start}
@@ -420,13 +445,7 @@
 <section id="pause" class="screen">
   <div class="ring">
     <div class="halo"></div>
-    <svg viewBox="0 0 260 260" width="260" height="260">
-      <defs><linearGradient id="pg" gradientUnits="userSpaceOnUse" x1="260" y1="0" x2="0" y2="260"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs>
-      <circle cx="130" cy="130" r="120" style="fill:var(--trk)"/>
-      <circle id="arc" cx="130" cy="130" r="60" fill="none" stroke="url(#pg)" stroke-width="120"/>
-      <circle cx="130" cy="130" r="82" style="fill:var(--bg)"/>
-    </svg>
-    <div class="num"><b id="count">3</b><span>SECONDS</span></div>
+    <div class="fillc"><div class="wave" id="arc"></div><div class="num"><b id="count">3</b><span>SECONDS</span></div></div>
   </div>
   <div class="breath serif" id="breathT">Breathe in</div>
   <div class="muted" id="before">before Instagram</div>
@@ -487,12 +506,15 @@
     <button class="linkbtn" id="natHelp" style="display:none">Keeps turning off? Here’s the fix</button>
   </div>
   <button class="card recapcard" id="weekCard" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><div class="tx"><b>Your week is ready</b><span class="s" id="weekCardS"></span></div><span class="chev">›</span></button>
+  <div class="card tipcard" id="smInv" style="display:none"><b>Want a little smart help?</b><span class="s">Pause It can spot your busy times, cheer your good days and show your week on Sundays. It all stays on your phone.</span><div class="btns"><button class="small" id="smInvYes">Turn it on</button><button class="small no" id="smInvNo">Not now</button></div></div>
+  <div class="card tipcard" id="mtCard" style="display:none"><b id="mtT"></b><span class="s" id="mtS"></span><div class="btns"><button class="small" id="mtYes">Keep it</button><button class="small no" id="mtNo">Remove it</button></div></div>
   <div class="card tipcard" id="tipCard" style="display:none"><b id="tipT"></b><span class="s" id="tipS"></span><div class="btns"><button class="small" id="tipYes"></button><button class="small no" id="tipNo"></button></div></div>
   <div class="card hero" id="hero" role="button" tabindex="0" aria-label="See your numbers" style="cursor:pointer">
     <svg class="ring2" viewBox="0 0 64 64"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><circle cx="32" cy="32" r="28" style="fill:var(--trk)"/><path d="M32 32V4a28 28 0 1 1-28 28z" fill="url(#hg)"/><circle cx="32" cy="32" r="7" style="fill:var(--heroc)"/></svg>
     <div><div class="tday">Today</div><div class="nums"><div><div class="n" id="heroN">0</div><div class="l" id="heroL">said no</div></div><div><div class="n" id="heroS">0</div><div class="l" id="heroSL">pauses</div></div></div></div>
     <span class="chev" style="margin-left:auto">›</span>
   </div>
+  <button class="card gdcard" id="gdCard" style="display:none" aria-label="Good days"><div class="gdh"><b>Good days</b><span id="gdS"></span></div><div class="gdots" id="gdDots"></div><div class="gdl" id="gdL"></div></button>
   <div id="breakOn" style="display:none"></div>
   <button class="card closedbar" id="closedBar" style="display:none"><span class="lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="tx"><b id="cbT"></b><span class="s" id="cbS"></span></span><span class="chev" id="cbC">›</span></button>
   <div class="cap" id="appsCap">Paused apps</div>
@@ -555,6 +577,9 @@
     <div class="srow flat"><div class="t"><div>Longer when you keep coming back</div><div>From your 3rd open of an app in an hour, 2 sec more each time</div></div><button class="tog" id="growTog" aria-label="Longer when you keep coming back"><i></i></button></div>
   </div>
   <div class="card" style="margin-top:14px">
+    <button class="srow flat" id="navSmart" data-go="smart"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><div class="t"><div>Smart help</div><div id="navSmartSub"></div></div><span class="chev">›</span></button>
+  </div>
+  <div class="card" style="margin-top:14px">
     <button class="srow flat" id="navModes" data-go="modes"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="7" rx="2"/><rect x="14" y="4" width="7" height="7" rx="2"/><rect x="3" y="13" width="7" height="7" rx="2"/><path d="M17.5 14v6M14.5 17h6"/></svg></span><div class="t"><div>Modes</div><div id="navModesSub"></div></div><span class="chev">›</span></button>
     <button class="srow flat" id="navQuiet" data-go="quiet"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></span><div class="t"><div>Quiet times</div><div id="navQuietSub"></div></div><span class="chev">›</span></button>
     <button class="srow flat" id="navSites" data-go="sites"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></span><div class="t"><div>Websites to pause</div><div id="navSitesSub"></div></div><span class="chev">›</span></button>
@@ -589,6 +614,31 @@
   <div class="card appnums" style="margin-top:14px"><div><div class="n" id="wkP">0</div><div class="l">pauses</div></div><div><div class="n" id="wkS">0</div><div class="l">said no</div></div></div>
   <div class="cap" style="margin-top:14px">Since you started</div>
   <div class="card appnums"><div><div class="n" id="atP">0</div><div class="l">pauses</div></div><div><div class="n" id="atS">0</div><div class="l">said no</div></div></div>
+ </div>
+
+ <div class="pg" id="smartPg">
+  <div class="top"><button class="back" data-back>‹ Back</button></div>
+  <div class="ttl">Smart help</div>
+  <div class="grp">Pause It notices your habits and suggests small changes. It all stays on your phone, and nothing changes unless you say yes.</div>
+  <div class="card">
+    <div class="srow flat"><div class="t"><div>Smart help</div><div>Ideas from your habits, good days, and your week on Sundays</div></div><button class="tog" id="smTog" aria-label="Smart help"><i></i></button></div>
+    <div class="srow flat" id="smNoteRow"><div class="t"><div>Notifications</div><div id="smNoteSub"></div></div><button class="tog" id="smNoteTog" aria-label="Notifications"><i></i></button></div>
+  </div>
+  <div id="smMore">
+    <div class="cap">A good day means</div>
+    <div class="grp">Time: under its daily goal, or 15 min if it has none. Opens: 5 or fewer. Either: one of the two is enough.</div>
+    <div class="card" id="smRules"></div>
+    <div id="smKeptWrap"><div class="cap">Busy-time pauses</div><div class="card" id="smKept"></div></div>
+  </div>
+ </div>
+
+ <div class="pg" id="reviewPg">
+  <div class="top"><button class="back" data-back>‹ Back</button></div>
+  <div class="ttl">Your week</div>
+  <div class="rvdots" id="rvDots"></div>
+  <div class="card rvslide" id="rvSlide"></div>
+  <button class="big acc" id="rvNext">Next</button>
+  <button class="linkbtn rvno" id="rvNo" style="display:none">Not now</button>
  </div>
 
  <div class="pg" id="aboutPg">
@@ -790,6 +840,190 @@
 
   // ---------- locks. Normal: change any time outside a block. Hard: type a long code to loosen. Strict: never loosens here.
   var ALL=[0,1,2,3,4,5,6], RANK={normal:0,hard:1,strict:2};
+  // ---------- Smart help (turned on by the person): spots busy times, cheers good days, a week in review on Sundays.
+  // Everything is worked out here on the phone from small counts the phone keeps (Android.smart), and nothing changes unless they say yes.
+  var SMD=null, SMT=0;
+  function smOn(){ return !!(NAT && S.smart && S.smart.on); }
+  function smData(){ if(!NAT || !Android.smart) return {}; if(!SMD || Date.now()-SMT>5000){ SMT=Date.now(); try{ SMD=JSON.parse(Android.smart()||"{}"); }catch(e){ SMD={}; } } return SMD; }
+  function useDays(){ return S.since ? Math.floor((Date.now()-S.since)/864e5) : 0; }
+  if(NAT && !S.smRec){ S.smRec=Date.now(); save(); } // the day this version started keeping counts
+  function hTxt(h){ h=((h%24)+24)%24; return (h%12||12)+" "+(h<12?"AM":"PM"); }
+  function hSpan(a,b){ a=((a%24)+24)%24; b=((b%24)+24)%24; var sa=a<12, sb=b<12; return (sa===sb && a!==0 && b!==0 ? (a%12||12) : hTxt(a))+" to "+hTxt(b); }
+  function hh(h){ h=((h%24)+24)%24; return (h<10?"0":"")+h+":00"; }
+  function last7(){ var o=[]; for(var i=1;i<=7;i++) o.push(dayKey(Date.now()-i*864e5)); return o; }
+  // the busiest 2 hours in a set of 24-hour counts (seconds), over the last 7 days
+  function busyOf(get){ var tot=new Array(24).fill(0), per=[]; last7().forEach(function(dk){ var a=get(dk)||[]; per.push(a); for(var h=0;h<24;h++) tot[h]+=+a[h]||0; });
+    var best=-1, bs=0; for(var h=0;h<24;h++){ var v=tot[h]+tot[(h+1)%24]; if(v>bs){ bs=v; best=h; } }
+    if(best<0) return null; var days=per.filter(function(a){ return (+a[best]||0)+(+a[(best+1)%24]||0) >= 600; }).length;
+    return {h:best, min:Math.round(bs/60/7), days:days}; }
+  function appKeys(){ return S.apps.map(function(a){ return "app:"+slug(a); }).filter(function(k){ return pkgOf(k); }); }
+  function avgMin(pk){ var W=weekData(), ms=0; last7().forEach(function(dk){ ms+=(W[dk]||{})[pk]||0; }); return Math.round(ms/60000/7); }
+  function opensOn(dk, pk){ return (((smData()[dk]||{})[pk]||{}).o||[]).length; }
+
+  // a good day: every paused app kept to its rule. Time: under its daily goal (or 15 min). Opens: 5 or fewer. Either: one is enough.
+  function gdRule(key){ return per(key).gd||"either"; }
+  function gdGoal(key){ return goalOf(key)||15; }
+  function dayGood(dk){ var t0=new Date(S.smRec||Date.now()); t0.setHours(0,0,0,0); var p=dk.split("-"), d=new Date(+p[0],+p[1]-1,+p[2]);
+    if(d<t0) return null; var keys=appKeys(); if(!keys.length) return null; var W=weekData()[dk]||{};
+    return keys.every(function(k){ var pk=pkgOf(k), m=Math.round((W[pk]||0)/60000), o=opensOn(dk,pk), r=gdRule(k), t=m<=gdGoal(k), op=o<=5; return r==="time"?t:r==="opens"?op:(t||op); }); }
+  // the phone checks yesterday late in the morning for the good-day note, so it needs each app's rule
+  function smSync(){ if(!S.smart) return; var gd={}; appKeys().forEach(function(k){ gd[pkgOf(k)]={r:gdRule(k), g:gdGoal(k)}; });
+    if(JSON.stringify(gd)!==JSON.stringify(S.smart.gd||{})){ S.smart.gd=gd; save(); } }
+
+  // ideas from what the phone noticed: a busy time, coming back again and again, first thing in the morning, a part like Reels
+  function smartIdea(){
+    var D=smData(), no=S.tipNo||{}, out=[];
+    function fresh(sig){ return !(no[sig] && Date.now()-no[sig] < 28*864e5); }
+    appKeys().forEach(function(key){ var pk=pkgOf(key), name=nameOf(key), m=avgMin(pk); if(pOff(key)) return;
+      var b=busyOf(function(dk){ return ((D[dk]||{})[pk]||{}).h; });
+      if(b && b.days>=3 && b.min>=15 && !per(key).qt && fresh(key+":qt")){ var secs=Math.min(20, Math.max(15,(eff(key,"seconds")|0)+10));
+        out.push({kind:"qt", key:key, name:name, pkg:pk, m:m, score:b.min, sig:key+":qt", v:{from:hh(b.h), to:hh(b.h+2), secs:secs},
+          T:name+" is busiest from "+hSpan(b.h,b.h+2)+". Try a longer pause then?", S:"Just for "+name+": a "+secs+" sec pause at that time. The rest of the day stays the same.", D:"a longer pause on "+name+" at its busy time"}); }
+      // coming back again and again: 5 or more opens within 20 minutes, on 3 days of the week
+      var burst=last7().filter(function(dk){ var o=(((D[dk]||{})[pk]||{}).o||[]).slice().sort(function(x,y){ return x-y; }); for(var i=0;i+4<o.length;i++) if(o[i+4]-o[i]<=20) return true; return false; }).length;
+      if(burst>=3){ if(S.grow===false && fresh("grow")) out.push({kind:"grow", key:key, name:name, pkg:pk, m:m, score:m*0.8, sig:"grow",
+          T:"You come back to "+name+" again and again. Try “Longer when you keep coming back”?", S:"From your 3rd open of an app in an hour, each pause gets 2 sec longer. It helps you notice the loop.", D:"longer pauses when you keep coming back"});
+        else { var sec=eff(key,"seconds")|0; if(sec<10 && fresh(key+":seconds")){ var s2=Math.min(10,sec+5); out.push({kind:"per", f:"seconds", v:s2, prev:per(key).seconds, key:key, name:name, pkg:pk, m:m, score:m*0.7, sig:key+":seconds",
+          T:"You come back to "+name+" again and again. Try a "+s2+" sec pause?", S:"A slightly longer breath makes it easier to notice when you’re opening it out of habit.", D:"a "+s2+" sec pause on "+name}); } } }
+      // a part like Reels or Shorts at its busy time: close just that part then
+      partsOf(key).forEach(function(x){ var pb=busyOf(function(dk){ return (((D[dk]||{})[pk]||{}).p||{})[x[0]]; });
+        if(!pb || pb.days<3 || pb.min<15 || !fresh(key+":part:"+x[0])) return;
+        var d0=new Date(); d0.setHours(pb.h,30,0,0); if(closedAt(partWins(key,x[0]), d0)) return;
+        var nm=x[1].replace(/ \(.*\)$/,"");
+        out.push({kind:"part", part:x[0], key:key, name:name, pkg:pk, m:m, score:pb.min*1.1, sig:key+":part:"+x[0], v:{from:hh(pb.h), to:hh(pb.h+2), days:ALL.slice()},
+          T:nm+" take"+(x[2].indexOf(" is")>0?"s":"")+" most of your "+name+" time from "+hSpan(pb.h,pb.h+2)+". Close just "+nm+" then?", S:"The rest of "+name+" stays open. You can change the times on "+name+"’s page.", D:"closing "+nm+" from "+hSpan(pb.h,pb.h+2)}); });
+    });
+    // first thing in the morning: a paused app opened before 9 AM on 4 days of the week
+    var q=S.quiet||{}; if(!(q.morning && q.morning.on) && fresh("morning")){ var firsts=[], top=null;
+      last7().forEach(function(dk){ var f=null; appKeys().forEach(function(k){ var o=(((D[dk]||{})[pkgOf(k)]||{}).o||[]); o.forEach(function(x){ if(f===null||x<f.t) f={t:x,k:k}; }); }); if(f && f.t<9*60){ firsts.push(f.t); top=top||f.k; } });
+      if(firsts.length>=4){ firsts.sort(function(a,b){ return a-b; }); var med=firsts[Math.floor(firsts.length/2)], a=Math.max(4*60, Math.floor(med/30)*30-30), z=a+120;
+        function tm(x){ var h=Math.floor(x/60), mm=x%60; return (h<10?"0":"")+h+":"+(mm<10?"0":"")+mm; }
+        out.push({kind:"morning", key:top, name:nameOf(top), pkg:pkgOf(top), m:avgMin(pkgOf(top)), score:20, sig:"morning", v:{on:true, from:tm(a), to:tm(z)},
+          T:"You often open "+nameOf(top)+" first thing in the morning. Try a calm morning?", S:"A longer pause ("+((+q.secs)||10)+" sec) from "+t12(tm(a))+" to "+t12(tm(z))+", for all your paused apps. They still open after it.", D:"a calm morning"}); } }
+    out.sort(function(x,y){ return y.score-x.score; });
+    return out[0]||null;
+  }
+  // try it for 3 days: set it now, and keep what was there before so "Go back" can put it back
+  function smApply(t, tr){
+    if(t.kind==="qt"){ tr.v=t.v; tr.prev=per(t.key).qt; setPer(t.key,"qt",t.v); }
+    else if(t.kind==="grow"){ tr.prev=S.grow; S.grow=true; }
+    else if(t.kind==="morning"){ tr.v=t.v; tr.prev=JSON.parse(JSON.stringify(S.quiet.morning||{on:false,from:"07:00",to:"07:30"})); S.quiet.morning=JSON.parse(JSON.stringify(t.v)); }
+    else if(t.kind==="part"){ tr.v=t.v; tr.part=t.part; var P=S.parts[t.key]||(S.parts[t.key]={}); P[t.part]=(P[t.part]||[]).concat([JSON.parse(JSON.stringify(t.v))]); }
+  }
+  function smStill(T){
+    if(T.kind==="qt") return JSON.stringify(per(T.key).qt)===JSON.stringify(T.v);
+    if(T.kind==="grow") return S.grow!==false;
+    if(T.kind==="morning"){ var m=(S.quiet||{}).morning||{}; return !!m.on && m.from===T.v.from && m.to===T.v.to; }
+    if(T.kind==="part") return partWins(T.key,T.part).some(function(w){ return JSON.stringify(w)===JSON.stringify(T.v); });
+    return null;
+  }
+  function smUndo(T){
+    if(blockOn()){ toast("Locked until "+untilTxt()); return false; }
+    if(T.kind==="qt") setPer(T.key,"qt",T.prev);
+    else if(T.kind==="grow") S.grow=T.prev;
+    else if(T.kind==="morning") S.quiet.morning=T.prev;
+    else if(T.kind==="part"){ var P=S.parts[T.key]||{}; P[T.part]=(P[T.part]||[]).filter(function(w){ return JSON.stringify(w)!==JSON.stringify(T.v); }); if(!P[T.part].length) delete P[T.part]; if(!Object.keys(P).length) delete S.parts[T.key]; }
+    return true;
+  }
+  // after 10 days, a new idea can also come as one notification (the phone sends it in the afternoon, never at night)
+  function smPlan(){ try{
+    if(!smOn() || S.smart.notes===false || useDays()<10 || S.trial) return; var wk=wkKeyNow();
+    if(S.tipSeen===wk || (S.smart.push && S.smart.push.wk===wk)) return;
+    var t=smartIdea()||tipIdea(); if(!t) return;
+    var d=new Date(); if(d.getHours()>=15) d.setDate(d.getDate()+1); d.setHours(16,0,0,0);
+    S.smart.push={id:wk+"|"+t.sig, wk:wk, at:d.getTime(), title:"A small idea for this week", text:t.T}; save(); }catch(e){} }
+
+  // home: the invite (after 7 days, once more at 10 days), good days, and the end of a mode tried for a week
+  function renderSmart(){
+    var inv=$("smInv"), gc=$("gdCard"), mt=$("mtCard"); if(!inv) return; inv.style.display=gc.style.display=mt.style.display="none"; if(!NAT) return;
+    var sm=S.smart||{};
+    if(!sm.on){ var n=+sm.no||0, d=useDays();
+      if((n===0 && d>=7) || (n===1 && d>=10)){ inv.style.display=""; $("tipCard").style.display="none";
+        $("smInvNo").onclick=function(){ S.smart=Object.assign(S.smart||{}, {no:n+1}); save(); inv.style.display="none"; };
+        $("smInvYes").onclick=function(){ smTurn(true); renderApps(); toast("Smart help is on"); }; }
+      return; }
+    smSync();
+    // a mode tried for a week from the week in review
+    var MT=S.modeTrial; if(MT){ var m=modeById(MT.id); if(!m){ delete S.modeTrial; save(); } else if(Date.now()>=MT.until){ mt.style.display="";
+      $("mtT").textContent="Your week with "+m.name+" is done"; $("mtS").textContent="Keep it on its times every day?";
+      $("mtYes").onclick=function(){ delete S.modeTrial; save(); toast("Kept"); mt.style.display="none"; };
+      $("mtNo").onclick=function(){ if(blockOn()) return toast("Locked until "+untilTxt()); S.modes=S.modes.filter(function(x){ return x.id!==MT.id; }); S.runs=(S.runs||[]).filter(function(r){ return r.id!==MT.id; }); delete S.modeTrial; save(); toast(m.name+" removed"); mt.style.display="none"; renderApps(); }; } }
+    // good days: the last 7 days as dots, today last
+    if(!appKeys().length) return; gc.style.display="";
+    var box=$("gdDots"); box.innerHTML=""; var good=0, yGood=false;
+    for(var i=6;i>=0;i--){ var t=Date.now()-i*864e5, dk=dayKey(t), g=dayGood(dk), c=el("div","gd"), b=el("i"), l=el("span",null,"SMTWTFS".charAt(new Date(t).getDay()));
+      if(i===0){ c.classList.add("today"); if(g) c.classList.add("sofar"); }
+      else if(g===true){ c.classList.add("good"); good++; if(i===1) yGood=true; } else if(g===null) c.classList.add("none");
+      c.style.animationDelay=(6-i)*60+"ms"; c.append(b,l); box.appendChild(c); }
+    var tg=dayGood(dayKey());
+    $("gdS").textContent = tg ? "Today is going well so far" : "Today’s busier. Tomorrow is a fresh start.";
+    $("gdL").textContent = yGood ? (good>=2 ? "Yesterday was a good day, "+good+" this week. Way to go!" : "Yesterday was a good day. Way to go!")
+      : good>=5 ? good+" good days this week. You’re on a roll!" : good>=2 ? good+" good days this week. Keep it going!" : good===1 ? "1 good day this week. Nice start!" : "Every day is a fresh start.";
+    gc.onclick=function(){ go("smart"); };
+  }
+  function smTurn(on){ S.smart=Object.assign(S.smart||{}, {on:on}); if(on){ if(!S.smart.since) S.smart.since=Date.now(); if(S.smart.notes===undefined) S.smart.notes=true; smSync(); if(S.smart.notes){ try{ Android.askNotify(); }catch(e){} } } save(); }
+
+  // the Smart help page: the switch, notifications, what a good day means per app, and changes you kept
+  function drawSmart(){ var sm=S.smart||{}, on=!!sm.on;
+    $("smTog").classList.toggle("on", on); $("smMore").style.display=on?"":"none"; $("smNoteRow").style.display=on?"":"none";
+    $("smTog").onclick=function(){ smTurn(!on); drawSmart(); };
+    var ok=true; try{ ok=Android.notifyOk(); }catch(e){}
+    var nOn=sm.notes!==false && ok; $("smNoteTog").classList.toggle("on", nOn);
+    $("smNoteSub").textContent = sm.notes!==false && !ok ? "Turned off in your phone’s settings. Tap to allow." : (useDays()<10 ? "Starts after your first 10 days. " : "")+"A new idea now and then, and a cheer after a good day. Never at night.";
+    $("smNoteTog").onclick=function(){ if(sm.notes!==false && !ok){ try{ Android.askNotify(); }catch(e){} return; } S.smart.notes = sm.notes===false; save(); if(S.smart.notes){ try{ Android.askNotify(); }catch(e){} } drawSmart(); };
+    var rb=$("smRules"); rb.innerHTML="";
+    appKeys().forEach(function(key){ var r=el("div","srow"), hd=el("div","gdrh"), sg=el("div","seg");
+      hd.append(iconFor(nameOf(key), pkgOf(key)), el("b",null,nameOf(key))); r.append(hd, sg); rb.appendChild(r);
+      [["time","Time"],["opens","Opens"],["either","Either"]].forEach(function(o){ var b=el("button",null,o[1]); b.classList.toggle("sel", gdRule(key)===o[0]);
+        b.onclick=function(){ setPer(key,"gd",o[0]==="either"?undefined:o[0]); save(); smSync(); drawSmart(); }; sg.appendChild(b); }); });
+    if(!appKeys().length) rb.appendChild(el("div","empty","Pause an app first."));
+    var kb=$("smKept"); kb.innerHTML=""; var any=false;
+    appKeys().forEach(function(key){ var qt=per(key).qt; if(!qt) return; any=true; var r=el("div","srow flat"), t=el("div","t");
+      t.append(el("div",null,nameOf(key)), el("div",null,qt.secs+" sec pause from "+t12(qt.from)+" to "+t12(qt.to)));
+      var x=el("button","minibtn","Remove"); x.onclick=function(){ if(blockOn()) return toast("Locked until "+untilTxt()); if(S.trial && S.trial.kind==="qt" && S.trial.key===key) delete S.trial; setPer(key,"qt",undefined); save(); drawSmart(); };
+      r.append(t,x); kb.appendChild(r); });
+    $("smKeptWrap").style.display=any?"":"none";
+  }
+
+  // the week in review: 3 slides on Sunday morning, what went well, one thing to work on, a mode to try for a week
+  var RV={i:0, s:[]};
+  function drawReview(){ var data=weekData(), now=weekSums(data,1,7), was=weekSums(data,8,14), a=sumOf(now), b=sumOf(was), D=smData();
+    var good=last7().filter(function(dk){ return dayGood(dk)===true; }).length, nm=0;
+    last7().forEach(function(dk){ var h=S.hist[dk]; if(h) Object.keys(h.nm||{}).forEach(function(k){ nm+=h.nm[k]; }); });
+    var well=[];
+    if(b>0 && a<b) well.push(spentTxt(b-a)+" less on your paused apps than the week before");
+    if(good) well.push(good===1 ? "1 good day" : good+" good days");
+    if(nm) well.push("You said no "+nm+(nm===1?" time":" times"));
+    var best=null; S.apps.forEach(function(x){ var dv=(was[x]||0)-(now[x]||0); if(dv>=10 && (!best||dv>best.d)) best={n:x,d:dv}; }); if(best && well.length<3) well.push(best.n+": "+spentTxt(best.d)+" less");
+    if(!well.length) well.push("You kept Pause It on all week. That counts.");
+    // to work on: the app with the most time, and its busy time
+    var top=S.apps.slice().sort(function(x,y){ return (now[y]||0)-(now[x]||0); })[0], work=[];
+    if(top && (now[top]||0)>=30){ var pk=pkgOf("app:"+slug(top)); work.push(top+" took the most time: "+spentTxt(now[top]));
+      var bz=busyOf(function(dk){ return ((D[dk]||{})[pk]||{}).h; }); if(bz && bz.min>=10) work.push("Mostly from "+hSpan(bz.h,bz.h+2));
+      var op=0; last7().forEach(function(dk){ op+=opensOn(dk,pk); }); if(op>=35) work.push("You opened it about "+Math.round(op/7)+" times a day"); }
+    // a mode for the busiest 2 hours of the week across your paused apps
+    var all=busyOf(function(dk){ var s=new Array(24).fill(0); appKeys().forEach(function(k){ var h=((D[dk]||{})[pkgOf(k)]||{}).h||[]; for(var i=0;i<24;i++) s[i]+=+h[i]||0; }); return s; });
+    var mode=null, modeTxt="No new mode needed this week. Keep it up!";
+    if(all && all.days>=3 && all.min>=20){ var at=new Date(); at.setHours(all.h,30,0,0);
+      var have=(S.modes||[]).filter(function(m){ return m.sched && m.sched.on && inW(m.sched, at); })[0];
+      if(have) modeTxt="Your "+modeTag(have.name)+" is already on at your busiest time. Keep it going!";
+      else if(!S.modeTrial){ var tops=appKeys().map(function(k){ var pk=pkgOf(k), s=0; last7().forEach(function(dk){ var h=((D[dk]||{})[pk]||{}).h||[]; s+=(+h[all.h]||0)+(+h[(all.h+1)%24]||0); }); return {k:k, s:s}; }).filter(function(x){ return x.s>=600; }).sort(function(x,y){ return y.s-x.s; }).slice(0,2);
+        if(tops.length){ var hr=all.h, nmM = hr>=5&&hr<11 ? "Calm morning" : hr>=11&&hr<17 ? "Focus time" : hr>=17&&hr<21 ? "Evening calm" : "Wind-down";
+          if((S.modes||[]).some(function(m){ return m.name.toLowerCase()===nmM.toLowerCase(); })) nmM+=" 2";
+          mode={id:"m"+Date.now().toString(36), name:nmM, apps:tops.map(function(x){ return {n:nameOf(x.k), p:pkgOf(x.k)}; }), sites:[], strict:false, sched:{on:true, from:hh(hr), to:hh(hr+2), days:ALL.slice()}};
+          modeTxt=nmM+": "+appsTxt(mode.apps)+(mode.apps.length>1?" close":" closes")+" from "+hSpan(hr,hr+2)+" every day. You can still add time if you need it."; } } }
+    RV.s=[{c:"Went well", t:"Nice work this week", l:well, k:"up"},
+      {c:"To work on", t:work.length?"One thing to work on":"Nothing big stands out", l:work.length?work:["Your paused apps stayed calm. Nice!"], k:"aim"},
+      {c:"Try this mode", t:mode?"A mode for your busiest time":"Your modes", l:[modeTxt], k:"mode", mode:mode}];
+    RV.i=0; paintReview(); }
+  function paintReview(){ var s=RV.s[RV.i], box=$("rvSlide"); box.innerHTML=""; box.className="card rvslide rv-"+s.k;
+    box.append(el("div","rvcap",s.c), el("div","rvttl serif",s.t)); var ul=el("div","rvlist"); s.l.forEach(function(x){ ul.appendChild(el("div","rvli",x)); }); box.appendChild(ul);
+    var dots=$("rvDots"); dots.innerHTML=""; RV.s.forEach(function(_,i){ dots.appendChild(el("i", i===RV.i?"on":null)); });
+    var nx=$("rvNext"), no=$("rvNo"); no.style.display="none"; nx.textContent = RV.i<RV.s.length-1 ? "Next" : "Done";
+    nx.onclick=function(){ if(RV.i<RV.s.length-1){ RV.i++; paintReview(); } else history.back(); };
+    if(s.mode){ nx.textContent="Try this week"; no.style.display=""; no.textContent="Not now";
+      nx.onclick=function(){ S.modes.push(s.mode); S.modeTrial={id:s.mode.id, until:Date.now()+7*864e5}; save(); toast(s.mode.name+" is on for this week"); history.back(); };
+      no.onclick=function(){ history.back(); }; } }
   function blockOn(){ return !!(S.block && Date.now() < S.block.until); }
   // modes: a saved set of apps. A running mode (S.runs) keeps its own copy of the apps, so changing the mode doesn't change one that's on.
   function isStrict(x){ return !x || x.strict!==false; }
@@ -995,23 +1229,25 @@
     $("before").textContent = "before "+name;
     var n = Math.max(1, Math.min(10, eff(key,"seconds")|0)), arc=$("arc"), C=2*Math.PI*60, tags=[];
     if(quietNow() && (+S.quiet.secs||0) > n){ n=+S.quiet.secs; tags.push("Quiet time"); }
+    var qt=!site && per(key).qt; if(qt && inW({from:qt.from,to:qt.to,days:ALL}, new Date()) && (+qt.secs||0) > n){ n=+qt.secs; tags.push("Busy time"); }
+    setTimeout(smPlan, 2500);
     if(S.grow!==false && !upMode && !site){ var c=opensInHour(id); if(c>=3){ n+=2*(c-2); tags.push(nth(c)+" time this hour"); } }
     // staying longer after the time is up: a little longer each round in a row
     if(upMode && !site){ var ex=S.ext[id]; EXT_K = ex && Date.now()-ex.t<3600e3 ? (+ex.n||0) : 0; n+=3*(EXT_K+1); tags.push(EXT_K ? "Staying longer, "+nth(EXT_K+1)+" time" : "Staying longer"); }
     n=Math.min(30,n);
     if(tags.length){ $("pTag").innerHTML=(tags[0]==="Quiet time"?MOON_SVG:CLOCK_SVG); $("pTag").appendChild(document.createTextNode(tags.join(" · "))); $("pTag").style.display=""; }
-    arc.style.strokeDasharray = C; arc.style.strokeDashoffset = C; arc.style.transitionDuration = n+"s";
+    arc.style.transitionDuration = "0s"; arc.style.height = "0%";
     $("count").textContent = n;
     show("pause");
     breathe(n, true);
-    requestAnimationFrame(function(){ requestAnimationFrame(function(){ arc.style.strokeDashoffset = 0; breathe(n); }); });
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ arc.style.transitionDuration = n+"s"; arc.style.height = "100%"; breathe(n); }); });
     var left = n, tick = setInterval(function(){ left--; if(left>0){ $("count").textContent=left; } else { clearInterval(tick); afterPause(name,id,site,key); } }, 1000);
   }
 
   // the ring grows as you breathe in and shrinks as you breathe out, about 6 sec a breath
   function breathe(n, prep){
-    var svg=document.querySelector(".ring svg"), halo=document.querySelector(".ring .halo"), t=$("breathT");
-    function set(s,d){ var tr="transform "+d+"s ease-in-out"; svg.style.transition=tr; svg.style.transform="rotate(-90deg) scale("+s+")"; halo.style.transition=tr+", opacity "+d+"s ease-in-out"; halo.style.transform="scale("+s+")"; halo.style.opacity=s>0.9?"1":"0.35"; }
+    var svg=document.querySelector(".ring .fillc"), halo=document.querySelector(".ring .halo"), t=$("breathT");
+    function set(s,d){ var tr="transform "+d+"s ease-in-out"; svg.style.transition=tr; svg.style.transform="scale("+s+")"; halo.style.transition=tr+", opacity "+d+"s ease-in-out"; halo.style.transform="scale("+s+")"; halo.style.opacity=s>0.9?"1":"0.35"; }
     if(prep){ set(0.84,0); t.textContent="Breathe in"; return; }
     var k=Math.max(1,Math.round(n/6)), cyc=n/k, inn=cyc*0.42, out=cyc-inn, i=0;
     (function step(){ if(i>=k) return; t.textContent="Breathe in"; set(1,inn);
@@ -1049,9 +1285,9 @@
   // the same breathing ring, then do something
   function breathThen(n, label, fn){
     var arc=$("arc"), C=2*Math.PI*60; $("before").textContent=label; $("pTag").style.display="none";
-    arc.style.transitionDuration="0s"; arc.style.strokeDasharray=C; arc.style.strokeDashoffset=C; $("count").textContent=n;
+    arc.style.transitionDuration="0s"; arc.style.height="0%"; $("count").textContent=n;
     show("pause"); breathe(n, true);
-    requestAnimationFrame(function(){ requestAnimationFrame(function(){ arc.style.transitionDuration=n+"s"; arc.style.strokeDashoffset=0; breathe(n); }); });
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ arc.style.transitionDuration=n+"s"; arc.style.height="100%"; breathe(n); }); });
     var left=n, t=setInterval(function(){ left--; if(left>0) $("count").textContent=left; else { clearInterval(t); fn(); } }, 1000);
   }
   function unNever(id){ var h=hist(); if(h.nm[id]) h.nm[id]--; if(S.total.nm) S.total.nm--; save(); }
@@ -1161,12 +1397,13 @@
     else if(h==="quiet"){ pg="quietPg"; drawQuiet(); } else if(h==="week"){ pg="weekPg"; drawWeek(); } else if(h==="all"){ pg="allPg"; renderAll(); }
     else if(h==="sites"){ pg="sitesPg"; renderSites(); }
     else if(h==="about"){ pg="aboutPg"; drawAbout(); }
+    else if(h==="smart"){ pg="smartPg"; drawSmart(); } else if(h==="review"){ pg="reviewPg"; drawReview(); }
     else if(h==="moreopt"){ pg="moreOptPg"; drawMore(); }
     else if(h==="modes"){ pg="modesPg"; drawModes(); } else if(h.indexOf("mode/")===0){ pg="modePg"; drawMode(decodeURIComponent(h.slice(5))); } else if(h==="modepick"){ pg="modePickPg"; drawModePick(); } else if(h.indexOf("app/")===0){ pg="appPg"; drawApp(decodeURIComponent(h.slice(4))); }
     else if(h.indexOf("setup/")===0){ pg="setupPg"; drawSetup(+h.slice(6)||0); }
     if(pg==="pickPg") drawPick();
     if(pg==="home") renderApps();
-    ["home","setupPg","pickPg","appPg","morePg","moreOptPg","aboutPg","picsPg","sitesPg","quietPg","weekPg","allPg","modesPg","modePg","modePickPg"].forEach(function(x){ $(x).classList.toggle("on", x===pg); });
+    ["home","setupPg","pickPg","appPg","morePg","moreOptPg","aboutPg","picsPg","sitesPg","quietPg","weekPg","allPg","modesPg","modePg","modePickPg","smartPg","reviewPg"].forEach(function(x){ $(x).classList.toggle("on", x===pg); });
     window.scrollTo(0,0); if(pg==="home"){ fitHome(); setTimeout(fitHome,300); } }
   function go(h){ location.hash=h; }
 
@@ -1230,7 +1467,7 @@
       if(on && !S.svSeen){ S.svSeen=true; save(); }
       $("natOff").style.display = on ? "none" : ""; $("natOnLn").style.display = on ? "" : "none";
       $("natOffS").textContent = S.svSeen ? "Your phone turned it off, so your apps aren’t being paused right now." : "Turn it on so your apps get paused.";
-      $("natOn").textContent = S.svSeen ? "Turn it back on" : "Turn it on"; $("natHelp").style.display = S.svSeen ? "" : "none"; if(location.hash==="#setup/1") drawSetup(1); USAGE=null; if(location.hash==="#pick") drawPick(); if(location.hash==="#setup/2") drawSetup(2); };
+      $("natOn").textContent = S.svSeen ? "Turn it back on" : "Turn it on"; $("natHelp").style.display = S.svSeen ? "" : "none"; if(location.hash==="#setup/1") drawSetup(1); USAGE=null; if(location.hash==="#pick") drawPick(); if(location.hash==="#setup/2") drawSetup(2); if(location.hash==="#smart") drawSmart(); };
     window.__natCheck();
     document.addEventListener("visibilitychange", function(){ if(!document.hidden) window.__natCheck(); });
     // back from the notification access page: show the switch as it is now
@@ -1248,7 +1485,7 @@
     $("appsCap").textContent = (S.sites||[]).length ? "Paused apps and websites" : "Paused apps";
     var hr=new Date().getHours(); $("hello").textContent = hr<5?"Good night":hr<12?"Good morning":hr<17?"Good afternoon":hr<21?"Good evening":"Good night";
     var th=hist(), tp=0, tn=0; Object.keys(th.n||{}).forEach(function(k){ tp+=+th.n[k]||0; }); Object.keys(th.nm||{}).forEach(function(k){ tn+=+th.nm[k]||0; }); $("heroN").textContent=tn; $("heroS").textContent=tp; $("heroSL").textContent=tp===1?"pause":"pauses"; $("hero").onclick=function(){ go("week"); }; $("hero").onkeydown=function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go("week"); } };
-    renderClosedBar(); renderWeekCard(); renderTip(); fitHome();
+    renderClosedBar(); renderWeekCard(); renderTip(); renderSmart(); fitHome();
   }
   // a strip at the bottom of home, only while something is closed (not during a break, which has its own card)
   function untilWord(t){ var u=new Date(t), f=fmt(u), tm=u.toDateString()!==new Date().toDateString(); return f.t+" "+f.ap+(tm?" tomorrow":""); }
@@ -1865,7 +2102,7 @@
     renderShuf(); renderPic(); renderMsgs();
   }
   function plural(n, w){ return n+" "+w+(n===1?"":"s"); }
-  function drawMore(){ $("navQuietSub").textContent=quietSummary(); $("navModesSub").textContent=(S.modes||[]).length ? S.modes.map(function(m){ return m.name; }).join(", ") : "Close a set of apps and websites for a while";
+  function drawMore(){ $("navSmartSub").textContent=smOn() ? "On" : "Ideas from your habits, good days, your week"; $("navQuietSub").textContent=quietSummary(); $("navModesSub").textContent=(S.modes||[]).length ? S.modes.map(function(m){ return m.name; }).join(", ") : "Close a set of apps and websites for a while";
     var m=(S.messages||[]).filter(function(x){ return x.trim(); }).length;
     listPics("").then(function(l){ $("navPicsSub").textContent = plural(l.length,"picture")+" · "+plural(m,"message")+" · Shuffle "+(S.shuffle?"on":"off"); });
     var st=S.sites||[]; $("navSitesSub").textContent = !st.length ? "None yet" : st.length<=2 ? st.join(", ") : plural(st.length,"website");
@@ -1929,16 +2166,18 @@
     var T=S.trial; if(T){ if(Date.now()>=T.until) tipDone(c,T); return; }
     if($("weekCard").style.display!=="none") return;
     var wk=wkKeyNow(); if(S.tipSeen===wk || Date.now()-S.since<3*864e5) return;
-    var t=tipIdea(); if(!t) return;
+    var t=(smOn() && smartIdea())||tipIdea(); if(!t) return;
+    if(S.smart && S.smart.push && S.smart.push.wk===wk && S.smart.push.id){ S.smart.push.id=""; save(); } // seen here, so no notification for it
     $("tipT").textContent=t.T; $("tipS").textContent=t.S; $("tipYes").textContent="Try for 3 days"; $("tipNo").textContent="Not now"; c.style.display="";
     $("tipNo").onclick=function(){ S.tipSeen=wk; S.tipNo=S.tipNo||{}; S.tipNo[t.sig]=Date.now(); save(); c.style.display="none"; };
     $("tipYes").onclick=function(){ S.tipSeen=wk; var tr={kind:t.kind, key:t.key, name:t.name, D:t.D, from:Date.now(), until:Date.now()+TRY_MS, pkg:t.pkg||"", before:t.m};
       if(t.kind==="add"){ if(!S.apps.some(function(a){ return slug(a)===slug(t.name); })) S.apps.push(t.name); S.pkgs=S.pkgs||{}; S.pkgs[slug(t.name)]=t.pkg; }
+      else if(t.kind!=="per") smApply(t, tr);
       else { tr.f=t.f; tr.v=t.v; tr.prev=t.prev; if(t.f==="goal"){ tr.prevMode=per(t.key).goalMode; setPer(t.key,"goalMode",undefined); } setPer(t.key,t.f,t.v); }
       S.trial=tr; save(); toast("Trying it until "+DN[new Date(tr.until).getDay()]); renderApps(); };
   }
   function tipDone(c, T){
-    var still = T.kind==="add" ? S.apps.some(function(a){ return slug(a)===slug(T.name); }) : JSON.stringify(per(T.key)[T.f])===JSON.stringify(T.v);
+    var sm0=smStill(T), still = sm0!==null ? sm0 : T.kind==="add" ? S.apps.some(function(a){ return slug(a)===slug(T.name); }) : JSON.stringify(per(T.key)[T.f])===JSON.stringify(T.v);
     if(!still){ delete S.trial; save(); return; }
     var data=weekData(), ms=0; if(T.pkg){ for(var i=0;i<=3;i++){ var d=data[dayKey(T.from+i*864e5)]; if(d && d[T.pkg]) ms+=d[T.pkg]; } }
     var now=Math.round(ms/60000/3), b=+T.before||0, res="";
@@ -1946,15 +2185,15 @@
     $("tipT").textContent="Your 3 days with "+T.D+" are done"; $("tipS").textContent=res+"Keep it?";
     $("tipYes").textContent="Keep it"; $("tipNo").textContent="Go back"; c.style.display="";
     $("tipYes").onclick=function(){ delete S.trial; save(); toast("Kept"); c.style.display="none"; };
-    $("tipNo").onclick=function(){ var key=T.key, op=T.kind==="add" ? rmOpOf(key) : {k:"per", key:key, f:T.f, v:T.prev};
+    $("tipNo").onclick=function(){ if(sm0!==null){ if(smUndo(T)){ delete S.trial; save(); renderApps(); } return; } var key=T.key, op=T.kind==="add" ? rmOpOf(key) : {k:"per", key:key, f:T.f, v:T.prev};
       function fin(){ delete S.trial; save(); renderApps(); }
       if(T.kind!=="add" && T.f==="goal"){ setPer(key,"goal",undefined); if(T.prevMode) setPer(key,"goalMode",T.prevMode); return fin(); }
       var ok=itemLoosen(key, T.name, "Type this to undo "+T.D, function(){ applyOp(op); }, op);
       if(ok || (lv(key)!=="normal" && !blockOn() && !capLocked(key))) fin(); };
   }
   function renderWeekCard(){ var c=$("weekCard"); if(!c) return; var show=false, sun=new Date(); sun.setDate(sun.getDate()-sun.getDay()); var wkKey=dayKey(sun.getTime());
-    if(S.weekSeen!==wkKey){ var tot=sumOf(weekSums(weekData(),1,7)); if(tot>0){ show=true; $("weekCardS").textContent=spentTxt(tot)+" on your paused apps"; } }
-    c.style.display=show?"":"none"; c.onclick=function(){ S.weekSeen=wkKey; save(); go("week"); }; }
+    if(S.weekSeen!==wkKey && !(smOn() && new Date().getDay()===0 && new Date().getHours()<8)){ var tot=sumOf(weekSums(weekData(),1,7)); if(tot>0){ show=true; $("weekCardS").textContent=spentTxt(tot)+" on your paused apps"; } }
+    c.style.display=show?"":"none"; c.onclick=function(){ S.weekSeen=wkKey; save(); go(smOn()?"review":"week"); }; }
   function drawWeek(){ var data=weekData(), now=weekSums(data,1,7), was=weekSums(data,8,14), a=sumOf(now), b=sumOf(was);
     var d1=new Date(Date.now()-7*864e5), d2=new Date(Date.now()-864e5), M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
     $("wkDates").textContent=M[d1.getMonth()]+" "+d1.getDate()+" to "+(d1.getMonth()===d2.getMonth()?"":M[d2.getMonth()]+" ")+d2.getDate();

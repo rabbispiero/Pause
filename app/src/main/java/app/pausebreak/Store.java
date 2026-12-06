@@ -539,4 +539,125 @@ final class Store {
         JSONObject p = ps == null ? null : ps.optJSONObject("app:" + slug);
         return p == null ? null : p.optJSONArray(part);
     }
+
+    // ---------- Smart help: small counts kept on the phone for a little over two weeks, never sent anywhere
+
+    static String dayOf(long t) {
+        Calendar d = Calendar.getInstance();
+        d.setTimeInMillis(t);
+        return d.get(Calendar.YEAR) + "-" + (d.get(Calendar.MONTH) + 1) + "-" + d.get(Calendar.DAY_OF_MONTH);
+    }
+
+    private static long[] slots(String v) {
+        long[] out = new long[24];
+        if (v == null || v.isEmpty()) return out;
+        String[] p = v.split(",");
+        for (int i = 0; i < 24 && i < p.length; i++) { try { out[i] = Long.parseLong(p[i]); } catch (Exception ignored) { } }
+        return out;
+    }
+
+    private static String join(long[] a) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < a.length; i++) { if (i > 0) b.append(','); b.append(a[i]); }
+        return b.toString();
+    }
+
+    /** Seconds in a paused app for each hour of the day, split across hours. */
+    static synchronized void addDayHours(Context c, String pkg, long start, long end) {
+        if (end <= start || end - start > 6 * 3600_000L || !guardedApps(c).containsKey(pkg)) return;
+        SharedPreferences p = prefs(c);
+        SharedPreferences.Editor e = p.edit();
+        long t = start;
+        while (t < end) {
+            long hs = hourStart(t), he = Math.min(end, hs + 3600_000L);
+            Calendar d = Calendar.getInstance();
+            d.setTimeInMillis(t);
+            String k = "dh:" + dayOf(t) + ":" + pkg;
+            long[] a = slots(p.getString(k, null));
+            a[d.get(Calendar.HOUR_OF_DAY)] += (he - t) / 1000;
+            e.putString(k, join(a));
+            t = he;
+        }
+        e.apply();
+        prune(c);
+    }
+
+    /** One more open of a paused app, kept as the minute of the day it opened. */
+    static synchronized void addOpen(Context c, String pkg, long t) {
+        String k = "ot:" + dayOf(t) + ":" + pkg;
+        SharedPreferences p = prefs(c);
+        String v = p.getString(k, "");
+        if (v.split(",").length >= 400) return;
+        Calendar d = Calendar.getInstance();
+        d.setTimeInMillis(t);
+        int m = d.get(Calendar.HOUR_OF_DAY) * 60 + d.get(Calendar.MINUTE);
+        p.edit().putString(k, v.isEmpty() ? String.valueOf(m) : v + "," + m).apply();
+        prune(c);
+    }
+
+    /** Seconds a part of an app (like Reels) was on screen, for each hour of the day. */
+    static synchronized void addPart(Context c, String pkg, String part, long t, long secs) {
+        String k = "pt:" + dayOf(t) + ":" + pkg + ":" + part;
+        SharedPreferences p = prefs(c);
+        long[] a = slots(p.getString(k, null));
+        Calendar d = Calendar.getInstance();
+        d.setTimeInMillis(t);
+        a[d.get(Calendar.HOUR_OF_DAY)] += secs;
+        p.edit().putString(k, join(a)).apply();
+    }
+
+    private static String pruned = "";
+
+    private static void prune(Context c) {
+        String today = day();
+        if (today.equals(pruned)) return;
+        pruned = today;
+        java.util.Set<String> keep = new java.util.HashSet<>();
+        Calendar d = Calendar.getInstance();
+        for (int i = 0; i < 16; i++) { keep.add(dayOf(d.getTimeInMillis())); d.add(Calendar.DAY_OF_MONTH, -1); }
+        SharedPreferences p = prefs(c);
+        SharedPreferences.Editor e = p.edit();
+        for (String k : p.getAll().keySet()) {
+            if (!(k.startsWith("dh:") || k.startsWith("ot:") || k.startsWith("pt:"))) continue;
+            int j = k.indexOf(':', 3);
+            if (j < 0 || !keep.contains(k.substring(3, j))) e.remove(k);
+        }
+        e.apply();
+    }
+
+    /** {"Y-M-D":{"pkg":{"h":[24 secs],"o":[minutes],"p":{"reels":[24 secs]}}}} */
+    static String smart(Context c) {
+        JSONObject out = new JSONObject();
+        try {
+            for (Map.Entry<String, ?> en : prefs(c).getAll().entrySet()) {
+                String k = en.getKey();
+                if (!(en.getValue() instanceof String) || !(k.startsWith("dh:") || k.startsWith("ot:") || k.startsWith("pt:"))) continue;
+                String[] bits = k.substring(3).split(":");
+                if (bits.length < 2) continue;
+                JSONObject day = out.optJSONObject(bits[0]);
+                if (day == null) { day = new JSONObject(); out.put(bits[0], day); }
+                JSONObject app = day.optJSONObject(bits[1]);
+                if (app == null) { app = new JSONObject(); day.put(bits[1], app); }
+                String v = (String) en.getValue();
+                if (k.startsWith("dh:")) app.put("h", new JSONArray("[" + join(slots(v)) + "]"));
+                else if (k.startsWith("ot:")) app.put("o", new JSONArray(v.isEmpty() ? "[]" : "[" + v + "]"));
+                else if (bits.length >= 3) {
+                    JSONObject ps = app.optJSONObject("p");
+                    if (ps == null) { ps = new JSONObject(); app.put("p", ps); }
+                    ps.put(bits[2], new JSONArray("[" + join(slots(v)) + "]"));
+                }
+            }
+        } catch (Exception ignored) { }
+        return out.toString();
+    }
+
+    /** Opens of an app on a day, and its minutes, for the good-day check. */
+    static int opensOn(Context c, String dk, String pkg) {
+        String v = prefs(c).getString("ot:" + dk + ":" + pkg, "");
+        return v.isEmpty() ? 0 : v.split(",").length;
+    }
+
+    static long spentOn(Context c, String dk, String pkg) {
+        return prefs(c).getLong("spent:" + dk + ":" + pkg, 0);
+    }
 }

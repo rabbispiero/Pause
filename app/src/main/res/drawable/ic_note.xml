@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Small icon for Smart help notifications -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="60" android:viewportHeight="60">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30,30 V2 A28,28 0 1,1 2,30 Z M23,30 A7,7 0 1,0 37,30 A7,7 0 1,0 23,30 Z"
+        android:fillType="evenOdd" />
+</vector>
