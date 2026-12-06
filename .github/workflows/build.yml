@@ -86,3 +86,11 @@ jobs:
         run: |
           gh release view latest >/dev/null 2>&1 || gh release create latest --title "Pause (latest build)" --notes "Install Pause.apk on your phone."
           gh release upload latest Pause.apk Pause.aab --clobber
+
+      # Sends Pause.aab to Google Play internal testing, so no hand upload is needed.
+      # Skipped (with a note) until the secret PLAY_SERVICE_ACCOUNT_JSON is added.
+      - name: Send it to Google Play internal testing
+        if: github.event_name != 'schedule' && github.ref == 'refs/heads/main'
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: bash .github/scripts/play-upload.sh Pause.aab
