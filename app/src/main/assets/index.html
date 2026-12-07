@@ -566,10 +566,11 @@
     <button class="srow flat" id="navPics" data-go="pics"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></span><div class="t"><div>Pictures and messages</div><div id="navPicsSub"></div></div><span class="chev">›</span></button>
   </div>
 
+  <div class="cap">Strict mode<button class="inf" style="text-transform:none" data-t="Blocks adult or gambling sites and searches in Chrome, Samsung Internet, Firefox, Edge and Brave. Other browsers close while one is on. Turning one off takes the long code and a 3-hour wait, and only during the day (9 AM to 9 PM), so a hard moment can pass." aria-label="About Strict mode">i</button></div>
   <div class="card">
-    <div class="srow flat"><div class="t"><div>Block adult sites<button class="inf" data-t="Blocks adult sites and searches in Chrome, Samsung Internet, Firefox, Edge and Brave. Other browsers close while a block is on. Turning a block off takes 1 hour, so a hard moment can pass." aria-label="About blocking sites">i</button></div><div id="blkASub"></div></div><button class="tog" id="blkATog" aria-label="Block adult sites"><i></i></button></div>
+    <div class="srow flat"><div class="t"><div>Adult sites</div><div id="blkASub"></div></div><button class="tog" id="blkATog" aria-label="Block adult sites"><i></i></button></div>
     <div class="srow" id="blkAKeep" style="display:none;padding-top:0"><button class="small" id="blkAKeepB">Keep it on</button></div>
-    <div class="srow flat"><div class="t"><div>Block gambling sites</div><div id="blkGSub"></div></div><button class="tog" id="blkGTog" aria-label="Block gambling sites"><i></i></button></div>
+    <div class="srow flat"><div class="t"><div>Gambling sites</div><div id="blkGSub"></div></div><button class="tog" id="blkGTog" aria-label="Block gambling sites"><i></i></button></div>
     <div class="srow" id="blkGKeep" style="display:none;padding-top:0"><button class="small" id="blkGKeepB">Keep it on</button></div>
   </div>
 
@@ -1457,7 +1458,9 @@
         if(!b[k]){ b[k]=true; b[k+"Off"]=0; save(); renderBlk(); toast(K==="A"?"Adult sites are blocked":"Gambling sites are blocked");
           var on=true; if(NAT){ try{ on=Android.serviceOn(); }catch(e){} } if(!on) go("setup/1"); return; }
         if(+b[k+"Off"]){ keep(); return; }
-        b[k+"Off"]=Date.now()+3600e3; save(); renderBlk(); toast("It turns off in 1 hour"); };
+        if(!inDay()){ toast("Strict mode changes only "+t12(S.hardFrom)+" to "+t12(S.hardTo)); return; }
+        hardType("Type this to turn off "+(K==="A"?"adult":"gambling")+" sites", function(){ var b2=S.blk=S.blk||{}; if(!b2[k]) return; var due=Date.now()+3*3600e3; if(!inDay(new Date(due))){ var p=String(S.hardFrom).split(":"), d=new Date(due); d.setHours(+p[0],+p[1],0,0); if(d.getTime()<due) d.setDate(d.getDate()+1); due=d.getTime(); }
+          b2[k+"Off"]=due; save(); renderBlk(); var f=fmt(new Date(due)); toast("It turns off at "+f.t+" "+f.ap); }); };
       $("blk"+K+"KeepB").onclick=keep; });
     renderBlk();
     $("shuf").onclick = function(){ S.shuffle=!S.shuffle; save(); renderShuf(); };
