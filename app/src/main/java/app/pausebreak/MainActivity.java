@@ -15,7 +15,8 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         web = Web.make(this, null);
-        setContentView(web);
+        // keep the page clear of the status bar and the navigation bar
+        setContentView(Web.fit(this, web));
         // Android 13 and newer send Back here instead of onBackPressed
         if (Build.VERSION.SDK_INT >= 33)
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);

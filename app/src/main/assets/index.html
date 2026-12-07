@@ -50,6 +50,16 @@
   html.day .ptag{background:rgba(13,18,38,.06);color:#5B6585}
   .recapcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:inherit;border:0;cursor:pointer;padding:16px} .recapcard svg{width:22px;height:22px;color:var(--glow);flex:none} .recapcard .tx{flex:1} .recapcard b{display:block;font-size:16px;font-weight:600} .recapcard span.s{font-size:13px;color:var(--sub)}
   .wk{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)} .wk:last-child{border-bottom:0} .wk .tx{flex:1;min-width:0} .wk .tx b{display:block;font-size:16px;font-weight:500} .wk .bars{margin-top:7px} .wk .bars i{display:block;height:6px;border-radius:3px;background:linear-gradient(90deg,#34D399,#3B82F6);min-width:3px} .wk .bars i+i{background:var(--line);margin-top:4px} .wk .d{font-size:13px;color:var(--sub);text-align:right;min-width:78px} .wk .d b{display:block;font-size:15px;color:var(--fg);font-weight:600}
+  #wkTab{margin:0 0 14px} .nbig{padding:18px 20px!important} .nb{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap} #nbT{font-size:40px;font-weight:300;line-height:1.05}
+  .chg{font-size:15px;font-weight:600;white-space:nowrap} .chg.dn{color:#6EE7D2} .chg.up{color:#FDBA74} html.day .chg.dn{color:#0A8A5A} html.day .chg.up{color:#C2410C}
+  .nl{font-size:15px;color:var(--sub);margin-top:4px} .nno{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)} .nno b{font-size:17px;font-weight:600}
+  .meter{height:8px;border-radius:4px;background:var(--trk);overflow:hidden;margin-top:8px} .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6EE7D2,#3FCFB7);border-radius:4px;transition:width .4s}
+  .wa{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)} .wa:last-child{border-bottom:0} .wa .tx{flex:1;min-width:0} .wa .tx b{display:block;font-size:16px;font-weight:500} .wa .tx span{display:block;font-size:14px;color:var(--sub);margin-top:2px} .wa .d{text-align:right;font-size:16px;font-weight:600;white-space:nowrap} .wa .d .chg{display:block;font-size:13px;margin-top:2px}
+  .since{font-size:15px;color:var(--sub);margin:16px 8px 0}
+  .inf{position:relative;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-width:22px;border-radius:11px;border:1.5px solid var(--sub);background:none;color:var(--sub);font:italic 700 13px Georgia,serif;padding:0;margin:0 0 0 8px;vertical-align:middle;cursor:pointer;text-transform:none;letter-spacing:0}
+  .inf::before{content:"";position:absolute;inset:-11px} .inf.on{background:var(--acc);border-color:var(--acc);color:#0D1226}
+  .ibub{background:var(--seg);color:var(--fg);border-radius:16px;padding:12px 14px;font-size:15px;line-height:1.45;margin:4px 0 12px;font-weight:400;text-transform:none;letter-spacing:0}
+  .wsp{height:10px} #natOffS:empty,#smNoteSub:empty,#qHelp:empty{display:none}
   .wkbig{font-size:34px;font-weight:300;line-height:1.1}
   #msg{font-size:36px;line-height:1.12;margin:0 0 14px;white-space:pre-wrap;word-wrap:break-word}
   .row{display:flex;gap:14px;margin-top:26px}
@@ -501,12 +511,12 @@
   <h1 class="serif">Pause It</h1>
   <div class="onln" id="natOnLn" style="display:none">Pause It is on</div>
   <div class="card offcard" id="natOff" style="display:none">
-    <div class="t"><div>Pause It is off</div><div id="natOffS">Turn it on so your apps get paused.</div></div>
+    <div class="t"><div>Pause It is off</div><div id="natOffS"></div></div>
     <button class="small" id="natOn">Turn it on</button>
     <button class="linkbtn" id="natHelp" style="display:none">Keeps turning off? Here’s the fix</button>
   </div>
   <button class="card recapcard" id="weekCard" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><div class="tx"><b>Your week is ready</b><span class="s" id="weekCardS"></span></div><span class="chev">›</span></button>
-  <div class="card tipcard" id="smInv" style="display:none"><b>Want a little smart help?</b><span class="s">Pause It can spot your busy times, cheer your good days and show your week on Sundays. It all stays on your phone.</span><div class="btns"><button class="small" id="smInvYes">Turn it on</button><button class="small no" id="smInvNo">Not now</button></div></div>
+  <div class="card tipcard" id="smInv" style="display:none"><b>Want a little smart help?</b><span class="s">Busy times, good days, your week.</span><div class="btns"><button class="small" id="smInvYes">Turn it on</button><button class="small no" id="smInvNo">Not now</button></div></div>
   <div class="card tipcard" id="mtCard" style="display:none"><b id="mtT"></b><span class="s" id="mtS"></span><div class="btns"><button class="small" id="mtYes">Keep it</button><button class="small no" id="mtNo">Remove it</button></div></div>
   <div class="card tipcard" id="tipCard" style="display:none"><b id="tipT"></b><span class="s" id="tipS"></span><div class="btns"><button class="small" id="tipYes"></button><button class="small no" id="tipNo"></button></div></div>
   <div class="card hero" id="hero" role="button" tabindex="0" aria-label="See your numbers" style="cursor:pointer">
@@ -543,8 +553,7 @@
 
  <div class="pg" id="morePg">
   <div class="top"><button class="back" data-back>‹ Back</button></div>
-  <div class="ttl">Settings</div>
-  <div class="grp">These are your defaults for every app. You can change any of them for one app on that app’s page.</div>
+  <div class="ttl">Settings<button class="inf" data-t="These are your defaults for every app. You can change any of them for one app on that app’s page." aria-label="About Settings">i</button></div>
   <div class="card">
     <div class="srow"><div class="lb">Pause length <b class="val" id="lenVal"></b></div>
       <div id="len"></div></div>
@@ -562,10 +571,10 @@
   </div>
   <div class="cap">Help</div>
   <div class="card">
-    <button class="srow flat" id="navAbout" data-go="about"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><div class="t"><div>Guide and help</div><div>Get the most from Pause It, help and feedback</div></div><span class="chev">›</span></button>
+    <button class="srow flat" id="navAbout" data-go="about"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><div class="t"><div>Guide and help</div></div><span class="chev">›</span></button>
   </div>
   <div class="card" style="margin-top:22px">
-    <button class="srow flat" data-go="moreopt"><div class="t"><div>More options</div><div>Longer pauses, modes, quiet times, websites</div></div><span class="chev">›</span></button>
+    <button class="srow flat" data-go="moreopt"><div class="t"><div>More options</div></div><span class="chev">›</span></button>
   </div>
 
  </div>
@@ -574,7 +583,7 @@
   <div class="top"><button class="back" data-back>‹ Back</button></div>
   <div class="ttl">More options</div>
   <div class="card">
-    <div class="srow flat"><div class="t"><div>Longer when you keep coming back</div><div>From your 3rd open of an app in an hour, 2 sec more each time</div></div><button class="tog" id="growTog" aria-label="Longer when you keep coming back"><i></i></button></div>
+    <div class="srow flat"><div class="t"><div>Longer when you keep coming back<button class="inf" data-t="From your 3rd open of an app in an hour, the pause is 2 sec longer each time." aria-label="About longer pauses">i</button></div></div><button class="tog" id="growTog" aria-label="Longer when you keep coming back"><i></i></button></div>
   </div>
   <div class="card" style="margin-top:14px">
     <button class="srow flat" id="navSmart" data-go="smart"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><div class="t"><div>Smart help</div><div id="navSmartSub"></div></div><span class="chev">›</span></button>
@@ -588,8 +597,7 @@
 
  <div class="pg" id="quietPg">
   <div class="top"><button class="back" data-back>‹ Back</button></div>
-  <div class="ttl">Quiet times</div>
-  <div class="grp">A longer pause at the times you pick, for every app you pause. Apps still open after it.</div>
+  <div class="ttl">Quiet times<button class="inf" data-t="A longer pause at the times you pick, for every app you pause. Apps still open after it." aria-label="About quiet times">i</button></div>
   <div class="card">
     <div class="srow flat"><div class="t"><div>Night</div><div id="qnSub"></div></div><button class="tog" id="qnTog" aria-label="Night"><i></i></button></div>
     <div class="srow" id="qnRow" style="padding-top:0"><div class="sline" style="font-size:16px"><span>From</span><input type="time" id="qnFrom"><span>to</span><input type="time" id="qnTo"></div></div>
@@ -602,31 +610,22 @@
  <div class="pg" id="weekPg">
   <div class="top"><button class="back" data-back>‹ Back</button></div>
   <div class="ttl">Your numbers</div>
-  <div class="cap">Today</div>
-  <div class="card appnums"><div><div class="n" id="tdM">0 min</div><div class="l">on paused apps</div></div><div><div class="n" id="tdP">0</div><div class="l">pauses</div></div><div><div class="n" id="tdS">0</div><div class="l">said no</div></div></div>
-  <div class="cap" style="margin-top:14px">Last 7 days</div>
-  <div class="grp" id="wkDates"></div>
-  <div class="card" style="padding:18px 20px"><div class="wkbig" id="wkTotal"></div><div style="font-size:13px;color:var(--sub);margin-top:6px">on your paused apps</div></div>
-  <div class="grp" id="wkCmp" style="margin:4px 8px 14px"></div>
+  <div class="seg" id="wkTab"><button data-v="day">Today</button><button data-v="week">This week</button></div>
+  <div class="card nbig"><div class="nb"><span id="nbT">0 min</span><span class="chg" id="nbC"></span></div><div class="nl">on paused apps</div>
+    <div class="nno"><b id="nbNo"></b><div class="meter" id="nbMW"><i id="nbM"></i></div></div></div>
   <div class="cap">Each app</div>
   <div class="card" id="wkApps"></div>
-  <div class="help" style="margin:8px 8px 0">Top bar this week, grey bar the week before.</div>
-  <div class="card appnums" style="margin-top:14px"><div><div class="n" id="wkP">0</div><div class="l">pauses</div></div><div><div class="n" id="wkS">0</div><div class="l">said no</div></div></div>
-  <div class="cap" style="margin-top:14px">Since you started</div>
-  <div class="card appnums"><div><div class="n" id="atP">0</div><div class="l">pauses</div></div><div><div class="n" id="atS">0</div><div class="l">said no</div></div></div>
+  <div class="since" id="nbAll"></div>
  </div>
-
  <div class="pg" id="smartPg">
   <div class="top"><button class="back" data-back>‹ Back</button></div>
-  <div class="ttl">Smart help</div>
-  <div class="grp">Pause It notices your habits and suggests small changes. It all stays on your phone, and nothing changes unless you say yes.</div>
+  <div class="ttl">Smart help<button class="inf" data-t="Pause It notices your habits and suggests small changes. It all stays on your phone, and nothing changes unless you say yes." aria-label="About smart help">i</button></div>
   <div class="card">
-    <div class="srow flat"><div class="t"><div>Smart help</div><div>Ideas from your habits, good days, and your week on Sundays</div></div><button class="tog" id="smTog" aria-label="Smart help"><i></i></button></div>
+    <div class="srow flat"><div class="t"><div>Smart help</div></div><button class="tog" id="smTog" aria-label="Smart help"><i></i></button></div>
     <div class="srow flat" id="smNoteRow"><div class="t"><div>Notifications</div><div id="smNoteSub"></div></div><button class="tog" id="smNoteTog" aria-label="Notifications"><i></i></button></div>
   </div>
   <div id="smMore">
-    <div class="cap">A good day means</div>
-    <div class="grp">Time: under its daily goal, or 15 min if it has none. Opens: 5 or fewer. Either: one of the two is enough.</div>
+    <div class="cap">A good day means<button class="inf" data-t="Time: under its daily goal, or 15 min if it has none. Opens: 5 or fewer. Either: one of the two is enough." aria-label="About good days">i</button></div>
     <div class="card" id="smRules"></div>
     <div id="smKeptWrap"><div class="cap">Busy-time pauses</div><div class="card" id="smKept"></div></div>
   </div>
@@ -686,19 +685,18 @@
   <div class="cap">Tell us what you think</div>
   <div class="grp">We'd love to hear what works and what doesn't. Tap Send feedback.</div>
   <div class="card">
-    <button class="srow flat" id="abFeedback" style="display:none"><div class="t"><div>Send feedback</div><div>Ideas, problems or a kind word</div></div><span class="chev">›</span></button>
-    <button class="srow flat" id="abPrivacy"><div class="t"><div>Privacy policy</div><div>Pause It keeps everything on your phone</div></div><span class="chev">›</span></button>
+    <button class="srow flat" id="abFeedback" style="display:none"><div class="t"><div>Send feedback</div></div><span class="chev">›</span></button>
+    <button class="srow flat" id="abPrivacy"><div class="t"><div>Privacy policy</div></div><span class="chev">›</span></button>
   </div>
  </div>
 
  <div class="pg" id="picsPg">
   <div class="top"><button class="back" data-back>‹ Back</button></div>
-  <div class="ttl" id="picsTtl">Pictures and messages</div>
-  <div class="grp" id="picsGrp">What you see after the pause. You can give one app its own on that app’s page.</div>
+  <div class="ttl"><span id="picsTtl">Pictures and messages</span><button class="inf" id="picsInf" aria-label="About pictures and messages">i</button></div>
   <div class="card">
-    <div class="srow flat" id="shufRow"><div class="t"><div>Shuffle</div><div>A different picture and message each time</div></div><button class="tog" id="shuf" aria-label="Shuffle"><i></i></button></div>
-    <div class="srow flat" id="ideaRow"><div class="t"><div>Ideas to do instead</div><div>One small idea after the pause, like a short walk</div></div><button class="tog" id="ideaTog" aria-label="Ideas to do instead"><i></i></button></div>
-    <div class="srow flat" id="ownRow"><div class="t"><div>Use its own</div><div>When off, you see your default pictures and messages</div></div><button class="tog" id="ownTog" aria-label="Use its own"><i></i></button></div>
+    <div class="srow flat" id="shufRow"><div class="t"><div>Shuffle</div></div><button class="tog" id="shuf" aria-label="Shuffle"><i></i></button></div>
+    <div class="srow flat" id="ideaRow"><div class="t"><div>Ideas to do instead</div></div><button class="tog" id="ideaTog" aria-label="Ideas to do instead"><i></i></button></div>
+    <div class="srow flat" id="ownRow"><div class="t"><div>Use its own</div></div><button class="tog" id="ownTog" aria-label="Use its own"><i></i></button></div>
     <div id="picsBody">
       <div class="srow"><div class="lb">Pictures</div><div class="thumbs" id="pics" style="flex-wrap:wrap;padding:0"></div>
         <input type="file" id="picIn" accept="image/*" multiple hidden></div>
@@ -716,13 +714,11 @@
 
  <div class="pg" id="sitesPg">
   <div class="top"><button class="back" data-back>‹ Back</button></div>
-  <div class="ttl">Websites to pause</div>
-  <div class="grp">Pause It shows up before these sites too. Tap one to give it its own settings.</div>
+  <div class="ttl">Websites to pause<button class="inf" data-t="You’ll see the pause in Chrome, Samsung Internet, Brave, Edge and Firefox once the address shows." aria-label="About websites">i</button></div>
   <div class="card">
     <div id="sites"></div>
     <div class="add"><input id="newSite" placeholder="Website, like youtube.com" inputmode="url" autocapitalize="off"><button class="small" id="addSite">Add</button></div>
   </div>
-  <div class="help" id="siteHelp" style="display:none">You'll see the pause in Chrome, Samsung Internet, Brave, Edge and Firefox once the address shows.</div>
  </div>
 
  <div class="pg" id="modesPg">
@@ -793,7 +789,7 @@
 </div></div>
 <div class="sheet" id="hard"><div class="box">
   <div style="font-size:17px;font-weight:600" id="hardT">Type this to change it</div>
-  <div class="help" style="margin:6px 0 0">Type every letter and number below. Spaces don't matter. One wrong letter and you start over.</div>
+  <div class="help" style="margin:6px 0 0">One wrong letter and you start over.</div>
   <div class="passage" id="hardP"></div>
   <textarea id="hardIn" rows="3" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Start typing…"></textarea>
   <div class="help" style="margin:8px 0 12px" id="hardN"></div>
@@ -969,7 +965,7 @@
     $("smTog").onclick=function(){ smTurn(!on); drawSmart(); };
     var ok=true; try{ ok=Android.notifyOk(); }catch(e){}
     var nOn=sm.notes!==false && ok; $("smNoteTog").classList.toggle("on", nOn);
-    $("smNoteSub").textContent = sm.notes!==false && !ok ? "Turned off in your phone’s settings. Tap to allow." : (useDays()<10 ? "Starts after your first 10 days. " : "")+"A new idea now and then, and a cheer after a good day. Never at night.";
+    $("smNoteSub").textContent = sm.notes!==false && !ok ? "Turned off in your phone’s settings. Tap to allow." : (useDays()<10 ? "Starts after your first 10 days" : "");
     $("smNoteTog").onclick=function(){ if(sm.notes!==false && !ok){ try{ Android.askNotify(); }catch(e){} return; } S.smart.notes = sm.notes===false; save(); if(S.smart.notes){ try{ Android.askNotify(); }catch(e){} } drawSmart(); };
     var rb=$("smRules"); rb.innerHTML="";
     appKeys().forEach(function(key){ var r=el("div","srow"), hd=el("div","gdrh"), sg=el("div","seg");
@@ -1456,17 +1452,16 @@
     $("modeDel").onclick=function(){ var m=MD&&modeById(MD.id); if(!m) return; ask("Delete "+m.name+"?", "Delete", function(){ S.modes=S.modes.filter(function(x){ return x.id!==m.id; }); save(); MD=null; toast(m.name+" deleted"); history.back(); }); };
     $("mpQ").oninput=fillModePick; $("mpDone").onclick=function(){ history.back(); };
     renderPic();
-    if(NAT) natSetup(); else $("siteHelp") && ($("siteHelp").style.display="none");
+    if(NAT) natSetup();
     window.addEventListener("hashchange", route); route();
   }
 
   function natSetup(){
     save();
-    $("siteHelp").style.display="";
     window.__natCheck=function(){ var on=false; try{ on=Android.serviceOn(); }catch(e){}
       if(on && !S.svSeen){ S.svSeen=true; save(); }
       $("natOff").style.display = on ? "none" : ""; $("natOnLn").style.display = on ? "" : "none";
-      $("natOffS").textContent = S.svSeen ? "Your phone turned it off, so your apps aren’t being paused right now." : "Turn it on so your apps get paused.";
+      $("natOffS").textContent = S.svSeen ? "Your phone turned it off, so your apps aren’t being paused right now." : "";
       $("natOn").textContent = S.svSeen ? "Turn it back on" : "Turn it on"; $("natHelp").style.display = S.svSeen ? "" : "none"; if(location.hash==="#setup/1") drawSetup(1); USAGE=null; if(location.hash==="#pick") drawPick(); if(location.hash==="#setup/2") drawSetup(2); if(location.hash==="#smart") drawSmart(); };
     window.__natCheck();
     document.addEventListener("visibilitychange", function(){ if(!document.hidden) window.__natCheck(); });
@@ -1484,7 +1479,7 @@
     var more=el("button","seeall"); more.id="seeAll"; more.style.display="none"; more.onclick=function(){ go("all"); }; box.appendChild(more);
     $("appsCap").textContent = (S.sites||[]).length ? "Paused apps and websites" : "Paused apps";
     var hr=new Date().getHours(); $("hello").textContent = hr<5?"Good night":hr<12?"Good morning":hr<17?"Good afternoon":hr<21?"Good evening":"Good night";
-    var th=hist(), tp=0, tn=0; Object.keys(th.n||{}).forEach(function(k){ tp+=+th.n[k]||0; }); Object.keys(th.nm||{}).forEach(function(k){ tn+=+th.nm[k]||0; }); $("heroN").textContent=tn; $("heroS").textContent=tp; $("heroSL").textContent=tp===1?"pause":"pauses"; $("hero").onclick=function(){ go("week"); }; $("hero").onkeydown=function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go("week"); } };
+    var th=hist(), tp=0, tn=0; Object.keys(th.n||{}).forEach(function(k){ tp+=+th.n[k]||0; }); Object.keys(th.nm||{}).forEach(function(k){ tn+=+th.nm[k]||0; }); $("heroN").textContent=tn; $("heroS").textContent=tp; $("heroSL").textContent=tp===1?"pause":"pauses"; $("hero").onclick=function(){ WK_TAB="day"; go("week"); }; $("hero").onkeydown=function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); WK_TAB="day"; go("week"); } };
     renderClosedBar(); renderWeekCard(); renderTip(); renderSmart(); fitHome();
   }
   // a strip at the bottom of home, only while something is closed (not during a break, which has its own card)
@@ -1715,8 +1710,7 @@
     var PL=partsOf(key), oldParts=S.parts[key]||{}, pd={};
     PL.forEach(function(x){ var w=(oldParts[x[0]]||[])[0]; pd[x[0]]={on:!!w, w:w?JSON.parse(JSON.stringify(w)):{from:"09:00",to:"21:00",days:ALL.slice()}}; });
     if(PL.length){
-      body.appendChild(el("div","cap","Close parts of "+name));
-      var pg0=el("div","grp","Close one part at the times you pick. The rest of "+name+" stays open."); pg0.style.marginTop="0"; body.appendChild(pg0);
+      var pcap=el("div","cap","Close parts of "+name); pcap.appendChild(infBtn("Pause It spots these parts by how the app looks. If "+name+" changes its look in an update, this may stop working until Pause It is updated.","About closing parts")); body.appendChild(pcap);
       var pc=el("div","card"); body.appendChild(pc);
       PL.forEach(function(x){ var D=pd[x[0]];
         var r=el("div","srow flat"), t=el("div","t"), t2=el("div"); t.append(el("div",null,x[1]), t2);
@@ -1732,7 +1726,6 @@
         hb.append(ln,dd); hb.style.display=D.on?"":"none"; pc.appendChild(hb);
         tg.onclick=function(){ D.on=!D.on; tg.classList.toggle("on",D.on); hb.style.display=D.on?"":"none"; sub(); commit(); };
         sub(); });
-      var pn=el("div","help","Pause It spots these parts by how the app looks. If "+name+" changes its look in an update, this may stop working until Pause It is updated."); pn.style.margin="10px 8px 0"; body.appendChild(pn);
     }
 
     var m1=body.children.length;
@@ -1832,29 +1825,27 @@
       row.append(wopt("Every time it opens", flowPic(false), !d, function(){ if(d) change(key, name, "delay", undefined); }),
                  wopt("After a few free minutes", flowPic(true, d||3), !!d, function(){ if(!d) change(key, name, "delay", 3); }));
       k.appendChild(row);
-      var hs=el("div","ssub2", d ? "Use "+name+" freely for "+d+" min each hour, then the pause shows." : "Each time, you take a breath and pick how long before "+name+" opens."); hs.style.margin="6px 0 14px"; k.appendChild(hs);
+      k.appendChild(el("div","wsp"));
       if(d) segRow(k, key, name, "Free minutes each hour", [["1 min",1],["3 min",3],["5 min",5]], d, "delay");
     }
     body.appendChild(el("div","cap","Daily limit"));
     var k2=el("div","card"); body.appendChild(k2);
     var gv=goalOf(key), gm=gMode(key), gt=el("div","srow flat"), gtt=el("div","t");
-    gtt.append(el("div",null,"Set a daily limit"), el("div",null, gv ? "The most time on "+name+" each day" : "See how much is left, or have "+name+" close when you reach it"));
+    gtt.append(el("div",null,"Set a daily limit"));
     var gtg=el("button","tog"+(gv?" on":"")); gtg.setAttribute("aria-label","Set a daily limit"); gtg.innerHTML="<i></i>"; gtg.onclick=function(){ change(key, name, "goal", gv?0:60); };
     gt.append(gtt,gtg); k2.appendChild(gt);
     if(gv){
       var sr=el("div","srow"), sl=el("div","lb","Most time a day "), sv=el("b","val"); sl.appendChild(sv); sr.appendChild(sl);
       sr.appendChild(goalSlider(gv, function(v, set){ if(v===goalOf(key)) return; change(key, name, "goal", v); if(goalOf(key)!==v) set(goalOf(key)||gv); }, function(v){ sv.textContent=goalTxt(v); }));
       k2.appendChild(sr); var mr=segRow(k2, key, name, "When you reach it", [["Remind me",""],["Close it","flex"],["No extra","strict"]], gm, "goalMode");
-      mr.appendChild(el("div","ssub2", gm==="strict" ? name+" closes for the rest of the day at "+goalTxt(gv)+". You can’t add time or change it until tomorrow."
-        : gm==="flex" ? name+" closes at "+goalTxt(gv)+". You can add 15 min, just for that day."
-        : "The pause shows how much of your "+goalTxt(gv)+" is left. Nothing closes.")); }
+      if(gm) mr.appendChild(el("div","ssub2", gm==="strict" ? "Closed until tomorrow" : "You can still add 15 min that day")); }
   }
   // under More options: the pause switch, pause length, pictures and messages, notifications
   function drawOwnMore(key, name, body){
     var k=el("div","card"); body.appendChild(k);
     var p=per(key), isApp=key.indexOf("app:")===0;
     if(isApp){
-      var off=pOff(key), pr=el("div","srow flat"), pt=el("div","t"); pt.append(el("div",null,"Pause when it opens"), el("div",null, off ? "Off: "+name+" opens right away. A small note shows after 20 min in a row." : "You see the pause before "+name+" opens"));
+      var off=pOff(key), pr=el("div","srow flat"), pt=el("div","t"); pt.append(el("div",null,"Pause when it opens")); if(off) pt.appendChild(el("div",null,"Off: "+name+" opens right away. A small note shows after 20 min in a row."));
       var pg=el("button","tog"+(off?"":" on")); pg.setAttribute("aria-label","Pause when it opens"); pg.innerHTML="<i></i>"; pg.onclick=function(){ change(key, name, "pauseOff", off?undefined:true); };
       pr.append(pt,pg); k.appendChild(pr);
     }
@@ -1863,14 +1854,14 @@
     lr.appendChild(secSlider(own?p.seconds:S.seconds, function(v, set){ if(v===eff(key,"seconds") && own) return; change(key, name, "seconds", v); if(eff(key,"seconds")!==v) set(eff(key,"seconds")); }, function(v){ lv.textContent = (!own && v===+S.seconds) ? v+" sec · your default" : v+" sec"; }));
     if(own){ var ud=el("button","usedef","Use your default ("+S.seconds+" sec)"); ud.onclick=function(){ change(key, name, "seconds", undefined); }; lr.appendChild(ud); }
     k.appendChild(lr);
-    var nv=el("button","srow flat"), tx=el("div","t"), t1=el("div",null,"Pictures and messages"), t2=el("div",null, ownPics(key) ? "You gave it its own" : "Uses your default pictures and messages");
+    var nv=el("button","srow flat"), tx=el("div","t"), t1=el("div",null,"Pictures and messages"), t2=el("div",null, ownPics(key) ? "Its own" : "Default");
     tx.append(t1,t2); nv.append(tx, el("span","chev","›")); nv.onclick=function(){ go("pics/"+encodeURIComponent(key)); }; k.appendChild(nv);
-    if(ownPics(key)){ var m=(per(key).messages||[]).filter(function(x){ return x.trim(); }).length; listPics(key).then(function(l){ t2.textContent="You gave it its own: "+plural(l.length,"picture")+", "+plural(m,"message"); }); }
+    if(ownPics(key)){ var m=(per(key).messages||[]).filter(function(x){ return x.trim(); }).length; listPics(key).then(function(l){ t2.textContent="Its own: "+plural(l.length,"picture")+", "+plural(m,"message"); }); }
     var npk=pkgOf(key);
     // hold back this app's notifications while it's closed (needs notification access, asked only here)
     if(isApp && NAT && npk && Android.noteAccess){ var acc=false; try{ acc=Android.noteAccess(); }catch(e){}
       var mo=!!p.muteNotes, hon=mo&&acc, hr=el("div","srow flat"), ht=el("div","t");
-      ht.append(el("div",null,"Hide notifications while closed"), el("div",null, mo&&!acc ? "Needs notification access. Tap the switch to allow it." : "When "+name+" is closed, its notifications wait until it opens again"));
+      var hn=el("div",null,"Hide notifications while closed"); hn.appendChild(infBtn("When "+name+" is closed, its notifications wait until it opens again.","About hiding notifications")); ht.appendChild(hn); if(mo&&!acc) ht.appendChild(el("div",null,"Needs notification access. Tap the switch to allow it."));
       var hg=el("button","tog"+(hon?" on":"")); hg.setAttribute("aria-label","Hide notifications while closed"); hg.innerHTML="<i></i>";
       hg.onclick=function(){
         if(hon){ setPer(key,"muteNotes",undefined); save(); redrawOwn(key, name); return; }
@@ -2093,7 +2084,7 @@
     PSCOPE=sc||"";
     var app=!!PSCOPE, nm=app?nameOf(PSCOPE):"";
     $("picsTtl").textContent = app ? nm+": pictures and messages" : "Pictures and messages";
-    $("picsGrp").textContent = app ? "Turn on Use its own to give "+nm+" different pictures and messages." : "What you see after the pause. You can give one app its own on that app’s page.";
+    $("picsInf").dataset.t = app ? "Turn on Use its own to give "+nm+" different pictures and messages." : "What you see after the pause. You can give one app its own on that app’s page.";
     $("shufRow").style.display = app ? "none" : ""; $("ideaRow").style.display = app ? "none" : "";
     $("ownRow").style.display = app ? "" : "none";
     var on = !app || ownPics(PSCOPE);
@@ -2102,7 +2093,7 @@
     renderShuf(); renderPic(); renderMsgs();
   }
   function plural(n, w){ return n+" "+w+(n===1?"":"s"); }
-  function drawMore(){ $("navSmartSub").textContent=smOn() ? "On" : "Ideas from your habits, good days, your week"; $("navQuietSub").textContent=quietSummary(); $("navModesSub").textContent=(S.modes||[]).length ? S.modes.map(function(m){ return m.name; }).join(", ") : "Close a set of apps and websites for a while";
+  function drawMore(){ $("navSmartSub").textContent=smOn() ? "On" : "Off"; $("navQuietSub").textContent=quietSummary(); $("navModesSub").textContent=(S.modes||[]).length ? S.modes.map(function(m){ return m.name; }).join(", ") : "Close a set of apps and websites for a while";
     var m=(S.messages||[]).filter(function(x){ return x.trim(); }).length;
     listPics("").then(function(l){ $("navPicsSub").textContent = plural(l.length,"picture")+" · "+plural(m,"message")+" · Shuffle "+(S.shuffle?"on":"off"); });
     var st=S.sites||[]; $("navSitesSub").textContent = !st.length ? "None yet" : st.length<=2 ? st.join(", ") : plural(st.length,"website");
@@ -2129,7 +2120,7 @@
       f.onchange=function(){ if(this.value){ w.from=this.value; save(); paint(); } }; t.onchange=function(){ if(this.value){ w.to=this.value; save(); paint(); } }; });
     var r=$("qSecs");
     function show(v){ r.style.setProperty("--p", ((v-5)/25*100)+"%"); $("qVal").textContent=v+" sec";
-      $("qHelp").textContent="In these times, every pause is "+v+" sec instead of "+S.seconds+". Apps still open after it."; }
+      $("qHelp").textContent=""; }
     q.secs=Math.max(5,Math.min(30,Math.round(+q.secs||10))); r.value=String(q.secs); show(q.secs);
     r.oninput=function(){ show(+r.value); };
     r.onchange=function(){ q.secs=+r.value; save(); show(q.secs); }; }
@@ -2193,22 +2184,33 @@
   }
   function renderWeekCard(){ var c=$("weekCard"); if(!c) return; var show=false, sun=new Date(); sun.setDate(sun.getDate()-sun.getDay()); var wkKey=dayKey(sun.getTime());
     if(S.weekSeen!==wkKey && !(smOn() && new Date().getDay()===0 && new Date().getHours()<8)){ var tot=sumOf(weekSums(weekData(),1,7)); if(tot>0){ show=true; $("weekCardS").textContent=spentTxt(tot)+" on your paused apps"; } }
-    c.style.display=show?"":"none"; c.onclick=function(){ S.weekSeen=wkKey; save(); go(smOn()?"review":"week"); }; }
-  function drawWeek(){ var data=weekData(), now=weekSums(data,1,7), was=weekSums(data,8,14), a=sumOf(now), b=sumOf(was);
-    var d1=new Date(Date.now()-7*864e5), d2=new Date(Date.now()-864e5), M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-    $("wkDates").textContent=M[d1.getMonth()]+" "+d1.getDate()+" to "+(d1.getMonth()===d2.getMonth()?"":M[d2.getMonth()]+" ")+d2.getDate();
-    $("wkTotal").textContent=spentTxt(a);
-    var df=a-b; $("wkCmp").textContent = !b ? "No numbers from the week before yet." : df===0 ? "The same as the week before." : spentTxt(Math.abs(df))+(df<0?" less":" more")+" than the week before.";
-    var box=$("wkApps"); box.innerHTML=""; var mx=Math.max(1, Math.max.apply(null, S.apps.map(function(x){ return Math.max(now[x]||0, was[x]||0); }).concat([1])));
-    S.apps.slice().sort(function(x,y){ return (now[y]||0)-(now[x]||0); }).forEach(function(x){ var key="app:"+slug(x), r=el("div","wk"), tx=el("div","tx"), bars=el("div","bars"), i1=el("i"), i2=el("i");
-      i1.style.width=Math.round((now[x]||0)/mx*100)+"%"; i2.style.width=Math.round((was[x]||0)/mx*100)+"%"; bars.append(i1,i2); tx.append(el("b",null,x), bars);
-      var dd=el("div","d"), dv=(now[x]||0)-(was[x]||0); dd.append(el("b",null,spentTxt(now[x]||0)), document.createTextNode(!was[x]&&!now[x] ? "" : dv===0 ? "same" : spentTxt(Math.abs(dv))+(dv<0?" less":" more")));
+    c.style.display=show?"":"none"; c.onclick=function(){ S.weekSeen=wkKey; save(); WK_TAB="week"; go(smOn()?"review":"week"); }; }
+  // a small "i" that shows a short explanation right under it, tap again to hide
+  function infBtn(t, label){ var b=el("button","inf","i"); b.dataset.t=t; b.setAttribute("aria-label", label||"More about this"); return b; }
+  document.addEventListener("click", function(e){ var b=e.target&&e.target.closest&&e.target.closest(".inf"); if(!b) return; e.stopPropagation(); e.preventDefault();
+    var host=b.closest(".srow")||b.closest(".ttl")||b.closest(".cap")||b.parentElement, nx=host.nextElementSibling;
+    if(nx && nx.classList.contains("ibub")){ nx.remove(); b.classList.remove("on"); return; }
+    var d=el("div","ibub",b.dataset.t||""); host.parentNode.insertBefore(d, host.nextSibling); b.classList.add("on"); }, true);
+  // Your numbers: Today or This week (the last 7 days, today included), said no out of pauses, each app
+  var WK_TAB="day";
+  function chgTxt(e, df){ e.className="chg"+(df<0?" dn":df>0?" up":""); e.textContent = df ? (df<0?"▼ ":"▲ ")+spentTxt(Math.abs(df)) : ""; }
+  function timesTxt(n){ return n===1 ? "1 time" : n+" times"; }
+  function drawWeek(){ var data=weekData(), wk=WK_TAB==="week", last=wk?6:0, now=weekSums(data,0,last), was=wk?weekSums(data,7,13):{}, a=sumOf(now), b=sumOf(was), cmp=wk&&b>0;
+    [].forEach.call($("wkTab").children,function(x){ x.classList.toggle("sel", x.dataset.v===WK_TAB); x.onclick=function(){ if(WK_TAB!==x.dataset.v){ WK_TAB=x.dataset.v; drawWeek(); } }; });
+    $("nbT").textContent=spentTxt(a); chgTxt($("nbC"), cmp ? a-b : 0);
+    var p=0, nm=0, per={};
+    for(var i=0;i<=last;i++){ var h=S.hist[dayKey(Date.now()-i*864e5)]; if(!h) continue;
+      Object.keys(h.n||{}).forEach(function(k){ var v=+h.n[k]||0; p+=v; (per[k]=per[k]||{p:0,no:0}).p+=v; });
+      Object.keys(h.nm||{}).forEach(function(k){ var v=+h.nm[k]||0; nm+=v; (per[k]=per[k]||{p:0,no:0}).no+=v; }); }
+    $("nbNo").textContent = p ? "You said no "+nm+" of "+timesTxt(p) : (wk ? "No pauses this week" : "No pauses yet today");
+    $("nbMW").style.display = p ? "" : "none"; $("nbM").style.width = p ? Math.round(Math.min(nm,p)/p*100)+"%" : "0";
+    var box=$("wkApps"); box.innerHTML="";
+    S.apps.slice().sort(function(x,y){ return (now[y]||0)-(now[x]||0); }).forEach(function(x){ var key="app:"+slug(x), pa=per[slug(x)]||{p:0,no:0}, r=el("div","wa"), tx=el("div","tx"), dd=el("div","d");
+      tx.append(el("b",null,x), el("span",null, pa.p ? "Said no "+timesTxt(pa.no) : "No pauses"));
+      dd.appendChild(document.createTextNode(spentTxt(now[x]||0)));
+      if(cmp){ var dv=(now[x]||0)-(was[x]||0); if(dv){ var c=el("span"); chgTxt(c, dv); dd.appendChild(c); } }
       r.append(iconFor(x, pkgOf(key)), tx, dd); box.appendChild(r); });
-    var p=0, nm=0; for(var i=1;i<=7;i++){ var h=S.hist[dayKey(Date.now()-i*864e5)]; if(h){ Object.keys(h.n).forEach(function(k){ p+=h.n[k]; }); Object.keys(h.nm).forEach(function(k){ nm+=h.nm[k]; }); } }
-    $("wkP").textContent=p; $("wkS").textContent=nm;
-    var td=S.hist[dayKey()]||{n:{},nm:{}}, tp=0, tn=0; Object.keys(td.n||{}).forEach(function(k){ tp+=td.n[k]; }); Object.keys(td.nm||{}).forEach(function(k){ tn+=td.nm[k]; });
-    $("tdM").textContent=durTxt(sumOf(weekSums(data,0,0))); $("tdP").textContent=tp; $("tdS").textContent=tn;
-    $("atP").textContent=+S.total.p||0; $("atS").textContent=+S.total.nm||0; }
+    var all=+S.total.nm||0; $("nbAll").textContent = all ? "Since you started: said no "+timesTxt(all) : ""; $("nbAll").style.display = all ? "" : "none"; }
   function renderShuf(){ $("shuf").classList.toggle("on", !!S.shuffle); $("ideaTog").classList.toggle("on", S.ideasOn!==false); }
 
   // keep phone photos small: max 1600px, jpeg

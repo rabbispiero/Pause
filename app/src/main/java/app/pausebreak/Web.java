@@ -37,6 +37,12 @@ final class Web {
             Window win = a.getWindow();
             int c = Color.parseColor(day ? DAY : NIGHT);
             win.setBackgroundDrawable(new ColorDrawable(c));
+            // the frame that holds the page clear of the bars takes the new color too
+            View ct = a.findViewById(android.R.id.content);
+            if (ct instanceof android.view.ViewGroup && ((android.view.ViewGroup) ct).getChildCount() > 0) {
+                View root = ((android.view.ViewGroup) ct).getChildAt(0);
+                if (root instanceof FrameLayout && !(root instanceof WebView)) root.setBackgroundColor(c);
+            }
             win.setStatusBarColor(c);
             win.setNavigationBarColor(c);
             View d = win.getDecorView();
