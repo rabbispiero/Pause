@@ -524,7 +524,6 @@
     <div><div class="tday">Today</div><div class="nums"><div><div class="n" id="heroN">0</div><div class="l" id="heroL">said no</div></div><div><div class="n" id="heroS">0</div><div class="l" id="heroSL">pauses</div></div></div></div>
     <span class="chev" style="margin-left:auto">›</span>
   </div>
-  <button class="card gdcard" id="gdCard" style="display:none" aria-label="Good days"><div class="gdh"><b>Good days</b><span id="gdS"></span></div><div class="gdots" id="gdDots"></div><div class="gdl" id="gdL"></div></button>
   <div id="breakOn" style="display:none"></div>
   <button class="card closedbar" id="closedBar" style="display:none"><span class="lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="tx"><b id="cbT"></b><span class="s" id="cbS"></span></span><span class="chev" id="cbC">›</span></button>
   <div class="cap" id="appsCap">Paused apps</div>
@@ -929,9 +928,9 @@
     var d=new Date(); if(d.getHours()>=15) d.setDate(d.getDate()+1); d.setHours(16,0,0,0);
     S.smart.push={id:wk+"|"+t.sig, wk:wk, at:d.getTime(), title:"A small idea for this week", text:t.T}; save(); }catch(e){} }
 
-  // home: the invite (after 7 days, once more at 10 days), good days, and the end of a mode tried for a week
+  // home: the invite (after 7 days, once more at 10 days) and the end of a mode tried for a week
   function renderSmart(){
-    var inv=$("smInv"), gc=$("gdCard"), mt=$("mtCard"); if(!inv) return; inv.style.display=gc.style.display=mt.style.display="none"; if(!NAT) return;
+    var inv=$("smInv"), mt=$("mtCard"); if(!inv) return; inv.style.display=mt.style.display="none"; if(!NAT) return;
     var sm=S.smart||{};
     if(!sm.on){ var n=+sm.no||0, d=useDays();
       if((n===0 && d>=7) || (n===1 && d>=10)){ inv.style.display=""; $("tipCard").style.display="none";
@@ -944,18 +943,6 @@
       $("mtT").textContent="Your week with "+m.name+" is done"; $("mtS").textContent="Keep it on its times every day?";
       $("mtYes").onclick=function(){ delete S.modeTrial; save(); toast("Kept"); mt.style.display="none"; };
       $("mtNo").onclick=function(){ if(blockOn()) return toast("Locked until "+untilTxt()); S.modes=S.modes.filter(function(x){ return x.id!==MT.id; }); S.runs=(S.runs||[]).filter(function(r){ return r.id!==MT.id; }); delete S.modeTrial; save(); toast(m.name+" removed"); mt.style.display="none"; renderApps(); }; } }
-    // good days: the last 7 days as dots, today last
-    if(!appKeys().length) return; gc.style.display="";
-    var box=$("gdDots"); box.innerHTML=""; var good=0, yGood=false;
-    for(var i=6;i>=0;i--){ var t=Date.now()-i*864e5, dk=dayKey(t), g=dayGood(dk), c=el("div","gd"), b=el("i"), l=el("span",null,"SMTWTFS".charAt(new Date(t).getDay()));
-      if(i===0){ c.classList.add("today"); if(g) c.classList.add("sofar"); }
-      else if(g===true){ c.classList.add("good"); good++; if(i===1) yGood=true; } else if(g===null) c.classList.add("none");
-      c.style.animationDelay=(6-i)*60+"ms"; c.append(b,l); box.appendChild(c); }
-    var tg=dayGood(dayKey());
-    $("gdS").textContent = tg ? "Today is going well so far" : "Today’s busier. Tomorrow is a fresh start.";
-    $("gdL").textContent = yGood ? (good>=2 ? "Yesterday was a good day, "+good+" this week. Way to go!" : "Yesterday was a good day. Way to go!")
-      : good>=5 ? good+" good days this week. You’re on a roll!" : good>=2 ? good+" good days this week. Keep it going!" : good===1 ? "1 good day this week. Nice start!" : "Every day is a fresh start.";
-    gc.onclick=function(){ go("smart"); };
   }
   function smTurn(on){ S.smart=Object.assign(S.smart||{}, {on:on}); if(on){ if(!S.smart.since) S.smart.since=Date.now(); if(S.smart.notes===undefined) S.smart.notes=true; smSync(); if(S.smart.notes){ try{ Android.askNotify(); }catch(e){} } } save(); }
 
