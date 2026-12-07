@@ -421,6 +421,12 @@
     background:linear-gradient(160deg,var(--c1),var(--c2) 55%,var(--c3));color:var(--gfg);overflow:hidden;justify-content:flex-start;padding-top:max(24px,env(safe-area-inset-top))}
   html.day #blocked.screen{--c1:#d8f3ea;--c2:#e6e3ff;--c3:#ffe8d6;--gfill:rgba(255,255,255,.5);--gline:rgba(255,255,255,.85);--gbtn:rgba(255,255,255,.55);--gfg:#1b1d33;--gsub:#5a5f75;--gteal:#0B7F6B;--tfill:rgba(19,154,128,.16);--tline:rgba(19,154,128,.35);--blo:.6}
   html #blocked .stars{display:none}
+  /* a blocked adult or gambling site, or a browser closed while a block is on */
+  #blocked.skip .lbl,#blocked.skip #bTime,#blocked.skip #bAmpm,#blocked.skip .bar,#blocked.skip .barlbl,#blocked.skip #bApp{display:none}
+  #bSkip{display:none;text-align:center} #blocked.skip #bSkip{display:block}
+  #bSkip svg{width:76px;height:76px;margin:6px auto 16px;display:block}
+  #bSkip h2{font:400 34px/1.1 "DM Serif Display",Georgia,serif;margin:0 0 10px;color:var(--gfg);text-wrap:balance}
+  #bSkip p{margin:0 0 6px;font-size:18px;color:var(--gsub);text-wrap:balance}
   #blocked .bblob{position:absolute;border-radius:50%;filter:blur(48px);opacity:var(--blo);pointer-events:none;z-index:0}
   #blocked .bblob.b1{width:62vw;height:62vw;max-width:300px;max-height:300px;background:#4fd8b8;top:12%;left:-18%}
   #blocked .bblob.b2{width:56vw;height:56vw;max-width:280px;max-height:280px;background:#a593ff;top:38%;right:-16%}
@@ -495,6 +501,7 @@
     <div class="bar"><i id="bBar"></i></div>
     <div class="barlbl"><span id="bStart"></span><span id="bLeft"></span></div>
     <div id="bApp"></div>
+    <div id="bSkip"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="skg" x1="10" y1="6" x2="54" y2="60" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6EE7D2"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><path d="M32 5 54 13v17c0 14-9.5 24-22 29C19.5 54 10 44 10 30V13z" fill="url(#skg)"/><path d="M22 32l7 7 13-14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><h2 id="skT"></h2><p id="skS"></p></div>
   </div></div>
   <div class="bottom">
     <div id="bAdd" style="display:none"><div class="addl">Add time</div><div class="addrow"><button class="pill" data-add="5">+5 min</button><button class="pill" data-add="15">+15 min</button><button class="pill" data-add="30">+30 min</button></div></div>
@@ -557,6 +564,13 @@
     <div class="srow"><div class="lb">Pause length <b class="val" id="lenVal"></b></div>
       <div id="len"></div></div>
     <button class="srow flat" id="navPics" data-go="pics"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></span><div class="t"><div>Pictures and messages</div><div id="navPicsSub"></div></div><span class="chev">›</span></button>
+  </div>
+
+  <div class="card">
+    <div class="srow flat"><div class="t"><div>Block adult sites<button class="inf" data-t="Blocks adult sites and searches in Chrome, Samsung Internet, Firefox, Edge and Brave. Other browsers close while a block is on. Turning a block off takes 1 hour, so a hard moment can pass." aria-label="About blocking sites">i</button></div><div id="blkASub"></div></div><button class="tog" id="blkATog" aria-label="Block adult sites"><i></i></button></div>
+    <div class="srow" id="blkAKeep" style="display:none;padding-top:0"><button class="small" id="blkAKeepB">Keep it on</button></div>
+    <div class="srow flat"><div class="t"><div>Block gambling sites</div><div id="blkGSub"></div></div><button class="tog" id="blkGTog" aria-label="Block gambling sites"><i></i></button></div>
+    <div class="srow" id="blkGKeep" style="display:none;padding-top:0"><button class="small" id="blkGKeepB">Keep it on</button></div>
   </div>
 
   <div id="pendWrap" style="display:none">
@@ -1181,7 +1195,20 @@
   function ord(n){ var s=["th","st","nd","rd"], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
 
   var OPENS_TODAY=0, EXT_K=0, FLOW=null;
-  if(siteParam && host(siteParam)){ runSite(host(siteParam)); } else if(appParam && partParam){ runPart(appParam, partParam); } else if(appParam){ runPause(appParam); } else { runSettings(); }
+  if(params.get("skip")){ runSkip(params.get("skip"), params.get("n")); } else if(siteParam && host(siteParam)){ runSite(host(siteParam)); } else if(appParam && partParam){ runPart(appParam, partParam); } else if(appParam){ runPause(appParam); } else { runSettings(); }
+
+  // Block adult (or gambling) sites: a calm screen, no countdown and nothing counted
+  function runSkip(k, n){
+    document.title="Pause It";
+    var br = k==="browser";
+    $("skT").textContent = br ? (n ? n+" is off for now" : "This browser is off for now") : "Let’s skip this one";
+    $("skS").textContent = br ? "Use Chrome, Samsung Internet or Firefox." : "You’ve got this.";
+    $("blocked").classList.add("skip");
+    $("bMore").style.display="none"; $("bAdd").style.display="none"; $("bNote").textContent="";
+    $("bHome").textContent="Go back";
+    $("bHome").onclick=function(){ if(NAT){ try{ if(br) Android.home(); else Android.back(); return; }catch(e){} } history.back(); };
+    show("blocked");
+  }
 
   function runSite(h){
     S.allow = S.allow||{};
@@ -1424,6 +1451,15 @@
     [].forEach.call(document.querySelectorAll("[data-go]"),function(b){ b.onclick=function(){ go(b.dataset.go); }; });
     $("ownTog").onclick = function(){ if(!PSCOPE) return; setPer(PSCOPE,"own", ownPics(PSCOPE)?undefined:true); if(ownPics(PSCOPE) && !per(PSCOPE).messages) setPer(PSCOPE,"messages",[]); save(); drawPics(PSCOPE); };
     $("growTog").onclick = function(){ S.grow = S.grow===false; save(); renderGrow(); }; renderGrow();
+    ["A","G"].forEach(function(K){ var k=K.toLowerCase();
+      function keep(){ S.blk[k+"Off"]=0; save(); renderBlk(); toast("It stays on"); }
+      $("blk"+K+"Tog").onclick=function(){ var b=S.blk=S.blk||{};
+        if(!b[k]){ b[k]=true; b[k+"Off"]=0; save(); renderBlk(); toast(K==="A"?"Adult sites are blocked":"Gambling sites are blocked");
+          var on=true; if(NAT){ try{ on=Android.serviceOn(); }catch(e){} } if(!on) go("setup/1"); return; }
+        if(+b[k+"Off"]){ keep(); return; }
+        b[k+"Off"]=Date.now()+3600e3; save(); renderBlk(); toast("It turns off in 1 hour"); };
+      $("blk"+K+"KeepB").onclick=keep; });
+    renderBlk();
     $("shuf").onclick = function(){ S.shuffle=!S.shuffle; save(); renderShuf(); };
     $("ideaTog").onclick = function(){ S.ideasOn = S.ideasOn===false; save(); renderShuf(); };
     // the pause screen counts pauses in its own page: pick those up when you come back here
@@ -1589,8 +1625,8 @@
         var dc=el("div","card disc");
         dc.appendChild(el("p",null,"Pause It uses Android’s Accessibility Service. With it, Pause It can see:"));
         var dl=el("ul");
-        ["Which app is open, so it can pause the apps you pick.",
-         "The website address in your browser, only to pause the sites you pick.",
+        ["Which app is open, so it can pause the apps you pick, and close other browsers while a site block is on.",
+         "The website address in your browser, only to pause the sites you pick and, if you turn it on, to block adult or gambling sites.",
          "Which tab is selected in apps like Instagram, YouTube and Facebook, only to close parts you choose, like Reels."].forEach(function(x){ dl.appendChild(el("li",null,x)); });
         dc.appendChild(dl);
         dc.appendChild(el("p",null,"It doesn’t read your messages or what you type. The only things it keeps are counts, like how many times you opened an app, and they stay on your phone. Nothing is sent anywhere or shared with anyone."));
@@ -2080,7 +2116,7 @@
     renderShuf(); renderPic(); renderMsgs();
   }
   function plural(n, w){ return n+" "+w+(n===1?"":"s"); }
-  function drawMore(){ $("navSmartSub").textContent=smOn() ? "On" : "Off"; $("navQuietSub").textContent=quietSummary(); $("navModesSub").textContent=(S.modes||[]).length ? S.modes.map(function(m){ return m.name; }).join(", ") : "Close a set of apps and websites for a while";
+  function drawMore(){ if($("blkATog")) renderBlk(); $("navSmartSub").textContent=smOn() ? "On" : "Off"; $("navQuietSub").textContent=quietSummary(); $("navModesSub").textContent=(S.modes||[]).length ? S.modes.map(function(m){ return m.name; }).join(", ") : "Close a set of apps and websites for a while";
     var m=(S.messages||[]).filter(function(x){ return x.trim(); }).length;
     listPics("").then(function(l){ $("navPicsSub").textContent = plural(l.length,"picture")+" · "+plural(m,"message")+" · Shuffle "+(S.shuffle?"on":"off"); });
     var st=S.sites||[]; $("navSitesSub").textContent = !st.length ? "None yet" : st.length<=2 ? st.join(", ") : plural(st.length,"website");
@@ -2096,6 +2132,15 @@
       var t=document.createElement("textarea"); t.value=m; t.placeholder="Your message"; t.oninput=function(){ msgList(true)[i]=this.value; save(); };
       var x=document.createElement("button"); x.className="x"; x.textContent="×"; x.setAttribute("aria-label","Remove message"); x.onclick=function(){ msgList(true).splice(i,1); save(); renderMsgs(); };
       r.append(t,x); box.appendChild(r); }); }
+  // turning a block off waits an hour; until then it stays on and can be kept on
+  function renderBlk(){ var b=S.blk=S.blk||{}, now=Date.now(), ch=false;
+    ["A","G"].forEach(function(K){ var k=K.toLowerCase(), o=+b[k+"Off"]||0;
+      if(b[k] && o && now>=o){ b[k]=false; b[k+"Off"]=0; o=0; ch=true; }
+      var pend=!!b[k] && o>0, f=pend?fmt(new Date(o)):null;
+      $("blk"+K+"Tog").classList.toggle("on", !!b[k]);
+      $("blk"+K+"Sub").textContent = pend ? "Turns off at "+f.t+" "+f.ap : "";
+      $("blk"+K+"Keep").style.display = pend ? "" : "none"; });
+    if(ch) save(); }
   function renderGrow(){ $("growTog").classList.toggle("on", S.grow!==false); }
   // quiet times: a longer pause at night and in the morning
   function qSub(w){ return w.on ? t12(w.from)+" to "+t12(w.to) : "Off"; }

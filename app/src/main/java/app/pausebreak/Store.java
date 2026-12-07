@@ -43,6 +43,19 @@ final class Store {
         return cached;
     }
 
+    /** Block adult sites is on (turning it off waits an hour: until then it stays on). */
+    static boolean blockAdult(Context c) { return blockOn(c, "a", "aOff"); }
+
+    /** Block gambling sites is on. */
+    static boolean blockGamble(Context c) { return blockOn(c, "g", "gOff"); }
+
+    private static boolean blockOn(Context c, String k, String off) {
+        JSONObject b = state(c).optJSONObject("blk");
+        if (b == null || !b.optBoolean(k)) return false;
+        long t = b.optLong(off, 0);
+        return t <= 0 || System.currentTimeMillis() < t;
+    }
+
     static String slug(String n) {
         return n.toLowerCase().replaceAll("[^a-z0-9]+", "-").replaceAll("^-|-$", "");
     }

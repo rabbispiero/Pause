@@ -177,6 +177,7 @@ public class GuardService extends AccessibilityService {
             if (!pkg.equals(declined)) declined = "";
         }
         if (pkg.equals(getPackageName())) return;
+        if (changed && otherBrowser(pkg) && (Store.blockAdult(this) || Store.blockGamble(this))) { closeBrowser(pkg); return; }
         String sl = Store.guardedApps(this).get(pkg);
         if (sl != null && guardApp(pkg, sl, OPENED)) return;
         if (changed) maybeAsk(pkg);
@@ -466,7 +467,9 @@ public class GuardService extends AccessibilityService {
         String[] sites = Store.sites(this);
         Map<String, String> linked = Store.linkedSites(this);
         java.util.List<String> runSites = Store.runSites(this);
-        if (sites.length == 0 && linked.isEmpty() && runSites.isEmpty()) return;
+        boolean ba = Store.blockAdult(this), bg = Store.blockGamble(this);
+        if (!ba && !bg) Block.drop();
+        if (sites.length == 0 && linked.isEmpty() && runSites.isEmpty() && !ba && !bg) return;
         AccessibilityNodeInfo root = getRootInActiveWindow();
         if (root == null) return;
         List<AccessibilityNodeInfo> nodes = root.findAccessibilityNodeInfosByViewId(barId);
@@ -476,6 +479,9 @@ public class GuardService extends AccessibilityService {
         CharSequence t = bar.getText();
         if (t == null) return;
         String host = host(t.toString());
+        // Block adult sites (and gambling, if on): move off the page, then the calm "Let's skip this one"
+        String why = Block.hit(this, t.toString(), ba, bg);
+        if (why != null) { leaveSite(pkg, "block:" + why, "?skip=" + why); return; }
         for (String s : sites) {
             if (s.isEmpty()) continue;
             if (host.equals(s) || host.endsWith("." + s)) {
@@ -515,6 +521,44 @@ public class GuardService extends AccessibilityService {
             performGlobalAction(GLOBAL_ACTION_BACK);
         }
         h.postDelayed(new Runnable() { public void run() { lastShownKey = ""; show(key, q); } }, 600);
+    }
+
+    // ---------- while a block is on, browsers Pause It can't read close
+    private Set<String> browsers;
+    private long browsersAt = 0;
+
+    /** A web browser that isn't one Pause It can read (any app that opens every web link). */
+    private boolean otherBrowser(String pkg) {
+        if (urlBarId(pkg) != null) return false;
+        long now = System.currentTimeMillis();
+        if (browsers == null || now - browsersAt > 10 * 60_000L) {
+            Set<String> b = new HashSet<>();
+            try {
+                Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com/"))
+                        .addCategory(Intent.CATEGORY_BROWSABLE);
+                for (android.content.pm.ResolveInfo r : getPackageManager().queryIntentActivities(i, android.content.pm.PackageManager.MATCH_ALL)) {
+                    if (r.activityInfo != null) b.add(r.activityInfo.packageName);
+                }
+            } catch (Exception ignored) { }
+            b.remove(getPackageName());
+            b.remove("android");
+            for (String[] x : BROWSERS) b.remove(x[0]);
+            browsers = b;
+            browsersAt = now;
+        }
+        return browsers.contains(pkg);
+    }
+
+    private void closeBrowser(String pkg) {
+        if (PauseActivity.showing) return;
+        String name;
+        try {
+            android.content.pm.PackageManager pm = getPackageManager();
+            name = pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString();
+        } catch (Exception e) { name = ""; }
+        performGlobalAction(GLOBAL_ACTION_HOME);
+        final String q = "?skip=browser&n=" + Uri.encode(name);
+        h.postDelayed(new Runnable() { public void run() { lastShownKey = ""; show("block:browser", q); } }, 400);
     }
 
     /** While an app is open: pause again when the time you picked runs out, or when its free minutes are used. */
