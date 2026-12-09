@@ -26,8 +26,19 @@ public class PauseActivity extends Activity {
     @Override
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
+        // The paused app jumped over this page on its own (apps like Instagram and Facebook do while
+        // they start): just come back on top, with the breath going on where it was.
+        if (i.getBooleanExtra("again", false) && web != null) return;
         show(i);
     }
+
+    /** When this page last came on screen. */
+    static volatile long resumedAt;
+    /** When you last chose something on the page (a time, Never mind, back, home). */
+    static volatile long letGoAt;
+
+    /** You chose: the app may come to the front now without the pause coming back over it. */
+    static void letGo() { letGoAt = System.currentTimeMillis(); }
 
     /** The app this pause is over, or "". */
     volatile String over = "";
@@ -44,7 +55,7 @@ public class PauseActivity extends Activity {
     }
 
     @Override
-    protected void onResume() { super.onResume(); showing = true; GuardService.pageShown(); }
+    protected void onResume() { super.onResume(); showing = true; resumedAt = System.currentTimeMillis(); GuardService.pageShown(); }
 
     @Override
     protected void onPause() {
@@ -66,6 +77,7 @@ public class PauseActivity extends Activity {
     private void goHome() {
         if (leaving) return;
         leaving = true;
+        letGo();
         startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         finish();
     }

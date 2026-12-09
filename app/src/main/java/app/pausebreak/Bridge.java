@@ -69,6 +69,7 @@ final class Bridge {
     /** Let an app in until the given time, then open it. */
     @JavascriptInterface
     public void open(String slug, double until) {
+        chose();
         Store.allow(a, "app:" + slug, (long) until);
         String pkg = Store.pkgFor(a, slug);
         Intent i = pkg.isEmpty() ? null : a.getPackageManager().getLaunchIntentForPackage(pkg);
@@ -87,6 +88,7 @@ final class Bridge {
     /** Back to an app without changing how long it's let in (after a closed part like Reels). */
     @JavascriptInterface
     public void launch(String slug) {
+        chose();
         String pkg = Store.pkgFor(a, slug);
         Intent i = pkg.isEmpty() ? null : a.getPackageManager().getLaunchIntentForPackage(pkg);
         if (i != null) {
@@ -98,6 +100,7 @@ final class Bridge {
 
     @JavascriptInterface
     public void openSite(String host, double until) {
+        chose();
         Store.allow(a, "site:" + host, (long) until);
         try {
             a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://" + host)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -108,11 +111,13 @@ final class Bridge {
     /** Close this page and go back to what was under it (the browser, after a closed website). */
     @JavascriptInterface
     public void back() {
+        chose();
         done();
     }
 
     @JavascriptInterface
     public void home() {
+        chose();
         a.startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         done();
     }
@@ -299,6 +304,11 @@ final class Bridge {
         String shortMe = new ComponentName(a, GuardService.class).flattenToShortString();
         for (String s : list.split(":")) if (s.equalsIgnoreCase(me) || s.equalsIgnoreCase(shortMe)) return true;
         return false;
+    }
+
+    /** You chose on the pause page: let the app come to the front. */
+    private void chose() {
+        if (a instanceof PauseActivity) PauseActivity.letGo();
     }
 
     private void done() {

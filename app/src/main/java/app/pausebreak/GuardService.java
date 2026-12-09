@@ -177,6 +177,7 @@ public class GuardService extends AccessibilityService {
             if (!pkg.equals(declined)) declined = "";
         }
         if (pkg.equals(getPackageName())) return;
+        if (jumpedOver(pkg)) { backOnTop(); return; }
         if (changed && otherBrowser(pkg) && (Store.blockAdult(this) || Store.blockGamble(this))) { closeBrowser(pkg); return; }
         String sl = Store.guardedApps(this).get(pkg);
         if (sl != null && guardApp(pkg, sl, OPENED)) return;
@@ -662,6 +663,9 @@ public class GuardService extends AccessibilityService {
         if (key.equals(lastShownKey) && now - lastShownAt < 1200 && PauseActivity.closedAt < lastShownAt) return false;
         lastShownKey = key;
         lastShownAt = now;
+        pauseFor = fg;
+        pauseQ = q;
+        pauseAt = now;
         coverOn();
         Intent i = new Intent(this, PauseActivity.class)
                 .putExtra("q", q)
@@ -669,7 +673,50 @@ public class GuardService extends AccessibilityService {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK
                         | Intent.FLAG_ACTIVITY_NO_ANIMATION | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
         startActivity(i);
+        // look again in a moment too, in case the app comes up over the pause without telling us
+        h.removeCallbacks(lookAgain);
+        h.postDelayed(lookAgain, 900);
+        h.postDelayed(lookAgain, 2000);
         return true;
+    }
+
+    private final Runnable lookAgain = new Runnable() {
+        @Override
+        public void run() {
+            String f = frontPkg();
+            if (f != null && jumpedOver(f)) backOnTop();
+        }
+    };
+
+    // ---------- the paused app jumping over its own pause
+    // Apps like Instagram and Facebook open a first screen, then their real one a moment later.
+    // The pause shows over the first screen, then the real one came up over the pause: the screen
+    // went white, the app showed, then the pause started over. Now the same pause comes straight back on top.
+    private String pauseFor = "", pauseQ = "";
+    private long pauseAt = 0, lastBack = 0;
+
+    /** The pause for this app opened a moment ago, you haven't chosen yet, and the app is in front of it. */
+    private boolean jumpedOver(String pkg) {
+        long now = System.currentTimeMillis();
+        if (!pkg.equals(pauseFor) || now - pauseAt > 6000 || PauseActivity.letGoAt >= pauseAt) return false;
+        if (PauseActivity.showing || now - lastBack < 600) return false;
+        // the page came up and then went behind the app, or it still isn't up after a moment
+        if (PauseActivity.resumedAt < pauseAt && now - pauseAt < 700) return false;
+        return pkg.equals(frontPkg());
+    }
+
+    /** Put the same pause back on top (it keeps its breath going), with the cover hiding the app meanwhile. */
+    private void backOnTop() {
+        lastBack = System.currentTimeMillis();
+        coverOn();
+        try {
+            startActivity(new Intent(this, PauseActivity.class)
+                    .putExtra("q", pauseQ)
+                    .putExtra("over", pauseFor)
+                    .putExtra("again", true)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION
+                            | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS));
+        } catch (Exception ignored) { }
     }
 
     private static String urlBarId(String pkg) {
@@ -747,6 +794,7 @@ public class GuardService extends AccessibilityService {
     @Override
     public void onDestroy() {
         h.removeCallbacks(tick);
+        h.removeCallbacks(lookAgain);
         coverOff();
         hideAsk();
         if (me == this) me = null;
