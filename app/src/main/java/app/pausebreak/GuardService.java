@@ -171,17 +171,112 @@ public class GuardService extends AccessibilityService {
             fgSince = now;
             visitSince = now;
             nudged = 0;
-            // a mode started from an app: leaving that app starts its last 30 seconds, coming back keeps it on
-            Store.openRunFront(this, pkg);
-            if (!pkg.equals(askPkg)) hideAsk();
-            if (!pkg.equals(declined)) declined = "";
+        }
+        // a mode started from an app: leaving that app starts its last 30 seconds, coming back keeps it on.
+        // A web app runs inside Chrome, so "which app" here looks past Chrome to the web app.
+        String who = modeApp(pkg);
+        boolean whoChanged = !who.equals(modeFg);
+        if (whoChanged) {
+            modeFg = who;
+            Store.openRunFront(this, who);
+            if (!who.equals(askPkg)) hideAsk();
+            if (!who.equals(declined)) declined = "";
         }
         if (pkg.equals(getPackageName())) return;
         if (jumpedOver(pkg)) { backOnTop(); return; }
         if (changed && otherBrowser(pkg) && (Store.blockAdult(this) || Store.blockGamble(this))) { closeBrowser(pkg); return; }
         String sl = Store.guardedApps(this).get(pkg);
         if (sl != null && guardApp(pkg, sl, OPENED)) return;
-        if (changed) maybeAsk(pkg);
+        if (whoChanged) maybeAsk(who);
+    }
+
+    // ---------- web apps added to the home screen from Chrome (like Daily Seder)
+    // They have their own icon, but once open they run inside Chrome, so Android says Chrome is in front.
+    // The card asked for the web app, then Chrome came up a moment later and the card went away: it only flashed.
+    private String modeFg = "";
+    private final java.util.Map<String, String> hostOf = new java.util.HashMap<>();
+
+    /** The browser a web app runs in, like "com.android.chrome", or null for a normal app. */
+    private String webHost(String pkg) {
+        if (pkg == null || pkg.isEmpty()) return null;
+        if (hostOf.containsKey(pkg)) return hostOf.get(pkg);
+        String host = null;
+        try {
+            android.content.pm.ApplicationInfo ai = getPackageManager()
+                    .getApplicationInfo(pkg, android.content.pm.PackageManager.GET_META_DATA);
+            if (ai.metaData != null) host = ai.metaData.getString("org.chromium.webapk.shell_apk.runtimeHost");
+        } catch (Exception ignored) { }
+        if (host == null && pkg.startsWith("org.chromium.webapk")) host = "com.android.chrome";
+        hostOf.put(pkg, host);
+        return host;
+    }
+
+    /** The app that counts for modes: pkg, or the web app showing inside it when pkg is its browser. */
+    private String modeApp(String pkg) {
+        java.util.Map<String, String> apps = new java.util.LinkedHashMap<>(); // web app -> its name
+        org.json.JSONObject run = Store.openRun(this);
+        if (run != null) apps.put(run.optString("app"), run.optString("appName"));
+        org.json.JSONArray ms = Store.state(this).optJSONArray("modes");
+        if (ms != null) for (int i = 0; i < ms.length(); i++) {
+            org.json.JSONObject m = ms.optJSONObject(i), w = m == null ? null : m.optJSONObject("open");
+            org.json.JSONArray as = w == null || !w.optBoolean("on", false) ? null : w.optJSONArray("apps");
+            if (as != null) for (int k = 0; k < as.length(); k++) {
+                org.json.JSONObject a = as.optJSONObject(k);
+                if (a != null && !apps.containsKey(a.optString("p"))) apps.put(a.optString("p"), a.optString("n"));
+            }
+        }
+        java.util.List<String> mine = new java.util.ArrayList<>();
+        for (String a : apps.keySet()) if (pkg.equals(webHost(a))) mine.add(a);
+        if (mine.isEmpty()) return pkg;
+        AccessibilityNodeInfo root = null;
+        try { root = getRootInActiveWindow(); } catch (Exception ignored) { }
+        // an address bar means the browser itself, not a web app
+        String bar = urlBarId(pkg);
+        if (root != null && pkg.equals(String.valueOf(root.getPackageName())) && bar != null) {
+            try {
+                for (AccessibilityNodeInfo n : root.findAccessibilityNodeInfosByViewId(bar)) if (n.isVisibleToUser()) return pkg;
+            } catch (Exception ignored) { }
+        }
+        // the web app's own name on its window or page
+        java.util.List<String> names = frontNames(root);
+        for (String a : mine) {
+            String n = apps.get(a).trim().toLowerCase();
+            if (n.isEmpty()) continue;
+            for (String t : names) if (t.startsWith(n) || t.endsWith(n)) return a;
+        }
+        // just opened from its own icon: it was in front a moment ago, now Chrome shows it
+        if (mine.contains(modeFg)) return modeFg;
+        return pkg;
+    }
+
+    /** The front window's title and the page title, lower case. */
+    private java.util.List<String> frontNames(AccessibilityNodeInfo root) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        try {
+            List<AccessibilityWindowInfo> ws = getWindows();
+            if (ws != null) for (AccessibilityWindowInfo w : ws) {
+                if (w.getType() == AccessibilityWindowInfo.TYPE_APPLICATION && (w.isActive() || w.isFocused())
+                        && w.getTitle() != null) out.add(w.getTitle().toString().trim().toLowerCase());
+            }
+        } catch (Exception ignored) { }
+        // the page title sits on the web view near the top of the screen
+        java.util.ArrayDeque<AccessibilityNodeInfo> q = new java.util.ArrayDeque<>();
+        java.util.ArrayDeque<Integer> d = new java.util.ArrayDeque<>();
+        if (root != null) { q.add(root); d.add(0); }
+        int seen = 0;
+        while (!q.isEmpty() && seen < 40) {
+            AccessibilityNodeInfo n = q.poll();
+            int depth = d.poll();
+            seen++;
+            if (n == null) continue;
+            CharSequence c = n.getClassName();
+            if (c != null && c.toString().endsWith("WebView")) {
+                if (n.getText() != null) out.add(n.getText().toString().trim().toLowerCase());
+                if (n.getContentDescription() != null) out.add(n.getContentDescription().toString().trim().toLowerCase());
+            }
+            if (depth < 6) for (int i = 0; i < n.getChildCount(); i++) { q.add(n.getChild(i)); d.add(depth + 1); }
+        }
+        return out;
     }
 
     // ---------- open an app, start a mode: a small card asks first
