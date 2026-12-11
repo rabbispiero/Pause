@@ -220,6 +220,26 @@
   .big{display:block;width:100%;height:60px;border-radius:30px;font-size:18px;font-weight:600;margin-top:14px}
   .big.acc{background:var(--acc);color:#0D1226}
   .big.ghost{background:var(--seg);color:var(--fg)}
+  /* bottom bar: Home, Modes, Settings */
+  #tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:6px 8px max(10px,env(safe-area-inset-bottom))}
+  #tabbar.on{display:flex} #settings.tabs{padding-bottom:118px}
+  .tab{flex:1;max-width:170px;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--sub);font:600 12.5px Inter,system-ui,sans-serif;padding:4px 0;cursor:pointer}
+  .tab .ip{width:62px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;transition:background .2s}
+  .tab svg{width:24px;height:24px} .tab.sel{color:var(--fg)} .tab.sel .ip{background:rgba(63,207,183,.28);color:var(--glow)}
+  @media (prefers-reduced-motion:reduce){.tab .ip{transition:none}}
+  .brkbig{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:70px;border-radius:24px;margin-top:6px;font-size:19px;font-weight:700;color:#0D1226;background:linear-gradient(135deg,#6EE7D2,#3FCFB7);box-shadow:0 8px 22px rgba(63,207,183,.25)}
+  .brkbig svg{width:26px;height:26px}
+  .arow .go{height:40px;border-radius:20px;padding:0 18px;font-weight:600;font-size:15px;background:var(--acc);color:#0D1226;flex:none}
+  .arow .go.no{background:var(--seg);color:var(--fg)}
+  .nbadge{min-width:26px;height:26px;border-radius:13px;background:var(--acc);color:#0D1226;font-size:14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 7px;margin-left:8px}
+  .lens2{display:flex;flex-wrap:wrap;gap:8px} .lens2 .lb{width:100%;font-size:15px;font-weight:600;margin-bottom:2px} .tipcard .lens2{margin-top:12px}
+  .sglist{padding:4px 16px!important} .sgr{border-bottom:1px solid var(--line)} .sgr:last-child{border-bottom:0}
+  .sgtop{display:flex;align-items:center;gap:8px} .sgh{flex:1;display:flex;align-items:center;gap:10px;text-align:left;padding:14px 0;background:none;color:inherit;font:inherit}
+  .sgh b{flex:1;font-size:16px;font-weight:600;line-height:1.35} .sgh .chev{color:var(--sub);font-size:20px}
+  .sgr .x{flex:none;position:relative;width:34px;height:34px;border-radius:17px;background:var(--seg);color:var(--sub);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .sgr .x::before{content:"";position:absolute;inset:-6px}
+  .sgbody{padding:0 0 16px} .sgbody .s{display:block;color:var(--sub);font-size:15px;margin:0 0 12px;line-height:1.45}
+  .sgempty{text-align:center;padding:28px 16px!important} .sgempty svg{width:44px;height:44px;color:var(--glow)} .sgempty b{display:block;font-size:18px;margin-top:10px}
   .textbtn{display:block;margin:22px auto 0;background:none;color:var(--sub);font-size:16px;font-weight:600;padding:10px}
   .arow{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);width:100%;background:none;color:var(--fg);text-align:left;font:inherit}
   .arow:last-child{border-bottom:0}
@@ -525,7 +545,7 @@
   <button class="card recapcard" id="weekCard" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><div class="tx"><b>Your week is ready</b><span class="s" id="weekCardS"></span></div><span class="chev">›</span></button>
   <div class="card tipcard" id="smInv" style="display:none"><b>Want a little smart help?</b><span class="s">Busy times, good days, your week.</span><div class="btns"><button class="small" id="smInvYes">Turn it on</button><button class="small no" id="smInvNo">Not now</button></div></div>
   <div class="card tipcard" id="mtCard" style="display:none"><b id="mtT"></b><span class="s" id="mtS"></span><div class="btns"><button class="small" id="mtYes">Keep it</button><button class="small no" id="mtNo">Remove it</button></div></div>
-  <div class="card tipcard" id="tipCard" style="display:none"><b id="tipT"></b><span class="s" id="tipS"></span><div class="btns"><button class="small" id="tipYes"></button><button class="small no" id="tipNo"></button></div></div>
+  <div class="card tipcard" id="tipCard" style="display:none"><b id="tipT"></b><span class="s" id="tipS"></span><div class="btns"><button class="small" id="tipYes"></button><button class="small no" id="tipNo"></button></div><div class="lens2" id="tipLens" style="display:none"></div></div>
   <div class="card hero" id="hero" role="button" tabindex="0" aria-label="See your numbers" style="cursor:pointer">
     <svg class="ring2" viewBox="0 0 64 64"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><circle cx="32" cy="32" r="28" style="fill:var(--trk)"/><path d="M32 32V4a28 28 0 1 1-28 28z" fill="url(#hg)"/><circle cx="32" cy="32" r="7" style="fill:var(--heroc)"/></svg>
     <div><div class="tday">Today</div><div class="nums"><div><div class="n" id="heroN">0</div><div class="l" id="heroL">said no</div></div><div><div class="n" id="heroS">0</div><div class="l" id="heroSL">pauses</div></div></div></div>
@@ -536,10 +556,6 @@
   <div class="cap" id="appsCap">Paused apps</div>
   <div class="card" id="apps"></div>
   <button class="big acc" id="addApp">Choose apps to pause</button>
-  <div class="tiles">
-    <button class="tile" id="breakBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><b id="breakLbl">Take a break</b></button>
-    <button class="tile" id="moreBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><b>Settings</b></button>
-  </div>
  </div>
 
  <div class="pg" id="setupPg"><div id="setupBody"></div></div>
@@ -558,8 +574,10 @@
  </div>
 
  <div class="pg" id="morePg">
-  <div class="top"><button class="back" data-back>‹ Back</button></div>
-  <div class="ttl">Settings<button class="inf" data-t="These are your defaults for every app. You can change any of them for one app on that app’s page." aria-label="About Settings">i</button></div>
+  <div class="ttl" style="margin-top:10px">Settings<button class="inf" data-t="These are your defaults for every app. You can change any of them for one app on that app’s page." aria-label="About Settings">i</button></div>
+  <div class="card" style="margin-bottom:14px">
+    <button class="srow flat" id="navSug" data-go="sug"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><div class="t"><div>Suggestions</div></div><span class="nbadge" id="sugN" style="display:none"></span><span class="chev">›</span></button>
+  </div>
   <div class="card">
     <div class="srow"><div class="lb">Pause length <b class="val" id="lenVal"></b></div>
       <div id="len"></div></div>
@@ -572,6 +590,14 @@
     <div class="srow" id="blkAKeep" style="display:none;padding-top:0"><button class="small" id="blkAKeepB">Keep it on</button></div>
     <div class="srow flat"><div class="t"><div>Gambling sites</div><div id="blkGSub"></div></div><button class="tog" id="blkGTog" aria-label="Block gambling sites"><i></i></button></div>
     <div class="srow" id="blkGKeep" style="display:none;padding-top:0"><button class="small" id="blkGKeepB">Keep it on</button></div>
+  </div>
+
+  <div class="cap">More ways to pause</div>
+  <div class="card">
+    <button class="srow flat" id="navQuiet" data-go="quiet"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></span><div class="t"><div>Quiet times</div><div id="navQuietSub"></div></div><span class="chev">›</span></button>
+    <button class="srow flat" id="navSites" data-go="sites"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></span><div class="t"><div>Websites to pause</div><div id="navSitesSub"></div></div><span class="chev">›</span></button>
+    <button class="srow flat" id="navSmart" data-go="smart"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><div class="t"><div>Smart help</div><div id="navSmartSub"></div></div><span class="chev">›</span></button>
+    <div class="srow flat"><div class="t"><div>Longer when you keep coming back<button class="inf" data-t="From your 3rd open of an app in an hour, the pause is 2 sec longer each time." aria-label="About longer pauses">i</button></div></div><button class="tog" id="growTog" aria-label="Longer when you keep coming back"><i></i></button></div>
   </div>
 
   <div id="pendWrap" style="display:none">
@@ -587,26 +613,7 @@
   <div class="card">
     <button class="srow flat" id="navAbout" data-go="about"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><div class="t"><div>Guide and help</div></div><span class="chev">›</span></button>
   </div>
-  <div class="card" style="margin-top:22px">
-    <button class="srow flat" data-go="moreopt"><div class="t"><div>More options</div></div><span class="chev">›</span></button>
-  </div>
 
- </div>
-
- <div class="pg" id="moreOptPg">
-  <div class="top"><button class="back" data-back>‹ Back</button></div>
-  <div class="ttl">More options</div>
-  <div class="card">
-    <div class="srow flat"><div class="t"><div>Longer when you keep coming back<button class="inf" data-t="From your 3rd open of an app in an hour, the pause is 2 sec longer each time." aria-label="About longer pauses">i</button></div></div><button class="tog" id="growTog" aria-label="Longer when you keep coming back"><i></i></button></div>
-  </div>
-  <div class="card" style="margin-top:14px">
-    <button class="srow flat" id="navSmart" data-go="smart"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><div class="t"><div>Smart help</div><div id="navSmartSub"></div></div><span class="chev">›</span></button>
-  </div>
-  <div class="card" style="margin-top:14px">
-    <button class="srow flat" id="navModes" data-go="modes"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="7" rx="2"/><rect x="14" y="4" width="7" height="7" rx="2"/><rect x="3" y="13" width="7" height="7" rx="2"/><path d="M17.5 14v6M14.5 17h6"/></svg></span><div class="t"><div>Modes</div><div id="navModesSub"></div></div><span class="chev">›</span></button>
-    <button class="srow flat" id="navQuiet" data-go="quiet"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></span><div class="t"><div>Quiet times</div><div id="navQuietSub"></div></div><span class="chev">›</span></button>
-    <button class="srow flat" id="navSites" data-go="sites"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></span><div class="t"><div>Websites to pause</div><div id="navSitesSub"></div></div><span class="chev">›</span></button>
-  </div>
  </div>
 
  <div class="pg" id="quietPg">
@@ -643,6 +650,13 @@
     <div class="card" id="smRules"></div>
     <div id="smKeptWrap"><div class="cap">Busy-time pauses</div><div class="card" id="smKept"></div></div>
   </div>
+ </div>
+
+ <div class="pg" id="sugPg">
+  <div class="top"><button class="back" data-back>‹ Back</button></div>
+  <div class="ttl">Suggestions</div>
+  <div id="sugList"></div>
+  <button class="big ghost" id="sugSmart" data-go="smart" style="display:none">Turn on Smart help</button>
  </div>
 
  <div class="pg" id="reviewPg">
@@ -736,11 +750,11 @@
  </div>
 
  <div class="pg" id="modesPg">
-  <div class="top"><button class="back" data-back>‹ Back</button></div>
-  <div class="ttl">Modes</div>
-  <div class="grp">Close a set of apps and websites for a while. Start one from Take a break, on a schedule, or when you open an app.</div>
+  <div class="ttl" style="margin-top:10px">Modes</div>
+  <button class="brkbig" id="modesBreak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span id="modesBreakT">Take a break</span></button>
+  <div class="cap" id="modeCap">Your modes</div>
   <div class="card" id="modeList"></div>
-  <button class="big acc" id="newMode">+ New mode</button>
+  <button class="big ghost" id="newMode">+ New mode</button>
  </div>
 
  <div class="pg" id="modePg">
@@ -768,6 +782,11 @@
   <div class="stick"><button class="big acc" id="mpDone" style="margin:0">Done</button></div>
  </div>
 
+ <nav id="tabbar" aria-label="Main">
+  <button class="tab" data-tab="" id="tabHome"><span class="ip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3.5 10.5 12 4l8.5 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-6v6H5A1.5 1.5 0 0 1 3.5 19z"/></svg></span>Home</button>
+  <button class="tab" data-tab="modes" id="tabModes"><span class="ip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>Modes</button>
+  <button class="tab" data-tab="more" id="tabMore"><span class="ip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span>Settings</button>
+ </nav>
 </main>
 
 <div class="toast" id="toast"></div>
@@ -813,6 +832,10 @@
 <script>
 (function(){
   var KEY = "pause.v1";
+  // set before the start code below runs
+  var NAVD=-1, NAVREP=false, NAVNEXT=null, CURTAB="";
+  var NOBAR=["setupPg","pickPg","modePg","modePickPg","reviewPg"], TABOF={home:"", modesPg:"modes", morePg:"more"};
+  var SUGOPEN="", SUG_LENS=[["3 days",3],["1 week",7],["2 weeks",14],["Keep it",0]];
   var MOON_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>', CLOCK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
   var LVN={normal:"Easy", hard:"Hard", strict:"Locked"}, ICONS={}, ALLAPPS=null, MORE_OPEN=false, MORE_KEY="", JUST_ADDED="";
   var NAT = !!(window.Android && window.Android.save);
@@ -881,7 +904,7 @@
     if(JSON.stringify(gd)!==JSON.stringify(S.smart.gd||{})){ S.smart.gd=gd; save(); } }
 
   // ideas from what the phone noticed: a busy time, coming back again and again, first thing in the morning, a part like Reels
-  function smartIdea(){
+  function smartIdea(all){
     var D=smData(), no=S.tipNo||{}, out=[];
     function fresh(sig){ return !(no[sig] && Date.now()-no[sig] < 28*864e5); }
     appKeys().forEach(function(key){ var pk=pkgOf(key), name=nameOf(key), m=avgMin(pk); if(pOff(key)) return;
@@ -891,8 +914,8 @@
           T:name+" is busiest from "+hSpan(b.h,b.h+2)+". Try a longer pause then?", S:"Just for "+name+": a "+secs+" sec pause at that time. The rest of the day stays the same.", D:"a longer pause on "+name+" at its busy time"}); }
       // coming back again and again: 5 or more opens within 20 minutes, on 3 days of the week
       var burst=last7().filter(function(dk){ var o=(((D[dk]||{})[pk]||{}).o||[]).slice().sort(function(x,y){ return x-y; }); for(var i=0;i+4<o.length;i++) if(o[i+4]-o[i]<=20) return true; return false; }).length;
-      if(burst>=3){ if(S.grow===false && fresh("grow")) out.push({kind:"grow", key:key, name:name, pkg:pk, m:m, score:m*0.8, sig:"grow",
-          T:"You come back to "+name+" again and again. Try “Longer when you keep coming back”?", S:"From your 3rd open of an app in an hour, each pause gets 2 sec longer. It helps you notice the loop.", D:"longer pauses when you keep coming back"});
+      if(burst>=3){ if(!growOn(key) && fresh(key+":grow")) out.push({kind:"grow", key:key, name:name, pkg:pk, m:m, score:m*0.8, sig:key+":grow",
+          T:"You come back to "+name+" again and again. Try “Longer when you keep coming back”?", S:"From your 3rd open of "+name+" in an hour, each pause gets 2 sec longer. It helps you notice the loop.", D:"longer pauses when you keep coming back"});
         else { var sec=eff(key,"seconds")|0; if(sec<10 && fresh(key+":seconds")){ var s2=Math.min(10,sec+5); out.push({kind:"per", f:"seconds", v:s2, prev:per(key).seconds, key:key, name:name, pkg:pk, m:m, score:m*0.7, sig:key+":seconds",
           T:"You come back to "+name+" again and again. Try a "+s2+" sec pause?", S:"A slightly longer breath makes it easier to notice when you’re opening it out of habit.", D:"a "+s2+" sec pause on "+name}); } } }
       // a part like Reels or Shorts at its busy time: close just that part then
@@ -911,18 +934,18 @@
         out.push({kind:"morning", key:top, name:nameOf(top), pkg:pkgOf(top), m:avgMin(pkgOf(top)), score:20, sig:"morning", v:{on:true, from:tm(a), to:tm(z)},
           T:"You often open "+nameOf(top)+" first thing in the morning. Try a calm morning?", S:"A longer pause ("+((+q.secs)||10)+" sec) from "+t12(tm(a))+" to "+t12(tm(z))+", for all your paused apps. They still open after it.", D:"a calm morning"}); } }
     out.sort(function(x,y){ return y.score-x.score; });
-    return out[0]||null;
+    return all ? out : (out[0]||null);
   }
   // try it for 3 days: set it now, and keep what was there before so "Go back" can put it back
   function smApply(t, tr){
     if(t.kind==="qt"){ tr.v=t.v; tr.prev=per(t.key).qt; setPer(t.key,"qt",t.v); }
-    else if(t.kind==="grow"){ tr.prev=S.grow; S.grow=true; }
+    else if(t.kind==="grow"){ tr.prev=per(t.key).grow; setPer(t.key,"grow",true); }
     else if(t.kind==="morning"){ tr.v=t.v; tr.prev=JSON.parse(JSON.stringify(S.quiet.morning||{on:false,from:"07:00",to:"07:30"})); S.quiet.morning=JSON.parse(JSON.stringify(t.v)); }
     else if(t.kind==="part"){ tr.v=t.v; tr.part=t.part; var P=S.parts[t.key]||(S.parts[t.key]={}); P[t.part]=(P[t.part]||[]).concat([JSON.parse(JSON.stringify(t.v))]); }
   }
   function smStill(T){
     if(T.kind==="qt") return JSON.stringify(per(T.key).qt)===JSON.stringify(T.v);
-    if(T.kind==="grow") return S.grow!==false;
+    if(T.kind==="grow") return T.key ? growOn(T.key) : S.grow!==false;
     if(T.kind==="morning"){ var m=(S.quiet||{}).morning||{}; return !!m.on && m.from===T.v.from && m.to===T.v.to; }
     if(T.kind==="part") return partWins(T.key,T.part).some(function(w){ return JSON.stringify(w)===JSON.stringify(T.v); });
     return null;
@@ -930,14 +953,14 @@
   function smUndo(T){
     if(blockOn()){ toast("Locked until "+untilTxt()); return false; }
     if(T.kind==="qt") setPer(T.key,"qt",T.prev);
-    else if(T.kind==="grow") S.grow=T.prev;
+    else if(T.kind==="grow"){ if(T.key) setPer(T.key,"grow",T.prev); else S.grow=T.prev; }
     else if(T.kind==="morning") S.quiet.morning=T.prev;
     else if(T.kind==="part"){ var P=S.parts[T.key]||{}; P[T.part]=(P[T.part]||[]).filter(function(w){ return JSON.stringify(w)!==JSON.stringify(T.v); }); if(!P[T.part].length) delete P[T.part]; if(!Object.keys(P).length) delete S.parts[T.key]; }
     return true;
   }
   // after 10 days, a new idea can also come as one notification (the phone sends it in the afternoon, never at night)
   function smPlan(){ try{
-    if(!smOn() || S.smart.notes===false || useDays()<10 || S.trial) return; var wk=wkKeyNow();
+    if(!smOn() || S.smart.notes===false || useDays()<10 || trials().length) return; var wk=wkKeyNow();
     if(S.tipSeen===wk || (S.smart.push && S.smart.push.wk===wk)) return;
     var t=smartIdea()||tipIdea(); if(!t) return;
     var d=new Date(); if(d.getHours()>=15) d.setDate(d.getDate()+1); d.setHours(16,0,0,0);
@@ -978,7 +1001,7 @@
     var kb=$("smKept"); kb.innerHTML=""; var any=false;
     appKeys().forEach(function(key){ var qt=per(key).qt; if(!qt) return; any=true; var r=el("div","srow flat"), t=el("div","t");
       t.append(el("div",null,nameOf(key)), el("div",null,qt.secs+" sec pause from "+t12(qt.from)+" to "+t12(qt.to)));
-      var x=el("button","minibtn","Remove"); x.onclick=function(){ if(blockOn()) return toast("Locked until "+untilTxt()); if(S.trial && S.trial.kind==="qt" && S.trial.key===key) delete S.trial; setPer(key,"qt",undefined); save(); drawSmart(); };
+      var x=el("button","minibtn","Remove"); x.onclick=function(){ if(blockOn()) return toast("Locked until "+untilTxt()); S.trials=trials().filter(function(x){ return !(x.kind==="qt" && x.key===key); }); setPer(key,"qt",undefined); save(); drawSmart(); };
       r.append(t,x); kb.appendChild(r); });
     $("smKeptWrap").style.display=any?"":"none";
   }
@@ -1251,7 +1274,7 @@
     if(quietNow() && (+S.quiet.secs||0) > n){ n=+S.quiet.secs; tags.push("Quiet time"); }
     var qt=!site && per(key).qt; if(qt && inW({from:qt.from,to:qt.to,days:ALL}, new Date()) && (+qt.secs||0) > n){ n=+qt.secs; tags.push("Busy time"); }
     setTimeout(smPlan, 2500);
-    if(S.grow!==false && !upMode && !site){ var c=opensInHour(id); if(c>=3){ n+=2*(c-2); tags.push(nth(c)+" time this hour"); } }
+    if(growOn(key) && !upMode && !site){ var c=opensInHour(id); if(c>=3){ n+=2*(c-2); tags.push(nth(c)+" time this hour"); } }
     // staying longer after the time is up: a little longer each round in a row
     if(upMode && !site){ var ex=S.ext[id]; EXT_K = ex && Date.now()-ex.t<3600e3 ? (+ex.n||0) : 0; n+=3*(EXT_K+1); tags.push(EXT_K ? "Staying longer, "+nth(EXT_K+1)+" time" : "Staying longer"); }
     n=Math.min(30,n);
@@ -1409,7 +1432,23 @@
   function ask(text, yes, cb){ $("askTxt").textContent=text; $("askYes").textContent=yes; $("askSh").classList.add("on");
     $("askYes").onclick=function(){ $("askSh").classList.remove("on"); cb(); }; $("askNo").onclick=function(){ $("askSh").classList.remove("on"); }; }
 
+  // back stack depth, so the bottom bar's tabs can go back to Home instead of piling up pages
+  function navDepth(h){ var st=history.state, d;
+    if(st && typeof st.d==="number") d=st.d; else d = !h ? 0 : NAVREP ? Math.max(0,NAVD) : NAVD+1;
+    NAVREP=false; NAVD=d; try{ history.replaceState({d:d}, ""); }catch(e){} }
+  function tab(t){ var h=location.hash.slice(1);
+    if(h===t){ window.scrollTo({top:0, behavior:"smooth"}); return; }
+    if(t && t===CURTAB && NAVD>1){ history.go(-(NAVD-1)); return; }
+    if(t===""){ if(NAVD>0) history.go(-NAVD); else location.replace("#"); return; }
+    if(NAVD<=0){ go(t); return; }
+    if(NAVD===1 && (h==="modes"||h==="more")){ NAVREP=true; location.replace("#"+t); return; }
+    NAVNEXT=t; history.go(-NAVD); }
+  function drawBar(pg){ if(TABOF.hasOwnProperty(pg)) CURTAB=TABOF[pg];
+    var on=NOBAR.indexOf(pg)<0 && !(NAT && !S.setupDone);
+    $("tabbar").classList.toggle("on", on); $("settings").classList.toggle("tabs", on);
+    [["tabHome",""],["tabModes","modes"],["tabMore","more"]].forEach(function(x){ var b=$(x[0]), sel=CURTAB===x[1]; b.classList.toggle("sel", sel); if(sel) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); }); }
   function route(){ var h=location.hash.slice(1), pg="home";
+    navDepth(h); if(NAVNEXT!==null && NAVD===0){ var nx=NAVNEXT; NAVNEXT=null; if(nx){ go(nx); return; } }
     visitFor(h.indexOf("app/")===0 ? decodeURIComponent(h.slice(4)) : h.indexOf("pics/")===0 && VISIT ? (decodeURIComponent(h.slice(5))===VISIT.key ? VISIT.key : "") : "");
     if(h!=="running" && $("blocked").classList.contains("on") && $("settings").classList.contains("on")){ $("blocked").classList.remove("on"); renderBlock(); }
     if(NAT && !S.setupDone && h.indexOf("setup/")!==0) h="setup/0";
@@ -1418,13 +1457,14 @@
     else if(h==="quiet"){ pg="quietPg"; drawQuiet(); } else if(h==="week"){ pg="weekPg"; drawWeek(); } else if(h==="all"){ pg="allPg"; renderAll(); }
     else if(h==="sites"){ pg="sitesPg"; renderSites(); }
     else if(h==="about"){ pg="aboutPg"; drawAbout(); }
-    else if(h==="smart"){ pg="smartPg"; drawSmart(); } else if(h==="review"){ pg="reviewPg"; drawReview(); }
-    else if(h==="moreopt"){ pg="moreOptPg"; drawMore(); }
+    else if(h==="smart"){ pg="smartPg"; drawSmart(); } else if(h==="sug"){ pg="sugPg"; drawSug(); } else if(h==="review"){ pg="reviewPg"; drawReview(); }
+    else if(h==="moreopt"){ location.replace("#more"); return; }
     else if(h==="modes"){ pg="modesPg"; drawModes(); } else if(h.indexOf("mode/")===0){ pg="modePg"; drawMode(decodeURIComponent(h.slice(5))); } else if(h==="modepick"){ pg="modePickPg"; drawModePick(); } else if(h.indexOf("app/")===0){ pg="appPg"; drawApp(decodeURIComponent(h.slice(4))); }
     else if(h.indexOf("setup/")===0){ pg="setupPg"; drawSetup(+h.slice(6)||0); }
     if(pg==="pickPg") drawPick();
     if(pg==="home") renderApps();
-    ["home","setupPg","pickPg","appPg","morePg","moreOptPg","aboutPg","picsPg","sitesPg","quietPg","weekPg","allPg","modesPg","modePg","modePickPg","smartPg","reviewPg"].forEach(function(x){ $(x).classList.toggle("on", x===pg); });
+    ["home","setupPg","pickPg","appPg","morePg","aboutPg","picsPg","sitesPg","quietPg","weekPg","allPg","modesPg","modePg","modePickPg","smartPg","reviewPg","sugPg"].forEach(function(x){ $(x).classList.toggle("on", x===pg); });
+    drawBar(pg);
     window.scrollTo(0,0); if(pg==="home"){ fitHome(); setTimeout(fitHome,300); } }
   function go(h){ location.hash=h; }
 
@@ -1448,8 +1488,8 @@
     setInterval(function(){ if(applyDue()){ window.__rerender(); } renderPending(); renderBlock(); if(location.hash===""||location.hash==="#") renderApps(); }, 30000);
     [].forEach.call(document.querySelectorAll("[data-back]"),function(b){ b.onclick=function(){ history.back(); }; });
     $("addApp").onclick=function(){ PICKSTART=S.apps.map(slug); $("pickQ").value=""; go("pick"); };
-    $("moreBtn").onclick=function(){ go("more"); };
-    $("breakBtn").onclick=function(){ openBreak(); };
+    [].forEach.call(document.querySelectorAll("[data-tab]"),function(b){ b.onclick=function(){ tab(b.dataset.tab); }; });
+    $("modesBreak").onclick=function(){ openBreak("all"); };
     $("blkSld").oninput=function(){ var m=posMin(+$("blkSld").value); $("blkSld").style.setProperty("--p", $("blkSld").value+"%"); blkShow(m); };
     $("blkSld").onchange=function(){ blkSet(posMin(+$("blkSld").value)); };
     $("blkTime").addEventListener("input", function(){ var v=$("blkTime").value; if(!v) return; var hm=v.split(":"), u=new Date(); u.setHours(+hm[0],+hm[1],0,0); if(u<=new Date()) u.setDate(u.getDate()+1);
@@ -1905,6 +1945,11 @@
     lr.appendChild(secSlider(own?p.seconds:S.seconds, function(v, set){ if(v===eff(key,"seconds") && own) return; change(key, name, "seconds", v); if(eff(key,"seconds")!==v) set(eff(key,"seconds")); }, function(v){ lv.textContent = (!own && v===+S.seconds) ? v+" sec · your default" : v+" sec"; }));
     if(own){ var ud=el("button","usedef","Use your default ("+S.seconds+" sec)"); ud.onclick=function(){ change(key, name, "seconds", undefined); }; lr.appendChild(ud); }
     k.appendChild(lr);
+    if(isApp){ var gon=growOn(key), gr=el("div","srow flat"), gt=el("div","t"), gn=el("div",null,"Longer when you keep coming back");
+      gn.appendChild(infBtn("From your 3rd open of "+name+" in an hour, the pause is 2 sec longer each time.","About longer pauses")); gt.appendChild(gn);
+      var gg=el("button","tog"+(gon?" on":"")); gg.setAttribute("aria-label","Longer when you keep coming back"); gg.innerHTML="<i></i>";
+      gg.onclick=function(){ var nv=!gon; change(key, name, "grow", nv===(S.grow!==false) ? undefined : nv); };
+      gr.append(gt,gg); k.appendChild(gr); }
     var nv=el("button","srow flat"), tx=el("div","t"), t1=el("div",null,"Pictures and messages"), t2=el("div",null, ownPics(key) ? "Its own" : "Default");
     tx.append(t1,t2); nv.append(tx, el("span","chev","›")); nv.onclick=function(){ go("pics/"+encodeURIComponent(key)); }; k.appendChild(nv);
     if(ownPics(key)){ var m=(per(key).messages||[]).filter(function(x){ return x.trim(); }).length; listPics(key).then(function(l){ t2.textContent="Its own: "+plural(l.length,"picture")+", "+plural(m,"message"); }); }
@@ -1929,6 +1974,7 @@
     var bp=basePer(key), before=baseEff(key,f), after=(v===undefined?S[f]:v);
     if(f==="delay"){ before=key.indexOf("app:")===0 ? (+bp.delay||0) : 0; after=v||0; v=v||undefined; }
     if(f==="pauseOff"){ before=key.indexOf("app:")===0 && !!bp.pauseOff; after=!!v; }
+    if(f==="grow"){ before=bp.grow!==undefined ? !!bp.grow : S.grow!==false; after=v===undefined ? S.grow!==false : !!v; }
     if(f==="goal"||f==="goalMode"){ v=v||undefined;
       var cg=goalOf(key), cm=gMode(key), ng=f==="goal"?(v||0):cg, nm=f==="goalMode"?(v||""):cm, R={"":0, flex:1, strict:2};
       var bg=+bp.goal||0, bm=bp.goalMode||"";
@@ -1947,6 +1993,7 @@
              : f==="letin" ? "let you into "+name+" for "+(v===undefined?"your default time":v+" min")
              : f==="delay" ? "let you use "+name+" for "+after+" min before the pause"
              : f==="pauseOff" ? "turn off the pause for "+name
+             : f==="grow" ? "turn off longer pauses for "+name
              : "change "+name;
     itemLoosen(key, name, "Type this to "+what, apply, op);
   }
@@ -2015,7 +2062,7 @@
     return true;
   }
   // a card on home for the break and each mode that's on
-  function renderBlock(){
+  function renderBlock(){ if($("modesPg").classList.contains("on")) drawModes();
     var on=blockOn(); if(S.block && !on){ S.block=null; save(); }
     var man=manualRuns(); if((S.runs||[]).length!==man.length){ S.runs=man; save(); }
     var live=runsOn();
@@ -2039,10 +2086,14 @@
     if(k==="all") S.block=null; else if(r.open) endOpenRun(); else { if(r.sched){ var sm=modeById(k); if(sm) sm.skipUntil=r.until; } S.runs=manualRuns().filter(function(x){ return x.id!==k; }); } save(); renderBlock(); renderApps(); toast((k==="all"?"Break":r.name)+" ended"); }
 
   // modes pages
-  function drawModes(){ var b=$("modeList"), ms=S.modes||[]; b.innerHTML=""; b.style.display=ms.length?"":"none";
-    ms.forEach(function(m){ var r=el("button","arow"), tx=el("div","tx"), on=runsOn().some(function(x){ return x.id===m.id; });
+  function drawModes(){ var b=$("modeList"), ms=S.modes||[]; b.innerHTML=""; b.style.display=ms.length?"":"none"; $("modeCap").style.display=ms.length?"":"none";
+    var br=targetRun("all"); $("modesBreakT").textContent = br ? "Break on until "+fmt(new Date(br.until)).t+" "+fmt(new Date(br.until)).ap : "Take a break";
+    ms.forEach(function(m){ var r=el("div","arow"), tx=el("div","tx"), on=runsOn().some(function(x){ return x.id===m.id; });
       tx.append(el("div",null,m.name), el("div",null,whatCount(m)+" · "+(isStrict(m)?"Strict":"Flexible")+(on?" · On now":"")));
-      r.append(tx, el("span","chev","›")); r.onclick=function(){ MD=null; MODE_BACK=""; go("mode/"+m.id); }; b.appendChild(r); }); }
+      tx.setAttribute("role","button"); tx.tabIndex=0; tx.style.cursor="pointer";
+      tx.onclick=function(){ MD=null; MODE_BACK=""; go("mode/"+m.id); };
+      var st=el("button","go"+(on?" no":""), on?"Change":"Start"); st.setAttribute("aria-label",(on?"Change ":"Start ")+m.name); st.onclick=function(){ openBreak(m.id); };
+      r.append(tx, st); b.appendChild(r); }); }
   function modeDraft(id){ if(MD && MD.key===id) return MD; var m=id==="new"?null:modeById(id);
     MD={key:id, id:m?m.id:"m"+Date.now().toString(36), name:m?m.name:"", apps:m?JSON.parse(JSON.stringify(m.apps)):[], sites:m?(m.sites||[]).slice():[], strict:m?isStrict(m):true,
       sched:(m&&m.sched)?JSON.parse(JSON.stringify(m.sched)):{on:false, from:"09:00", to:"17:00", days:[1,2,3,4,5]},
@@ -2147,7 +2198,7 @@
     renderShuf(); renderPic(); renderMsgs();
   }
   function plural(n, w){ return n+" "+w+(n===1?"":"s"); }
-  function drawMore(){ if($("blkATog")) renderBlk(); $("navSmartSub").textContent=smOn() ? "On" : "Off"; $("navQuietSub").textContent=quietSummary(); $("navModesSub").textContent=(S.modes||[]).length ? S.modes.map(function(m){ return m.name; }).join(", ") : "Close a set of apps and websites for a while";
+  function drawMore(){ if($("blkATog")) renderBlk(); $("navSmartSub").textContent=smOn() ? "On" : "Off"; $("navQuietSub").textContent=quietSummary(); sugBadge();
     var m=(S.messages||[]).filter(function(x){ return x.trim(); }).length;
     listPics("").then(function(l){ $("navPicsSub").textContent = plural(l.length,"picture")+" · "+plural(m,"message")+" · Shuffle "+(S.shuffle?"on":"off"); });
     var st=S.sites||[]; $("navSitesSub").textContent = !st.length ? "None yet" : st.length<=2 ? st.join(", ") : plural(st.length,"website");
@@ -2172,6 +2223,7 @@
       $("blk"+K+"Sub").textContent = pend ? "Turns off at "+f.t+" "+f.ap : "";
       $("blk"+K+"Keep").style.display = pend ? "" : "none"; });
     if(ch) save(); }
+  function growOn(key){ var p=per(key); return p.grow!==undefined ? !!p.grow : S.grow!==false; }
   function renderGrow(){ $("growTog").classList.toggle("on", S.grow!==false); }
   // quiet times: a longer pause at night and in the morning
   function qSub(w){ return w.on ? t12(w.from)+" to "+t12(w.to) : "Off"; }
@@ -2196,51 +2248,80 @@
   // once a week: one small step to try for 3 days (adding the pause or a tighter rule, never a full block)
   var TRY_MS=3*864e5;
   function wkKeyNow(){ var sun=new Date(); sun.setDate(sun.getDate()-sun.getDay()); return dayKey(sun.getTime()); }
-  function tipIdea(){
-    var U=usage(), M=U.m||{}, add=null, tight=null, no=S.tipNo||{};
+  function tipIdea(all){
+    var U=usage(), M=U.m||{}, add=null, tight=null, no=S.tipNo||{}, adds=[], tights=[];
     function fresh(sig){ return !(no[sig] && Date.now()-no[sig] < 28*864e5); }
     if(U.src!=="none"){
       if(!ALLAPPS){ try{ ALLAPPS=JSON.parse(Android.apps()); }catch(e){ ALLAPPS=[]; } }
       var have={}; S.apps.forEach(function(a){ have[slug(a)]=1; var pk=(S.pkgs||{})[slug(a)]; if(pk) have[pk]=1; });
       ALLAPPS.forEach(function(x){ var m=+M[x.pkg]||0; if(m<30 || have[x.pkg] || have[slug(x.label)] || !fresh("add:"+x.pkg)) return;
-        if(!add || m>add.m) add={kind:"add", pkg:x.pkg, name:x.label, key:"app:"+slug(x.label), m:m, sig:"add:"+x.pkg,
-          T:"Try pausing "+x.label+" for 3 days?", S:"It’s one of your most used apps, about "+spentTxt(m)+" a day. The pause only asks first, and you can still open it.", D:"pausing "+x.label}; });
+        var c0={kind:"add", pkg:x.pkg, name:x.label, key:"app:"+slug(x.label), m:m, sig:"add:"+x.pkg,
+          T:"Try pausing "+x.label+" for 3 days?", S:"It’s one of your most used apps, about "+spentTxt(m)+" a day. The pause only asks first, and you can still open it.", D:"pausing "+x.label}; adds.push(c0); if(!add || m>add.m) add=c0; });
     }
     S.apps.forEach(function(a){ var key="app:"+slug(a), pk=pkgOf(key), m=pk?(+M[pk]||0):0, t=null, sec=eff(key,"seconds")|0; if(m<15) return;
       if(pOff(key)) t={f:"pauseOff", v:undefined, prev:true, T:"Turn the pause back on for "+a+" for 3 days?", S:"You use it about "+spentTxt(m)+" a day, and it opens with no pause right now.", D:"the pause back on "+a};
       else if(delayOf(key)) t={f:"delay", v:undefined, prev:delayOf(key), T:"Pause "+a+" as soon as it opens, for 3 days?", S:"Right now you get "+delayOf(key)+" free min each hour first.", D:a+" pausing right away"};
       else if(!goalOf(key) && m>=20){ var g=[60,30,15].filter(function(x){ return x<=m*0.75; })[0]||15; t={f:"goal", v:g, prev:undefined, T:"Try a "+goalTxt(g)+" daily goal on "+a+" for 3 days?", S:"You use it about "+spentTxt(m)+" a day. The pause shows what’s left, and nothing closes.", D:"a "+goalTxt(g)+" goal on "+a}; }
       else if(sec<10){ var s2=Math.min(10,sec+5); t={f:"seconds", v:s2, prev:per(key).seconds, T:"Try a "+s2+" sec pause on "+a+" for 3 days?", S:"You use it about "+spentTxt(m)+" a day. A longer breath gives you more time to decide.", D:"a "+s2+" sec pause on "+a}; }
-      if(!t || !fresh(key+":"+t.f)) return; t.kind="per"; t.key=key; t.name=a; t.m=m; t.pkg=pk; t.sig=key+":"+t.f; if(!tight || m>tight.m) tight=t; });
+      if(!t || !fresh(key+":"+t.f)) return; t.kind="per"; t.key=key; t.name=a; t.m=m; t.pkg=pk; t.sig=key+":"+t.f; tights.push(t); if(!tight || m>tight.m) tight=t; });
+    if(all){ adds.sort(function(x,y){ return y.m-x.m; }); return adds.slice(0,2).concat(tights).sort(function(x,y){ return y.m-x.m; }); }
     return add && (!tight || add.m>tight.m) ? add : tight;
   }
   function renderTip(){
     var c=$("tipCard"); if(!c) return; c.style.display="none"; if(!NAT) return;
     if(!S.since){ S.since=Date.now(); save(); }
-    var T=S.trial; if(T){ if(Date.now()>=T.until) tipDone(c,T); return; }
+    var TL=trials(), T=TL.filter(function(x){ return Date.now()>=x.until; })[0]; if(T){ tipDone(c,T); return; } if(TL.length) return;
     if($("weekCard").style.display!=="none") return;
     var wk=wkKeyNow(); if(S.tipSeen===wk || Date.now()-S.since<3*864e5) return;
     var t=(smOn() && smartIdea())||tipIdea(); if(!t) return;
     if(S.smart && S.smart.push && S.smart.push.wk===wk && S.smart.push.id){ S.smart.push.id=""; save(); } // seen here, so no notification for it
-    $("tipT").textContent=t.T; $("tipS").textContent=t.S; $("tipYes").textContent="Try for 3 days"; $("tipNo").textContent="Not now"; c.style.display="";
+    $("tipT").textContent=String(t.T).replace(/,? for 3 days\?$/,"?"); $("tipS").textContent=t.S; $("tipYes").textContent="Try it"; $("tipNo").textContent="Not now"; c.style.display=""; tipBtns(true);
     $("tipNo").onclick=function(){ S.tipSeen=wk; S.tipNo=S.tipNo||{}; S.tipNo[t.sig]=Date.now(); save(); c.style.display="none"; };
-    $("tipYes").onclick=function(){ S.tipSeen=wk; var tr={kind:t.kind, key:t.key, name:t.name, D:t.D, from:Date.now(), until:Date.now()+TRY_MS, pkg:t.pkg||"", before:t.m};
-      if(t.kind==="add"){ if(!S.apps.some(function(a){ return slug(a)===slug(t.name); })) S.apps.push(t.name); S.pkgs=S.pkgs||{}; S.pkgs[slug(t.name)]=t.pkg; }
-      else if(t.kind!=="per") smApply(t, tr);
-      else { tr.f=t.f; tr.v=t.v; tr.prev=t.prev; if(t.f==="goal"){ tr.prevMode=per(t.key).goalMode; setPer(t.key,"goalMode",undefined); } setPer(t.key,t.f,t.v); }
-      S.trial=tr; save(); toast("Trying it until "+DN[new Date(tr.until).getDay()]); renderApps(); };
+    $("tipYes").onclick=function(){ tipBtns(false); lensRow($("tipLens"), function(ms){ S.tipSeen=wk; tryIdea(t, ms); c.style.display="none"; }); };
   }
-  function tipDone(c, T){
+  function trials(){ if(S.trial){ S.trials=(S.trials||[]).concat([S.trial]); delete S.trial; save(); } return S.trials||(S.trials=[]); }
+  function dropTrial(T){ S.trials=trials().filter(function(x){ return x!==T; }); }
+  // say yes to an idea: try it for ms (or keep it when ms is 0), and remember what was there so "Go back" can undo it
+  function tryIdea(t, ms){
+    var tr={kind:t.kind, key:t.key, name:t.name, D:t.D, from:Date.now(), until:Date.now()+ms, pkg:t.pkg||"", before:t.m, sig:t.sig};
+    if(t.kind==="add"){ if(!S.apps.some(function(a){ return slug(a)===slug(t.name); })) S.apps.push(t.name); S.pkgs=S.pkgs||{}; S.pkgs[slug(t.name)]=t.pkg; }
+    else if(t.kind!=="per") smApply(t, tr);
+    else { tr.f=t.f; tr.v=t.v; tr.prev=t.prev; if(t.f==="goal"){ tr.prevMode=per(t.key).goalMode; setPer(t.key,"goalMode",undefined); } setPer(t.key,t.f,t.v); }
+    if(ms){ trials().push(tr); var u=new Date(tr.until); save(); toast("Trying it until "+(ms>6*864e5 ? DN[u.getDay()]+", "+u.toLocaleDateString("en-US",{month:"short",day:"numeric"}) : DN[u.getDay()])); }
+    else { save(); toast("Done. It stays on"); }
+    renderApps(); }
+  // Settings > Suggestions: every idea that fits right now; X hides one for 4 weeks
+  function ideasAll(){ if(!NAT) return []; var seen={}, out=[], TL=trials(); if(!S.since){ S.since=Date.now(); save(); }
+    var L=[]; try{ L=(smOn()?smartIdea(true):[]).concat(tipIdea(true)); }catch(e){ L=[]; }
+    L.forEach(function(t){ if(!t || seen[t.sig]) return; seen[t.sig]=1;
+      if(TL.some(function(x){ return x.sig===t.sig || (x.kind!=="morning" && t.kind!=="morning" && x.key===t.key); })) return; out.push(t); });
+    return out; }
+  function sugBadge(){ var n=ideasAll().length, b=$("sugN"); b.textContent=n; b.style.display=n?"":"none"; }
+  function drawSug(){ var box=$("sugList"), L=ideasAll(); box.innerHTML=""; $("sugSmart").style.display=(NAT && !smOn())?"":"none";
+    if(!L.length){ var e=el("div","card sgempty"); e.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>'; e.appendChild(el("b",null,"Nothing new right now")); box.appendChild(e); return; }
+    if(!L.some(function(t){ return t.sig===SUGOPEN; })) SUGOPEN="";
+    var list=el("div","card sglist"); box.appendChild(list);
+    L.forEach(function(t){ var open=t.sig===SUGOPEN, r=el("div","sgr"+(open?" open":"")), hd=el("button","sgh");
+      hd.append(el("b",null,String(t.T).replace(/,? for 3 days\?$/,"?")), el("span","chev",open?"⌄":"›"));
+      hd.onclick=function(){ SUGOPEN=open?"":t.sig; drawSug(); };
+      var x=el("button","x","✕"); x.setAttribute("aria-label","Hide this idea"); x.onclick=function(){ S.tipNo=S.tipNo||{}; S.tipNo[t.sig]=Date.now(); save(); drawSug(); };
+      var top=el("div","sgtop"); top.append(hd,x); r.appendChild(top);
+      if(open){ var bd=el("div","sgbody"); bd.appendChild(el("span","s",t.S)); var lr=el("div","lens2"); lensRow(lr, function(ms){ SUGOPEN=""; tryIdea(t, ms); drawSug(); }); bd.appendChild(lr); r.appendChild(bd); }
+      list.appendChild(r); }); }
+  function lensRow(lr, f){ lr.innerHTML=""; lr.style.display=""; lr.appendChild(el("div","lb","Try it for"));
+    SUG_LENS.forEach(function(o,i){ var b=el("button","small"+(i?" no":""),o[0]); b.onclick=function(){ f(o[1]*864e5); }; lr.appendChild(b); }); }
+  function tipBtns(on){ var c=$("tipCard"); c.querySelector(".btns").style.display=on?"":"none"; $("tipLens").style.display=on?"none":""; }
+  function tipDone(c, T){ var tdays=Math.max(1,Math.round((T.until-T.from)/864e5));
     var sm0=smStill(T), still = sm0!==null ? sm0 : T.kind==="add" ? S.apps.some(function(a){ return slug(a)===slug(T.name); }) : JSON.stringify(per(T.key)[T.f])===JSON.stringify(T.v);
-    if(!still){ delete S.trial; save(); return; }
-    var data=weekData(), ms=0; if(T.pkg){ for(var i=0;i<=3;i++){ var d=data[dayKey(T.from+i*864e5)]; if(d && d[T.pkg]) ms+=d[T.pkg]; } }
-    var now=Math.round(ms/60000/3), b=+T.before||0, res="";
+    if(!still){ dropTrial(T); save(); return; }
+    var data=weekData(), ms=0; if(T.pkg){ for(var i=0;i<=tdays;i++){ var d=data[dayKey(T.from+i*864e5)]; if(d && d[T.pkg]) ms+=d[T.pkg]; } }
+    var now=Math.round(ms/60000/tdays), b=+T.before||0, res="";
     if(T.pkg && b) res = now<b*0.9 ? "About "+spentTxt(now)+" a day, down from "+spentTxt(b)+". " : now>b*1.1 ? "About "+spentTxt(now)+" a day, up from "+spentTxt(b)+". " : "About "+spentTxt(now)+" a day, about the same as before. ";
-    $("tipT").textContent="Your 3 days with "+T.D+" are done"; $("tipS").textContent=res+"Keep it?";
-    $("tipYes").textContent="Keep it"; $("tipNo").textContent="Go back"; c.style.display="";
-    $("tipYes").onclick=function(){ delete S.trial; save(); toast("Kept"); c.style.display="none"; };
-    $("tipNo").onclick=function(){ if(sm0!==null){ if(smUndo(T)){ delete S.trial; save(); renderApps(); } return; } var key=T.key, op=T.kind==="add" ? rmOpOf(key) : {k:"per", key:key, f:T.f, v:T.prev};
-      function fin(){ delete S.trial; save(); renderApps(); }
+    $("tipT").textContent="Your "+(tdays===7?"week":tdays===14?"2 weeks":tdays+" days")+" with "+T.D+" "+(tdays===7?"is":"are")+" done"; $("tipS").textContent=res+"Keep it?";
+    $("tipYes").textContent="Keep it"; $("tipNo").textContent="Go back"; c.style.display=""; tipBtns(true);
+    $("tipYes").onclick=function(){ dropTrial(T); save(); toast("Kept"); c.style.display="none"; };
+    $("tipNo").onclick=function(){ if(sm0!==null){ if(smUndo(T)){ dropTrial(T); save(); renderApps(); } return; } var key=T.key, op=T.kind==="add" ? rmOpOf(key) : {k:"per", key:key, f:T.f, v:T.prev};
+      function fin(){ dropTrial(T); save(); renderApps(); }
       if(T.kind!=="add" && T.f==="goal"){ setPer(key,"goal",undefined); if(T.prevMode) setPer(key,"goalMode",T.prevMode); return fin(); }
       var ok=itemLoosen(key, T.name, "Type this to undo "+T.D, function(){ applyOp(op); }, op);
       if(ok || (lv(key)!=="normal" && !blockOn() && !capLocked(key))) fin(); };
