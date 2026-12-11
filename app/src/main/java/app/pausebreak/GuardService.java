@@ -186,7 +186,10 @@ public class GuardService extends AccessibilityService {
         if (whoChanged) {
             modeFg = who;
             Store.openRunFront(this, who);
-            if (!who.equals(askPkg)) hideAsk();
+            // While an app opens, Android can name the home screen or another window in front for a split second.
+            // The card went away and came back each time, so it flickered. Now it waits a moment before going away.
+            h.removeCallbacks(hideLater);
+            if (ask != null && !who.equals(askPkg)) h.postDelayed(hideLater, 800);
             if (!who.equals(declined)) declined = "";
         }
         if (pkg.equals(getPackageName())) return;
@@ -293,6 +296,7 @@ public class GuardService extends AccessibilityService {
     private String declined = "";
 
     private void maybeAsk(String pkg) {
+        if (ask != null && !pkg.equals(askPkg)) hideAsk(); // the last app's card, still waiting its moment to go
         if (ask != null || PauseActivity.showing || pkg.equals(declined)) return;
         org.json.JSONObject m = Store.openTrigger(this, pkg);
         if (m == null) return;
@@ -391,7 +395,24 @@ public class GuardService extends AccessibilityService {
         return b;
     }
 
+    private final Runnable hideLater = new Runnable() { public void run() { hideAsk(); } };
+
+    /** A Pause It page (the pause, or the app itself) is on screen, not just one of its small cards. */
+    private boolean ownPageUp() {
+        if (PauseActivity.showing) return true;
+        try {
+            List<AccessibilityWindowInfo> ws = getWindows();
+            if (ws != null) for (AccessibilityWindowInfo w : ws) {
+                if (w.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
+                AccessibilityNodeInfo r = w.getRoot();
+                if (r != null && getPackageName().equals(String.valueOf(r.getPackageName()))) return true;
+            }
+        } catch (Exception ignored) { }
+        return false;
+    }
+
     private void hideAsk() {
+        h.removeCallbacks(hideLater);
         if (ask == null) return;
         try {
             WindowManager wm = (WindowManager) getSystemService(WINDOW_SERVICE);
@@ -424,7 +445,9 @@ public class GuardService extends AccessibilityService {
             AccessibilityNodeInfo root = getRootInActiveWindow();
             if (root != null && root.getPackageName() != null) {
                 String p = root.getPackageName().toString();
-                if (!skip.contains(p) || p.equals(getPackageName())) return p;
+                // Pause It's own small cards float over the app. Touching one made Android call it the window in front,
+                // so the Start card thought you'd left the app and went away under your finger. Only Pause It's real pages count.
+                if (!skip.contains(p) || (p.equals(getPackageName()) && ownPageUp())) return p;
             }
             List<AccessibilityWindowInfo> ws = getWindows();
             if (ws != null) for (AccessibilityWindowInfo w : ws) {
