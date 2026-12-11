@@ -2022,8 +2022,8 @@
     // hold back this app's notifications while it's closed (needs notification access, asked only here)
     if(isApp && NAT && npk && Android.noteAccess){ var acc=false; try{ acc=Android.noteAccess(); }catch(e){}
       var mo=!!p.muteNotes, hon=mo&&acc, hr=el("div","srow flat"), ht=el("div","t");
-      var hn=el("div",null,"Hide notifications while closed"); hn.appendChild(infBtn("When "+name+" is closed, its notifications wait until it opens again.","About hiding notifications")); ht.appendChild(hn); if(mo&&!acc) ht.appendChild(el("div",null,"Needs notification access. Tap the switch to allow it."));
-      var hg=el("button","tog"+(hon?" on":"")); hg.setAttribute("aria-label","Hide notifications while closed"); hg.innerHTML="<i></i>";
+      var hn=el("div",null,"Hide notifications while it can’t open"); hn.appendChild(infBtn("When "+name+" is closed, its notifications wait until it opens again.","About hiding notifications")); ht.appendChild(hn); if(mo&&!acc) ht.appendChild(el("div",null,"Needs notification access. Tap the switch to allow it."));
+      var hg=el("button","tog"+(hon?" on":"")); hg.setAttribute("aria-label","Hide notifications while it can’t open"); hg.innerHTML="<i></i>";
       hg.onclick=function(){
         if(hon){ setPer(key,"muteNotes",undefined); save(); redrawOwn(key, name); return; }
         if(acc){ setPer(key,"muteNotes",true); save(); redrawOwn(key, name); return; }

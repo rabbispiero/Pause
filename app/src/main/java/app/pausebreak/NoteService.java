@@ -8,7 +8,7 @@ import android.service.notification.StatusBarNotification;
 
 /**
  * Holds back notifications from an app while it's closed (closed hours, a break, a mode, or its daily limit),
- * only for apps where you turned on "Hide notifications while closed". It looks at which app sent each
+ * only for apps where you turned on "Hide notifications while it can't open". It looks at which app sent each
  * notification and nothing else: it never reads what a notification says, and nothing leaves the phone.
  * Held-back notifications show again when the app opens.
  */
