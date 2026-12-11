@@ -64,6 +64,7 @@ public class GuardService extends AccessibilityService {
             {"com.google.android.youtube", "shorts", "reel_recycler,reel_player,reel_watch,shorts_player", "Shorts"},
     };
 
+    private int ticks = 0;
     private final Runnable tick = new Runnable() {
         @Override
         public void run() {
@@ -71,6 +72,7 @@ public class GuardService extends AccessibilityService {
             checkTimeUp();
             samplePart();
             Smart.check(GuardService.this);
+            if (++ticks % 12 == 0) Quick.refresh(GuardService.this);
             h.postDelayed(this, 5000);
         }
     };
@@ -780,6 +782,12 @@ public class GuardService extends AccessibilityService {
             nudged++;
             showNote(mins + " min on " + Store.appName(this, sl));
         }
+    }
+
+    /** A short note at the top of the screen, from the tile or the widget. */
+    static void note(final String text) {
+        final GuardService g = me;
+        if (g != null) g.h.post(() -> g.showNote(text));
     }
 
     private boolean screenOn() {

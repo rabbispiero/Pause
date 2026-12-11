@@ -4,4 +4,6 @@
     <string name="service_name">Pause It</string>
     <string name="service_desc">Pause It watches which app or website you open, only to show a short pause before the ones you picked. It doesn\'t read, save or send anything else.</string>
     <string name="note_service_name">Pause It: hide notifications while closed</string>
+    <string name="tile_label">Take a break</string>
+    <string name="widget_desc">Today at a glance, and Take a break</string>
 </resources>

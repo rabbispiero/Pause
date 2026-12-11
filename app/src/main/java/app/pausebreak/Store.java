@@ -32,6 +32,7 @@ final class Store {
         } catch (Exception ignored) { }
         e.apply();
         NoteService.refresh();
+        Quick.refresh(c);
     }
 
     static synchronized JSONObject state(Context c) {

@@ -873,8 +873,14 @@
   var NAT = !!(window.Android && window.Android.save);
   var DEF = {apps:NAT?[]:["Instagram","YouTube"], sites:[], allow:{}, seconds:5, letin:10, log:{}, shuffle:true, grow:true, quiet:{night:{on:false,from:"22:00",to:"06:00"},morning:{on:false,from:"07:00",to:"07:30"},secs:10}, opens:{}, weekSeen:"", messages:["Remember why\nyou put it down."], block:null, hook:"", closed:{}, level:{}, hardCool:15, hardFrom:"09:00", hardTo:"21:00", pending:[], pkgs:{}, per:{}, parts:{}, modes:[], runs:[], pauseOff:false, delay:0, ideasOn:true, hist:{}, total:{p:0,nm:0}, lastPick:{}, ext:{}};
   function load(){ try{ var raw=localStorage.getItem(KEY); if(!raw && typeof Android!=="undefined" && Android.state){ try{ raw=Android.state()||null; if(raw) localStorage.setItem(KEY, raw); }catch(e){} } var s=JSON.parse(raw); return Object.assign({},DEF,s||{}); }catch(e){ return Object.assign({},DEF); } }
-  function save(){ var j=JSON.stringify(S); try{ localStorage.setItem(KEY, j); }catch(e){} if(NAT){ try{ Android.save(j); }catch(e){} } }
+  // the top bar tile and the home screen widget start a break or mode on the phone's side and mark it with nativeAt:
+  // take those in before saving, so the page doesn't write over them
+  function syncNative(){ if(typeof Android==="undefined" || !Android.state) return false;
+    try{ var n=JSON.parse(Android.state()||"{}"); if((+n.nativeAt||0) > (+S.nativeAt||0)){ S.block=n.block||null; S.runs=n.runs||[]; S.nativeAt=n.nativeAt; return true; } }catch(e){}
+    return false; }
+  function save(){ syncNative(); var j=JSON.stringify(S); try{ localStorage.setItem(KEY, j); }catch(e){} if(NAT){ try{ Android.save(j); }catch(e){} } }
   var S = load();
+  syncNative();
   if(typeof S.message==="string"){ if(S.message && S.messages.indexOf(S.message)<0) S.messages=[S.message]; delete S.message; }
   var $ = function(id){ return document.getElementById(id); };
   function applyLook(){ var day=S.look!=="night"; document.documentElement.classList.toggle("day", day); var m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute("content", day?"#F4F6FB":"#0D1226"); if(NAT){ try{ Android.look(day?"day":"night"); }catch(e){} } }
@@ -1594,6 +1600,7 @@
       $("natOn").textContent = S.svSeen ? "Turn it back on" : "Turn it on"; $("natHelp").style.display = S.svSeen ? "" : "none"; if(location.hash==="#setup/1") drawSetup(1); USAGE=null; if(location.hash==="#pick") drawPick(); if(location.hash==="#setup/2") drawSetup(2); if(location.hash==="#smart") drawSmart(); if(location.hash==="#fix") drawFix(); if(location.hash==="#more") fixBadge(); };
     window.__natCheck();
     document.addEventListener("visibilitychange", function(){ if(!document.hidden) window.__natCheck(); });
+    document.addEventListener("visibilitychange", function(){ if(!document.hidden && syncNative()){ renderBlock(); renderApps(); } });
     // back from the notification access page: show the switch as it is now
     document.addEventListener("visibilitychange", function(){ if(document.hidden || location.hash.indexOf("#app/")!==0) return; var k=decodeURIComponent(location.hash.slice(5)); if(S.per[k]&&S.per[k].muteNotes) redrawOwn(k, nameOf(k)); });
     $("natOn").onclick=function(){ go("setup/1"); };
@@ -2108,6 +2115,7 @@
     if(BLK.t!=="all" && !m) return false;
     if(r){ if(isStrict(r) && until<=r.until){ toast("A strict break can only be made longer"); return false; }
       r=makeManual(r); r.until=until; if(BLK.strict) r.strict=true; save(); renderBlock(); renderApps(); toast(nm+" now until "+g.t+" "+g.ap); return true; }
+    var mn=Math.max(5, Math.round((until-now.getTime())/300000)*5); S.quick={t:m?m.id:"all", mins:mn}; if(!m) S.quickBreak={mins:mn};
     if(!m) S.block={from:now.getTime(), until:until, strict:BLK.strict};
     else { S.runs=manualRuns(); S.runs.push({id:m.id, name:m.name, apps:JSON.parse(JSON.stringify(m.apps)), sites:(m.sites||[]).slice(), from:now.getTime(), until:until, strict:BLK.strict}); }
     save(); renderBlock(); renderApps();
