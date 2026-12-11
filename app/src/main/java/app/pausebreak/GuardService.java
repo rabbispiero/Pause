@@ -157,16 +157,23 @@ public class GuardService extends AccessibilityService {
         if (skip.contains(pkg) && !pkg.equals(getPackageName())) return;
         boolean changed = !pkg.equals(fg);
         if (changed) {
-            long now = System.currentTimeMillis();
-            if (!fg.isEmpty()) {
-                Store.addSpent(this, fg, now - fgSince);
-                Store.addHour(this, fg, fgSince, now);
-                Store.addDayHours(this, fg, fgSince, now);
-            }
+            final long now = System.currentTimeMillis();
+            // Saving the times waits a moment: the pause comes up first, so the app has less time to show.
+            // (The saves run before the next screen change is looked at, so nothing reads old numbers.)
+            final String was = fg;
+            final long wasSince = fgSince;
+            if (!was.isEmpty()) h.post(() -> {
+                Store.addSpent(this, was, now - wasSince);
+                Store.addHour(this, was, wasSince, now);
+                Store.addDayHours(this, was, wasSince, now);
+            });
             if (!fg.isEmpty()) leftAt.put(fg, now);
             // Smart help counts opens of paused apps (coming back within 30 seconds is the same visit)
             Long left = leftAt.get(pkg);
-            if ((left == null || now - left > 30_000L) && Store.guardedApps(this).containsKey(pkg)) Store.addOpen(this, pkg, now);
+            if ((left == null || now - left > 30_000L) && Store.guardedApps(this).containsKey(pkg)) {
+                final String opened = pkg;
+                h.post(() -> Store.addOpen(this, opened, now));
+            }
             fg = pkg;
             fgSince = now;
             visitSince = now;
@@ -846,6 +853,16 @@ public class GuardService extends AccessibilityService {
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
                             | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                     PixelFormat.OPAQUE);
+            // Reach every edge: under the status bar, the navigation bar and the camera cutout too.
+            // Without this, newer Android keeps the cover clear of the bars and the app showed at the top and bottom.
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                lp.setFitInsetsTypes(0);
+                lp.setFitInsetsSides(0);
+                lp.setFitInsetsIgnoringVisibility(true);
+                lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+            } else if (android.os.Build.VERSION.SDK_INT >= 28) {
+                lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            }
             wm.addView(v, lp);
             cover = v;
             final View mine = v;
@@ -867,7 +884,10 @@ public class GuardService extends AccessibilityService {
     static void pageShown() {
         final GuardService g = me;
         if (g == null) return;
-        g.h.postDelayed(new Runnable() { public void run() { g.coverOff(); } }, 200);
+        // only the cover that was up now: a new one (the app jumped over again) stays until its own page shows
+        final View c = g.cover;
+        if (c == null) return;
+        g.h.postDelayed(new Runnable() { public void run() { if (g.cover == c) g.coverOff(); } }, 80);
     }
 
     /**

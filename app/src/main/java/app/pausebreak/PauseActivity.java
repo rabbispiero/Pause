@@ -5,6 +5,8 @@ import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
 import android.window.OnBackInvokedDispatcher;
+import android.view.View;
+import android.view.ViewTreeObserver;
 import android.webkit.WebView;
 
 /** The breath, the picture and Open it. Shown over a paused app. */
@@ -17,6 +19,11 @@ public class PauseActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        // the color reaches every edge: no gray band over the navigation buttons on newer phones
+        if (Build.VERSION.SDK_INT >= 29) {
+            getWindow().setNavigationBarContrastEnforced(false);
+            getWindow().setStatusBarContrastEnforced(false);
+        }
         show(getIntent());
         // Android 13 and newer send Back here instead of onBackPressed
         if (Build.VERSION.SDK_INT >= 33)
@@ -54,8 +61,32 @@ public class PauseActivity extends Activity {
         setContentView(Web.fit(this, web));
     }
 
+    private int resumes;
+
     @Override
-    protected void onResume() { super.onResume(); showing = true; resumedAt = System.currentTimeMillis(); GuardService.pageShown(); }
+    protected void onResume() { super.onResume(); showing = true; resumedAt = System.currentTimeMillis(); coverOffWhenDrawn(); }
+
+    /**
+     * The cover over the paused app comes off only once this page is really on screen.
+     * It came off a fixed moment after the page started, and on a busy phone the app showed for a split second.
+     */
+    private void coverOffWhenDrawn() {
+        final View d = getWindow().getDecorView();
+        final boolean[] done = {false};
+        final int mine = ++resumes;
+        // only for this showing of the page: if it went behind the app and came back, the newer one decides
+        final Runnable off = () -> { if (!done[0] && mine == resumes && showing) { done[0] = true; GuardService.pageShown(); } };
+        final ViewTreeObserver.OnDrawListener drawn = new ViewTreeObserver.OnDrawListener() {
+            @Override public void onDraw() {
+                final ViewTreeObserver.OnDrawListener me = this;
+                // one more frame, so the drawn page has reached the screen
+                d.post(() -> { try { d.getViewTreeObserver().removeOnDrawListener(me); } catch (Exception ignored) { } d.postOnAnimation(off); });
+            }
+        };
+        try { d.getViewTreeObserver().addOnDrawListener(drawn); d.invalidate(); } catch (Exception e) { off.run(); }
+        // never wait long: the cover is the same color as the page, but it hides the breath
+        d.postDelayed(off, 700);
+    }
 
     @Override
     protected void onPause() {
