@@ -231,6 +231,80 @@ final class Bridge {
         }
     }
 
+    /**
+     * How each of these apps was used over the last 7 days, from the phone's own usage log:
+     * {"Y-M-D":{"pkg":{"o":opens,"q":quick checks under 30 sec,"l":longest ms,"h":[ms in each hour]}}}.
+     * A visit counts once you get past the pause; a visit that ends at the pause is not counted here.
+     */
+    @JavascriptInterface
+    public String habits(String pkgsCsv) {
+        JSONObject out = new JSONObject();
+        try {
+            if (!usageOn() || pkgsCsv == null || pkgsCsv.isEmpty()) return "{}";
+            java.util.Set<String> want = new java.util.HashSet<>(java.util.Arrays.asList(pkgsCsv.split(",")));
+            android.app.usage.UsageStatsManager um = (android.app.usage.UsageStatsManager) a.getSystemService(android.content.Context.USAGE_STATS_SERVICE);
+            java.util.Calendar c0 = java.util.Calendar.getInstance();
+            c0.set(java.util.Calendar.HOUR_OF_DAY, 0); c0.set(java.util.Calendar.MINUTE, 0); c0.set(java.util.Calendar.SECOND, 0); c0.set(java.util.Calendar.MILLISECOND, 0);
+            c0.add(java.util.Calendar.DAY_OF_MONTH, -6);
+            long now = System.currentTimeMillis();
+            android.app.usage.UsageEvents ev = um.queryEvents(c0.getTimeInMillis(), now);
+            android.app.usage.UsageEvents.Event e = new android.app.usage.UsageEvents.Event();
+            String me = a.getPackageName(), cur = null;
+            long start = 0, paused = -1;
+            boolean held = false;
+            while (ev.hasNextEvent()) {
+                ev.getNextEvent(e);
+                int t = e.getEventType();
+                String pkg = e.getPackageName();
+                long at = e.getTimeStamp();
+                if (t == 1) { // resumed
+                    if (me.equals(pkg)) { if (cur != null) held = true; continue; }
+                    if (pkg.equals(cur) && (held || paused < 0 || at - paused <= 3000)) {
+                        if (held) start = at; // the visit starts after the pause
+                        held = false; paused = -1; continue;
+                    }
+                    if (cur != null && !held) visit(out, want, cur, start, paused >= 0 ? paused : at);
+                    cur = pkg; start = at; paused = -1; held = false;
+                } else if (t == 2 || t == 23) { // paused, stopped
+                    if (pkg.equals(cur) && paused < 0) paused = at;
+                } else if (t == 16 || t == 26) { // screen off, shut down
+                    if (cur != null && !held) visit(out, want, cur, start, paused >= 0 ? paused : at);
+                    cur = null; paused = -1; held = false;
+                }
+            }
+            if (cur != null && !held) visit(out, want, cur, start, paused >= 0 ? paused : now);
+        } catch (Exception ignored) { }
+        return out.toString();
+    }
+
+    private static void visit(JSONObject out, java.util.Set<String> want, String pkg, long s, long e) {
+        if (!want.contains(pkg) || e <= s) return;
+        long ms = e - s;
+        if (ms > 12 * 3600_000L) return;
+        try {
+            java.util.Calendar d = java.util.Calendar.getInstance();
+            d.setTimeInMillis(s);
+            String dk = d.get(java.util.Calendar.YEAR) + "-" + (d.get(java.util.Calendar.MONTH) + 1) + "-" + d.get(java.util.Calendar.DAY_OF_MONTH);
+            JSONObject day = out.optJSONObject(dk);
+            if (day == null) { day = new JSONObject(); out.put(dk, day); }
+            JSONObject p = day.optJSONObject(pkg);
+            if (p == null) { p = new JSONObject().put("o", 0).put("q", 0).put("l", 0L).put("h", new JSONArray("[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]")); day.put(pkg, p); }
+            p.put("o", p.optInt("o") + 1);
+            if (ms < 30_000L) p.put("q", p.optInt("q") + 1);
+            if (ms > p.optLong("l")) p.put("l", ms);
+            JSONArray h = p.optJSONArray("h");
+            long t = s;
+            while (t < e) {
+                d.setTimeInMillis(t);
+                int hr = d.get(java.util.Calendar.HOUR_OF_DAY);
+                d.set(java.util.Calendar.MINUTE, 0); d.set(java.util.Calendar.SECOND, 0); d.set(java.util.Calendar.MILLISECOND, 0);
+                long next = Math.min(e, d.getTimeInMillis() + 3600_000L);
+                h.put(hr, h.optLong(hr) + (next - t));
+                t = next;
+            }
+        } catch (Exception ignored) { }
+    }
+
     /** Average minutes a day on each app over the last 7 days: {"src":"phone"|"pause"|"none","m":{pkg:min}}. */
     @JavascriptInterface
     public String usage() {
