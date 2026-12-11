@@ -792,7 +792,41 @@ public class GuardService extends AccessibilityService {
         String k = sl + ":" + (now + left) / 60000L;
         if (k.equals(soonWarned)) return;
         soonWarned = k;
-        showNote("Pause It starting soon");
+        showSoon();
+    }
+
+    /** A tiny see-through pill at the top for 3 seconds, then it fades. Nothing to tap. */
+    private void showSoon() {
+        try {
+            final WindowManager wm = (WindowManager) getSystemService(WINDOW_SERVICE);
+            if (wm == null) return;
+            float dp = getResources().getDisplayMetrics().density;
+            TextView t = new TextView(this);
+            t.setText("Pause It starting soon");
+            t.setTextColor(0xFFFFFFFF);
+            t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            int px = (int) (14 * dp), py = (int) (6 * dp);
+            t.setPadding(px, py, px, py);
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(0x99000000);
+            bg.setCornerRadius(16 * dp);
+            t.setBackground(bg);
+            WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
+                    WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
+                    WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                            | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                    PixelFormat.TRANSLUCENT);
+            lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+            lp.y = (int) (40 * dp);
+            t.setAlpha(0f);
+            wm.addView(t, lp);
+            t.animate().alpha(1f).setDuration(200).start();
+            final View v = t;
+            h.postDelayed(() -> v.animate().alpha(0f).setDuration(300).withEndAction(() -> {
+                try { wm.removeView(v); } catch (Exception ignored) { }
+            }).start(), 3000);
+        } catch (Exception ignored) { }
     }
 
     /** No pause for this app: a small note after every so many minutes in a row instead. */

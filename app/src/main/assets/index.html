@@ -2006,12 +2006,12 @@
     if(own){ var ud=el("button","usedef","Use your default ("+S.seconds+" sec)"); ud.onclick=function(){ change(key, name, "seconds", undefined); }; lr.appendChild(ud); }
     k.appendChild(lr);
     if(isApp){ var gon=growOn(key), gr=el("div","srow flat"), gt=el("div","t"), gn=el("div",null,"Longer when you keep coming back");
-      gn.appendChild(infBtn("From your 3rd open of "+name+" in an hour, the pause is 2 sec longer each time.","About longer pauses")); gt.appendChild(gn);
+      gn.appendChild(infBtn("If you keep opening this app again soon after closing it, each pause gets a little longer.","About longer pauses")); gt.appendChild(gn);
       var gg=el("button","tog"+(gon?" on":"")); gg.setAttribute("aria-label","Longer when you keep coming back"); gg.innerHTML="<i></i>";
       gg.onclick=function(){ var nv=!gon; change(key, name, "grow", nv===(S.grow!==false) ? undefined : nv); };
       gr.append(gt,gg); k.appendChild(gr);
       // a small banner a minute before your time runs out, only if you turn it on
-      var son=!!p.soon, sr=el("div","srow flat"), st=el("div","t"); st.appendChild(el("div",null,"Heads-up before the pause"));
+      var son=!!p.soon, sr=el("div","srow flat"), st=el("div","t"); var sn=el("div",null,"Heads-up before the pause"); sn.appendChild(infBtn("Shows a quick heads-up a minute before your pause, so it doesn’t catch you by surprise.","About the heads-up")); st.appendChild(sn);
       var sg=el("button","tog"+(son?" on":"")); sg.setAttribute("aria-label","Heads-up before the pause"); sg.innerHTML="<i></i>";
       sg.onclick=function(){ setPer(key,"soon",son?undefined:true); save(); redrawOwn(key, name); };
       sr.append(st,sg); k.appendChild(sr); }
