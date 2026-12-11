@@ -503,13 +503,13 @@ final class Store {
         return cl != null && closedNow(cl.optJSONArray("app:" + slug));
     }
 
-    /** "Hide notifications while closed" is on for this app. */
+    /** "Hide notifications while it can't open" is on for this app. */
     static boolean muteNotes(Context c, String slug) {
         JSONObject p = per(c, slug);
         return p != null && p.optBoolean("muteNotes", false);
     }
 
-    /** Any app has "Hide notifications while closed" on. */
+    /** Any app has "Hide notifications while it can't open" on. */
     static boolean anyMute(Context c) {
         JSONObject ps = state(c).optJSONObject("per");
         if (ps == null) return false;
