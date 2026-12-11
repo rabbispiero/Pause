@@ -2009,7 +2009,12 @@
       gn.appendChild(infBtn("From your 3rd open of "+name+" in an hour, the pause is 2 sec longer each time.","About longer pauses")); gt.appendChild(gn);
       var gg=el("button","tog"+(gon?" on":"")); gg.setAttribute("aria-label","Longer when you keep coming back"); gg.innerHTML="<i></i>";
       gg.onclick=function(){ var nv=!gon; change(key, name, "grow", nv===(S.grow!==false) ? undefined : nv); };
-      gr.append(gt,gg); k.appendChild(gr); }
+      gr.append(gt,gg); k.appendChild(gr);
+      // a small banner a minute before your time runs out, only if you turn it on
+      var son=!!p.soon, sr=el("div","srow flat"), st=el("div","t"); st.appendChild(el("div",null,"Heads-up before the pause"));
+      var sg=el("button","tog"+(son?" on":"")); sg.setAttribute("aria-label","Heads-up before the pause"); sg.innerHTML="<i></i>";
+      sg.onclick=function(){ setPer(key,"soon",son?undefined:true); save(); redrawOwn(key, name); };
+      sr.append(st,sg); k.appendChild(sr); }
     var nv=el("button","srow flat"), tx=el("div","t"), t1=el("div",null,"Pictures and messages"), t2=el("div",null, ownPics(key) ? "Its own" : "Default");
     tx.append(t1,t2); nv.append(tx, el("span","chev","›")); nv.onclick=function(){ go("pics/"+encodeURIComponent(key)); }; k.appendChild(nv);
     if(ownPics(key)){ var m=(per(key).messages||[]).filter(function(x){ return x.trim(); }).length; listPics(key).then(function(l){ t2.textContent="Its own: "+plural(l.length,"picture")+", "+plural(m,"message"); }); }

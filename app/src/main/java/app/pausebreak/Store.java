@@ -421,6 +421,12 @@ final class Store {
         return p != null && p.optBoolean("pauseOff", false);
     }
 
+    /** "Pause It starting soon" is on for this app (off unless you turn it on). */
+    static boolean soonOn(Context c, String slug) {
+        JSONObject p = per(c, slug);
+        return p != null && p.optBoolean("soon", false);
+    }
+
     /** Today's daily limit for this app in ms, only when reaching it closes the app (0 = none). */
     static long capMs(Context c, String slug) {
         JSONObject p = per(c, slug);

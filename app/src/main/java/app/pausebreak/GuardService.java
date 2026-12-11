@@ -751,6 +751,7 @@ public class GuardService extends AccessibilityService {
         if (sl == null) return;
         long now = System.currentTimeMillis();
         if (Store.appClosed(this, sl)) { guardApp(fg, sl, OPENED); return; }
+        headsUp(sl, now);
         long cap = Store.capMs(this, sl);
         if (cap > 0) {
             long sp = spentNow(fg);
@@ -771,6 +772,27 @@ public class GuardService extends AccessibilityService {
         }
         int d = Store.delay(this, sl);
         if (d > 0 && now >= until && hourUsed(fg) >= d * 60000L) guardApp(fg, sl, FREE_USED);
+    }
+
+    private String soonWarned = "";
+
+    /** "Pause It starting soon" about a minute before the time runs out, for apps where you turned it on. */
+    private void headsUp(String sl, long now) {
+        if (!Store.soonOn(this, sl)) return;
+        long left = Long.MAX_VALUE;
+        long until = Store.allowed(this, "app:" + sl);
+        if (until > now) left = until - now; // the time you picked
+        else if (!Store.pauseOff(this, sl)) {
+            int d = Store.delay(this, sl);
+            if (d > 0) { long l = d * 60000L - hourUsed(fg); if (l > 0) left = l; } // free minutes this hour
+        }
+        long cap = Store.capMs(this, sl);
+        if (cap > 0) { long l = cap - spentNow(fg); if (l > 0) left = Math.min(left, l); } // the daily limit
+        if (left > 65_000L) return;
+        String k = sl + ":" + (now + left) / 60000L;
+        if (k.equals(soonWarned)) return;
+        soonWarned = k;
+        showNote("Pause It starting soon");
     }
 
     /** No pause for this app: a small note after every so many minutes in a row instead. */
