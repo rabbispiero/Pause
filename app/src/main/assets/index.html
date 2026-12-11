@@ -1129,13 +1129,22 @@
   var IDEAS=["Go for a 5 minute walk","Drink a glass of water","Stretch for one minute","Learn something for 2 minutes","Text someone you love","Read one page of a book","Step outside for fresh air","Tidy one small thing","Write down one thing you’re grateful for","Take three slow breaths"];
   // a global setting getting easier: only blocked during a block
   function globalLoosen(fn){ if(blockOn()){ toast("Locked until "+untilTxt()); return false; } fn(); save(); return true; }
-  // an item getting easier, by its level
+  // While you're on an app's page, everything is weighed against how the app was when you opened the page:
+  // what you set there you can still change until you leave. Easier than that still goes through its lock.
+  var VISIT=null;
+  function visitFor(key){ if(!key){ VISIT=null; return; } if(VISIT && VISIT.key===key) return;
+    VISIT={key:key, level:lv(key), closed:JSON.parse(JSON.stringify(S.closed[key]||[])), parts:JSON.parse(JSON.stringify(S.parts[key]||{})), per:JSON.parse(JSON.stringify(S.per[key]||{}))}; }
+  function baseLv(key){ return VISIT && VISIT.key===key ? VISIT.level : lv(key); }
+  function basePer(key){ return VISIT && VISIT.key===key ? VISIT.per : per(key); }
+  function baseEff(key, f){ var p=basePer(key); return p[f]!==undefined ? p[f] : S[f]; }
+  // an item getting easier, by its level when you opened its page
   function itemLoosen(key, name, what, fn, op){
-    var L=lv(key);
+    var L=baseLv(key);
     if(capLocked(key)){ toast("You reached "+name+"’s limit today. You can change it tomorrow."); return false; }
     if(blockOn()){ toast("Locked until "+untilTxt()); return false; }
     if(L==="strict"){ hardGate(what, Object.assign({}, op, {lk:1}), LOCK_MIN); return false; }
     if(L==="hard"){ hardGate(what, op); return false; }
+    if(op) op.lk=1; // it was Easy when you opened the page: a lock you picked just now doesn't stop it yet
     fn(); return true;
   }
   // Hard path: only in the allowed hours, then the code, then a cool-off before it happens
@@ -1401,6 +1410,7 @@
     $("askYes").onclick=function(){ $("askSh").classList.remove("on"); cb(); }; $("askNo").onclick=function(){ $("askSh").classList.remove("on"); }; }
 
   function route(){ var h=location.hash.slice(1), pg="home";
+    visitFor(h.indexOf("app/")===0 ? decodeURIComponent(h.slice(4)) : h.indexOf("pics/")===0 && VISIT ? (decodeURIComponent(h.slice(5))===VISIT.key ? VISIT.key : "") : "");
     if(h!=="running" && $("blocked").classList.contains("on") && $("settings").classList.contains("on")){ $("blocked").classList.remove("on"); renderBlock(); }
     if(NAT && !S.setupDone && h.indexOf("setup/")!==0) h="setup/0";
     if(h==="more"){ pg="morePg"; drawMore(); } else if(h==="pick") pg="pickPg";
@@ -1812,15 +1822,17 @@
     var rm=document.createElement("button"); rm.className="textbtn warn"; rm.textContent="Stop pausing "+name; body.appendChild(rm);
     rm.onclick=function(){ itemLoosen(key, name, "Type this to stop pausing "+name, function(){ applyOp(rmOpOf(key)); save(); toast(name+" removed"); history.back(); }, rmOpOf(key)); };
 
-    // every change saves right away; making it easier still goes through its lock
+    // every change saves right away. Until you leave the page you can change what you set here;
+    // making it easier than it was when you opened the page still goes through its lock
     function commit(){
       var draft = hasHours ? ws : [];
       for(var wi=0; wi<draft.length; wi++){ var ww=draft[wi]; if(!ww.from||!ww.to||ww.from===ww.to) return; if(!ww.days.length) return toast("Pick at least one day"); }
+      var VB = VISIT && VISIT.key===key ? VISIT : {level:L, closed:cl, parts:oldParts};
       var np={}, partsLooser=false;
       for(var pi=0;pi<PL.length;pi++){ var px=PL[pi][0], D=pd[px];
         if(D.on){ if(!D.w.from||!D.w.to||D.w.from===D.w.to) return; if(!D.w.days.length) return toast(PL[pi][1]+": pick at least one day"); np[px]=[D.w]; }
-        if(!coversAll(np[px]||[], oldParts[px]||[])) partsLooser=true; }
-      var looser = RANK[lvl]<RANK[L] || !coversAll(draft, cl) || partsLooser;
+        if(!coversAll(np[px]||[], (VB.parts||{})[px]||[])) partsLooser=true; }
+      var looser = RANK[lvl]<RANK[VB.level] || !coversAll(draft, VB.closed) || partsLooser;
       var setOp=JSON.parse(JSON.stringify({k:"set", key:key, closed:draft, level:lvl, parts:np}));
       function apply(){ applyOp(setOp); save(); toast("Saved"); cl=S.closed[key]||[]; oldParts=S.parts[key]||{}; L=lv(key); }
       if(!looser){ setOp.lk=1; return apply(); }
@@ -1899,13 +1911,16 @@
       nr.append(nt, el("span","chev","›")); nr.onclick=function(){ try{ Android.openNotifs(npk); }catch(e){} }; k.appendChild(nr); }
   }
   // one change to an app's own settings; making it easier goes through its lock
+  // weighed against how it was when you opened the page, so what you set there can still change before you leave
   function change(key, name, f, v){
-    var before=eff(key,f), after=(v===undefined?S[f]:v);
-    if(f==="delay"){ before=delayOf(key); after=v||0; v=v||undefined; }
-    if(f==="pauseOff"){ before=pOff(key); after=!!v; }
+    var bp=basePer(key), before=baseEff(key,f), after=(v===undefined?S[f]:v);
+    if(f==="delay"){ before=key.indexOf("app:")===0 ? (+bp.delay||0) : 0; after=v||0; v=v||undefined; }
+    if(f==="pauseOff"){ before=key.indexOf("app:")===0 && !!bp.pauseOff; after=!!v; }
     if(f==="goal"||f==="goalMode"){ v=v||undefined;
       var cg=goalOf(key), cm=gMode(key), ng=f==="goal"?(v||0):cg, nm=f==="goalMode"?(v||""):cm, R={"":0, flex:1, strict:2};
-      var easier = !!cg && R[cm]>0 && (!ng || ng>cg || R[nm]<R[cm]);
+      var bg=+bp.goal||0, bm=bp.goalMode||"";
+      // easier than when you opened the page: a higher limit, no limit, or a softer "when you reach it"
+      var easier = !!bg && R[bm]>0 && (!ng || ng>bg || R[nm]<R[bm]);
       var gop={k:"per", key:key, f:f, v:v};
       var done=function(){ applyOp(gop); save(); redrawOwn(key, name); };
       if(!easier){ setPer(key,f,v); save(); redrawOwn(key, name); return; }
