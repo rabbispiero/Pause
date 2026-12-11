@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
+import android.os.PowerManager;
 import android.provider.Settings;
 import android.webkit.JavascriptInterface;
 
@@ -289,6 +290,13 @@ final class Bridge {
                 .putExtra(Intent.EXTRA_TEXT, body)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try { a.startActivity(i); } catch (Exception e) { }
+    }
+
+    /** True when the phone lets Pause It keep running (battery set to Unrestricted). Needs no permission. */
+    @JavascriptInterface
+    public boolean batteryFree() {
+        PowerManager pm = (PowerManager) a.getSystemService(Activity.POWER_SERVICE);
+        return pm == null || pm.isIgnoringBatteryOptimizations(a.getPackageName());
     }
 
     @JavascriptInterface
