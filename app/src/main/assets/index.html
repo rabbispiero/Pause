@@ -553,7 +553,7 @@
   </div>
   <div id="breakOn" style="display:none"></div>
   <button class="card closedbar" id="closedBar" style="display:none"><span class="lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="tx"><b id="cbT"></b><span class="s" id="cbS"></span></span><span class="chev" id="cbC">›</span></button>
-  <div class="cap" id="appsCap">Paused apps</div>
+  <div class="cap" id="appsCap">Your apps</div>
   <div class="card" id="apps"></div>
   <button class="big acc" id="addApp">Choose apps</button>
  </div>
@@ -632,7 +632,7 @@
   <div class="top"><button class="back" data-back>‹ Back</button></div>
   <div class="ttl">Your numbers</div>
   <div class="seg" id="wkTab"><button data-v="day">Today</button><button data-v="week">This week</button></div>
-  <div class="card nbig"><div class="nb"><span id="nbT">0 min</span><span class="chg" id="nbC"></span></div><div class="nl">on paused apps</div>
+  <div class="card nbig"><div class="nb"><span id="nbT">0 min</span><span class="chg" id="nbC"></span></div><div class="nl">on your apps</div>
     <div class="nno"><b id="nbNo"></b><div class="meter" id="nbMW"><i id="nbM"></i></div></div></div>
   <div class="cap">Each app</div>
   <div class="card" id="wkApps"></div>
@@ -692,7 +692,7 @@
     <div><b>Pause before apps and websites</b>A breath, then you choose how long or go back.</div>
     <div><b>Daily limit</b>A gentle reminder, or close the app, after your time for the day.</div>
     <div><b>Closed hours</b>Keep an app closed at night or during family time.</div>
-    <div><b>Take a break</b>Close your paused apps for a while with one tap.</div>
+    <div><b>Take a break</b>Close your apps for a while with one tap.</div>
     <div><b>Modes</b>Close a group of apps for work or study, by hand, on a schedule, or when you open an app you pick.</div>
     <div><b>Hide notifications</b>An app's notifications wait while it's closed.</div>
     <div><b>Your week</b>See how often you paused and how much time you got back.</div>
@@ -706,7 +706,7 @@
       <p>Tap Open App info, tap the ⋮ menu at the top right, then Allow restricted settings. Then turn Pause It on again.</p>
       <button class="big ghost" id="abInfo2">Open App info</button></details>
     <details><summary>The app shows for a moment first</summary>
-      <p>Pause It now covers the screen the moment a paused app opens. If you still see a quick flash, tell us which app.</p></details>
+      <p>Pause It now covers the screen the moment one of your apps opens. If you still see a quick flash, tell us which app.</p></details>
     <details><summary>How do I stop pausing an app?</summary>
       <p>Tap the app on the main screen and turn its pause off. If you made it hard to change, Pause It asks you to wait or type a few words first.</p></details>
   </div>
@@ -736,7 +736,7 @@
 
  <div class="pg" id="allPg">
   <div class="top"><button class="back" data-back>‹ Back</button></div>
-  <div class="ttl" id="allTtl">Paused apps</div>
+  <div class="ttl" id="allTtl">Your apps</div>
   <div id="allList"></div>
  </div>
 
@@ -932,7 +932,7 @@
       if(firsts.length>=4){ firsts.sort(function(a,b){ return a-b; }); var med=firsts[Math.floor(firsts.length/2)], a=Math.max(4*60, Math.floor(med/30)*30-30), z=a+120;
         function tm(x){ var h=Math.floor(x/60), mm=x%60; return (h<10?"0":"")+h+":"+(mm<10?"0":"")+mm; }
         out.push({kind:"morning", key:top, name:nameOf(top), pkg:pkgOf(top), m:avgMin(pkgOf(top)), score:20, sig:"morning", v:{on:true, from:tm(a), to:tm(z)},
-          T:"You often open "+nameOf(top)+" first thing in the morning. Try a calm morning?", S:"A longer pause ("+((+q.secs)||10)+" sec) from "+t12(tm(a))+" to "+t12(tm(z))+", for all your paused apps. They still open after it.", D:"a calm morning"}); } }
+          T:"You often open "+nameOf(top)+" first thing in the morning. Try a calm morning?", S:"A longer pause ("+((+q.secs)||10)+" sec) from "+t12(tm(a))+" to "+t12(tm(z))+", for all your apps. They still open after it.", D:"a calm morning"}); } }
     out.sort(function(x,y){ return y.score-x.score; });
     return all ? out : (out[0]||null);
   }
@@ -1012,7 +1012,7 @@
     var good=last7().filter(function(dk){ return dayGood(dk)===true; }).length, nm=0;
     last7().forEach(function(dk){ var h=S.hist[dk]; if(h) Object.keys(h.nm||{}).forEach(function(k){ nm+=h.nm[k]; }); });
     var well=[];
-    if(b>0 && a<b) well.push(spentTxt(b-a)+" less on your paused apps than the week before");
+    if(b>0 && a<b) well.push(spentTxt(b-a)+" less on your apps than the week before");
     if(good) well.push(good===1 ? "1 good day" : good+" good days");
     if(nm) well.push("You said no "+nm+(nm===1?" time":" times"));
     var best=null; S.apps.forEach(function(x){ var dv=(was[x]||0)-(now[x]||0); if(dv>=10 && (!best||dv>best.d)) best={n:x,d:dv}; }); if(best && well.length<3) well.push(best.n+": "+spentTxt(best.d)+" less");
@@ -1034,7 +1034,7 @@
           mode={id:"m"+Date.now().toString(36), name:nmM, apps:tops.map(function(x){ return {n:nameOf(x.k), p:pkgOf(x.k)}; }), sites:[], strict:false, sched:{on:true, from:hh(hr), to:hh(hr+2), days:ALL.slice()}};
           modeTxt=nmM+": "+appsTxt(mode.apps)+(mode.apps.length>1?" close":" closes")+" from "+hSpan(hr,hr+2)+" every day. You can still add time if you need it."; } } }
     RV.s=[{c:"Went well", t:"Nice work this week", l:well, k:"up"},
-      {c:"To work on", t:work.length?"One thing to work on":"Nothing big stands out", l:work.length?work:["Your paused apps stayed calm. Nice!"], k:"aim"},
+      {c:"To work on", t:work.length?"One thing to work on":"Nothing big stands out", l:work.length?work:["Your apps stayed calm. Nice!"], k:"aim"},
       {c:"Try this mode", t:mode?"A mode for your busiest time":"Your modes", l:[modeTxt], k:"mode", mode:mode}];
     RV.i=0; paintReview(); }
   function paintReview(){ var s=RV.s[RV.i], box=$("rvSlide"); box.innerHTML=""; box.className="card rvslide rv-"+s.k;
@@ -1553,7 +1553,7 @@
     if(!S.apps.length && !(S.sites||[]).length){ var e=document.createElement("div"); e.className="empty"; e.textContent="No apps yet. Tap the button below to choose."; box.appendChild(e); }
     allRows(box);
     var more=el("button","seeall"); more.id="seeAll"; more.style.display="none"; more.onclick=function(){ go("all"); }; box.appendChild(more);
-    $("appsCap").textContent = (S.sites||[]).length ? "Paused apps and websites" : "Paused apps";
+    $("appsCap").textContent = (S.sites||[]).length ? "Your apps and websites" : "Your apps";
     var hr=new Date().getHours(); $("hello").textContent = hr<5?"Good night":hr<12?"Good morning":hr<17?"Good afternoon":hr<21?"Good evening":"Good night";
     var th=hist(), tp=0, tn=0; Object.keys(th.n||{}).forEach(function(k){ tp+=+th.n[k]||0; }); Object.keys(th.nm||{}).forEach(function(k){ tn+=+th.nm[k]||0; }); $("heroN").textContent=tn; $("heroS").textContent=tp; $("heroSL").textContent=tp===1?"pause":"pauses"; $("hero").onclick=function(){ WK_TAB="day"; go("week"); }; $("hero").onkeydown=function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); WK_TAB="day"; go("week"); } };
     renderClosedBar(); renderWeekCard(); renderTip(); renderSmart(); fitHome();
@@ -1590,7 +1590,7 @@
     else {
       if(S.apps.length){ var ca=el("div","card"); S.apps.forEach(function(a){ var key="app:"+slug(a); ca.appendChild(itemRow(a, key, pkgOf(key))); }); b.append(el("div","cap","Apps"), ca); }
       var cs=el("div","card"); st.forEach(function(h){ cs.appendChild(itemRow(h, "site:"+h, "")); }); b.append(el("div","cap","Websites"), cs); }
-    $("allTtl").textContent=(S.sites||[]).length?"Paused apps and websites":"Paused apps"; }
+    $("allTtl").textContent=(S.sites||[]).length?"Your apps and websites":"Your apps"; }
   // home fits on one screen: show as many rows as fit, then "See all"
   function fitHome(){ var box=$("apps"), more=$("seeAll"); if(!more) return;
     var rows=[].filter.call(box.children,function(x){ return x.classList.contains("arow"); });
@@ -2038,7 +2038,7 @@
   function blkTarget(v){ BLK.t=v; var m=modeById(v), r=targetRun(v); BLK.strict = r ? isStrict(r) : (m ? isStrict(m) : true); drawWhat(); drawSheet(); }
   function drawWhat(){ var b=$("blkWhat"); b.innerHTML="";
     function chip(lbl, v){ var c=el("button","wchip"+(BLK.t===v?" sel":""), lbl); c.onclick=function(){ blkTarget(v); }; b.appendChild(c); }
-    chip("All paused apps","all"); (S.modes||[]).forEach(function(m){ chip(m.name, m.id); });
+    chip("All your apps","all"); (S.modes||[]).forEach(function(m){ chip(m.name, m.id); });
     var a=el("button","wchip add","+ New mode"); a.onclick=function(){ $("breakSh").classList.remove("on"); MD=null; MODE_BACK="sheet"; go("mode/new"); }; b.appendChild(a); }
   function drawSheet(){ var r=targetRun(BLK.t), m=modeById(BLK.t);
     sseg($("blkStrict"), BLK.strict, function(v){ BLK.strict=v; drawSheet(); }, r && isStrict(r));
@@ -2067,7 +2067,7 @@
     var man=manualRuns(); if((S.runs||[]).length!==man.length){ S.runs=man; save(); }
     var live=runsOn();
     var box=$("breakOn"), cards=[]; box.innerHTML="";
-    if(on) cards.push({k:"all", t:"On a break until ", u:S.block.until, sub:((S.sites||[]).length?"Your paused apps and websites are":"Your paused apps are")+" closed.", st:isStrict(S.block)});
+    if(on) cards.push({k:"all", t:"On a break until ", u:S.block.until, sub:((S.sites||[]).length?"Your apps and websites are":"Your apps are")+" closed.", st:isStrict(S.block)});
     live.forEach(function(r){ var cl=whatTxt(r)+((r.apps||[]).length+(r.sites||[]).length===1?" is":" are")+" closed.";
       if(r.open && !r.left) cards.push({k:r.id, t:modeTag(r.name)+" is on", u:0, sub:"While you're in "+r.appName+", and "+graceTxt()+" after you leave. "+cl, st:isStrict(r)});
       else cards.push({k:r.id, t:r.name+" until ", u:r.until, sub:cl, st:isStrict(r)}); });
@@ -2327,7 +2327,7 @@
       if(ok || (lv(key)!=="normal" && !blockOn() && !capLocked(key))) fin(); };
   }
   function renderWeekCard(){ var c=$("weekCard"); if(!c) return; var show=false, sun=new Date(); sun.setDate(sun.getDate()-sun.getDay()); var wkKey=dayKey(sun.getTime());
-    if(S.weekSeen!==wkKey && !(smOn() && new Date().getDay()===0 && new Date().getHours()<8)){ var tot=sumOf(weekSums(weekData(),1,7)); if(tot>0){ show=true; $("weekCardS").textContent=spentTxt(tot)+" on your paused apps"; } }
+    if(S.weekSeen!==wkKey && !(smOn() && new Date().getDay()===0 && new Date().getHours()<8)){ var tot=sumOf(weekSums(weekData(),1,7)); if(tot>0){ show=true; $("weekCardS").textContent=spentTxt(tot)+" on your apps"; } }
     c.style.display=show?"":"none"; c.onclick=function(){ S.weekSeen=wkKey; save(); WK_TAB="week"; go(smOn()?"review":"week"); }; }
   // a small "i" that shows a short explanation right under it, tap again to hide
   function infBtn(t, label){ var b=el("button","inf","i"); b.dataset.t=t; b.setAttribute("aria-label", label||"More about this"); return b; }
