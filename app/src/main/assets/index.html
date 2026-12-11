@@ -1912,7 +1912,7 @@
     var m2=body.children.length;
     var c2=document.createElement("div"); c2.className="cap"; c2.textContent="How easy to change later?"; body.appendChild(c2);
     var k2=document.createElement("div"); k2.className="card";
-    var OPT={normal:["Easy","Change anything any time."], hard:["Hard","Type a code, then wait "+S.hardCool+" min."], strict:["Locked","Add limits any time. Making it easier takes a code and a 3-day wait."]};
+    var OPT={normal:["Easy","Change anything any time."], hard:["Hard","Type a code, then wait "+S.hardCool+" min. Only available from 9 AM to 9 PM."], strict:["Locked","Add limits any time. Making it easier takes a code and a 3-day wait. Only available from 9 AM to 9 PM."]};
     var opts={};
     ["normal","hard","strict"].forEach(function(v){ var o=document.createElement("button"); o.className="opt"; var dt=document.createElement("span"); dt.className="dot"; var tx=document.createElement("div"); tx.className="tx"; var x1=document.createElement("div"); x1.textContent=OPT[v][0]; var x2=document.createElement("div"); x2.textContent=OPT[v][1]; tx.append(x1,x2); o.append(dt,tx); o.onclick=function(){ if(v===lvl) return; if(v==="strict" && L!=="strict") return ask("Lock "+name+"? Making it easier, removing it, or shortening its closed hours will take a code and a 3-day wait.", "Yes, lock it", function(){ lvl=v; paint(); commit(); }); lvl=v; paint(); commit(); }; opts[v]=o; k2.appendChild(o); });
     function paint(){ for(var v in opts) opts[v].classList.toggle("sel", v===lvl); }
