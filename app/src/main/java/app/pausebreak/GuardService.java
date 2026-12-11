@@ -120,6 +120,8 @@ public class GuardService extends AccessibilityService {
 
         if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             if (skip.contains(pkg) && !pkg.equals(getPackageName())) return;
+            winPkg = pkg;
+            winClass = e.getClassName() == null ? "" : e.getClassName().toString().toLowerCase();
             onFront(pkg);
         } else if (type == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED && !pkg.equals(fg)
                 && !skip.contains(pkg) && Store.guardedApps(this).containsKey(pkg)) {
@@ -193,6 +195,7 @@ public class GuardService extends AccessibilityService {
             if (!who.equals(declined)) declined = "";
         }
         if (pkg.equals(getPackageName())) return;
+        if (onCall()) return;
         if (jumpedOver(pkg)) { backOnTop(); return; }
         if (changed && otherBrowser(pkg) && (Store.blockAdult(this) || Store.blockGamble(this))) { closeBrowser(pkg); return; }
         String sl = Store.guardedApps(this).get(pkg);
@@ -297,7 +300,7 @@ public class GuardService extends AccessibilityService {
 
     private void maybeAsk(String pkg) {
         if (ask != null && !pkg.equals(askPkg)) hideAsk(); // the last app's card, still waiting its moment to go
-        if (ask != null || PauseActivity.showing || pkg.equals(declined)) return;
+        if (ask != null || PauseActivity.showing || pkg.equals(declined) || onCall()) return;
         org.json.JSONObject m = Store.openTrigger(this, pkg);
         if (m == null) return;
         for (org.json.JSONObject r : Store.runs(this)) if (m.optString("id").equals(r.optString("id"))) return;
@@ -437,6 +440,48 @@ public class GuardService extends AccessibilityService {
         if (n.size() == 1) return n.get(0);
         if (n.size() <= 3) return android.text.TextUtils.join(", ", n.subList(0, n.size() - 1)) + " and " + n.get(n.size() - 1);
         return n.get(0) + ", " + n.get(1) + " and " + (n.size() - 2) + " more";
+    }
+
+    // ---------- phone calls are never paused
+    // While a call rings or is going on (a phone call, or a WhatsApp, Messenger or other app call),
+    // no pause, no closed-app page and no Start card shows. Needs no permission: the phone's sound mode
+    // says when a call is on, and the call screen itself is let through even before that.
+    private String winPkg = "", winClass = "";
+    private static final String[] CALL_APPS = {
+            "com.android.server.telecom", "com.android.incallui", "com.samsung.android.incallui",
+            "com.google.android.dialer", "com.android.dialer", "com.samsung.android.dialer",
+    };
+    private static final String[] CALL_SCREENS = {"voip", "incall", "callactivity", "callscreen", "incomingcall", "ongoingcall", ".rtc.", ".calling."};
+
+    private boolean onCall() {
+        try {
+            android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+            int m = am == null ? 0 : am.getMode();
+            // ringing, a phone call, an app call (WhatsApp and the like), call screening
+            if (m >= android.media.AudioManager.MODE_RINGTONE && m <= 6) return true;
+        } catch (Exception ignored) { }
+        String front = fg;
+        if (isCallApp(front)) return true;
+        // a call screen inside an app, like WhatsApp's incoming call
+        if (!winPkg.isEmpty() && winPkg.equals(front)) {
+            for (String c : CALL_SCREENS) if (winClass.contains(c)) return true;
+        }
+        return false;
+    }
+
+    private String dialer;
+
+    private boolean isCallApp(String pkg) {
+        if (pkg == null || pkg.isEmpty()) return false;
+        for (String c : CALL_APPS) if (c.equals(pkg)) return true;
+        if (dialer == null) {
+            dialer = "";
+            try {
+                android.telecom.TelecomManager tm = (android.telecom.TelecomManager) getSystemService(TELECOM_SERVICE);
+                if (tm != null && tm.getDefaultDialerPackage() != null) dialer = tm.getDefaultDialerPackage();
+            } catch (Exception ignored) { }
+        }
+        return pkg.equals(dialer);
     }
 
     /** The app that owns the window you're using now. */
@@ -784,7 +829,7 @@ public class GuardService extends AccessibilityService {
 
     private boolean show(String key, String q) {
         long now = System.currentTimeMillis();
-        if (PauseActivity.showing) return false;
+        if (PauseActivity.showing || onCall()) return false;
         if (key.equals(lastShownKey) && now - lastShownAt < 1200 && PauseActivity.closedAt < lastShownAt) return false;
         lastShownKey = key;
         lastShownAt = now;
@@ -832,6 +877,7 @@ public class GuardService extends AccessibilityService {
 
     /** Put the same pause back on top (it keeps its breath going), with the cover hiding the app meanwhile. */
     private void backOnTop() {
+        if (onCall()) return;
         lastBack = System.currentTimeMillis();
         coverOn();
         try {
