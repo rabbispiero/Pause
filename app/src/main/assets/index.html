@@ -2006,7 +2006,7 @@
     if(own){ var ud=el("button","usedef","Use your default ("+S.seconds+" sec)"); ud.onclick=function(){ change(key, name, "seconds", undefined); }; lr.appendChild(ud); }
     k.appendChild(lr);
     if(isApp){ var gon=growOn(key), gr=el("div","srow flat"), gt=el("div","t"), gn=el("div",null,"Longer when you keep coming back");
-      gn.appendChild(infBtn("Every time you open this app in the same hour counts. From the 3rd time, each pause is 2 seconds longer than the one before, up to 30 seconds. It goes back to normal as the hour passes.","About longer pauses")); gt.appendChild(gn);
+      gn.appendChild(infBtn("When this is on, the pause gets longer if you keep coming back to this app. From the 3rd time you open it within an hour, each pause adds 2 seconds, up to 30 seconds. After an hour, it’s back to normal.","About longer pauses")); gt.appendChild(gn);
       var gg=el("button","tog"+(gon?" on":"")); gg.setAttribute("aria-label","Longer when you keep coming back"); gg.innerHTML="<i></i>";
       gg.onclick=function(){ var nv=!gon; change(key, name, "grow", nv===(S.grow!==false) ? undefined : nv); };
       gr.append(gt,gg); k.appendChild(gr);
