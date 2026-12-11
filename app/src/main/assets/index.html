@@ -1552,7 +1552,7 @@
   function renderSites(){ var sb=$("sites"); sb.innerHTML=""; (S.sites||[]).forEach(function(h){ sb.appendChild(itemRow(h, "site:"+h, "")); }); }
 
   // choose apps: every app on the phone, tick to pause
-  var USAGE=null, PICKCTX=null, USKIP=false;
+  var USAGE=null, PICKCTX=null, USKIP=false, BSKIP=false;
   // back from the Usage access screen: read the times again and redraw the open list
   document.addEventListener("visibilitychange", function(){ if(document.hidden) return; USAGE=null; if(location.hash==="#setup/2"){ drawSetup(2); return; } var c=PICKCTX; if(c && document.body.contains(c.box)) fillPick(c.box, c.qv, c.changed); });
   // average minutes a day on each app over the last week: from Android when Usage access is on, otherwise what Pause It saw
@@ -1618,6 +1618,19 @@
       if(again) body.appendChild(el("div","step","Turn on Pause It"));
       body.appendChild(el("div","sbig serif", svOn?"Pause It is on":"Let Pause It see when an app opens"));
       if(svOn){
+        // some phones close apps to save battery: ask once to let Pause It stay on (opens App info, no special permission)
+        var bf=true; try{ bf=Android.batteryFree(); }catch(e){}
+        if(!bf && !BSKIP){
+          var bv=el("div","sv"); bv.innerHTML='<svg width="110" height="110" viewBox="0 0 96 96"><circle cx="48" cy="48" r="44" fill="rgba(63,207,183,.16)"/><rect x="28" y="30" width="36" height="36" rx="7" fill="none" style="stroke:var(--glow)" stroke-width="5"/><rect x="66" y="41" width="5" height="14" rx="2" style="fill:var(--glow)"/><path d="M48 36l-8 13h8l-3 11 10-15h-8l3-9z" style="fill:var(--glow)"/></svg>'; body.appendChild(bv);
+          body.appendChild(el("div","sbig serif","Keep Pause It awake"));
+          body.appendChild(el("div","ssub","Some phones close apps to save battery. Let Pause It stay on, so your pause always shows up."));
+          var bc=el("div","card"), bl=el("div","nlist");
+          ["Tap the button below.","Tap Battery (or App battery usage).","Pick Unrestricted, then come back here."].forEach(function(t){ bl.appendChild(el("div",null,t)); });
+          bc.appendChild(bl); body.appendChild(bc);
+          var bb=el("button","big acc","Keep it on"); bb.onclick=function(){ try{ Android.openAppInfo(); }catch(e){} }; body.appendChild(bb);
+          var bn=el("button","linkbtn","Not now"); bn.onclick=function(){ BSKIP=true; drawSetup(1); }; body.appendChild(bn);
+          return;
+        }
         var ok=el("div","sv"); ok.innerHTML='<svg width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="44" fill="rgba(63,207,183,.16)"/><path d="M30 49l12 12 24-26" fill="none" style="stroke:var(--glow)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>'; body.appendChild(ok);
         body.appendChild(el("div","ssub","Nice. Pause It can now step in when you open an app you picked."));
         var nx=el("button","big acc", again?"Done":"Next"); nx.onclick=function(){ if(again) finish(); else to(2); }; body.appendChild(nx);
