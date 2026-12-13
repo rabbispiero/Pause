@@ -9,8 +9,6 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 108 108%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%2724%27 y1=%2724%27 x2=%2784%27 y2=%2784%27 gradientUnits=%27userSpaceOnUse%27%3E%3Cstop offset=%270%27 stop-color=%27%2334D399%27/%3E%3Cstop offset=%271%27 stop-color=%27%233B82F6%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%27108%27 height=%27108%27 rx=%2724%27 fill=%27%23F4F6FB%27/%3E%3Ccircle cx=%2754%27 cy=%2754%27 r=%2730%27 fill=%27%23E2E7F2%27/%3E%3Cpath d=%27M54 54V24A30 30 0 1 1 24 54z%27 fill=%27url(%23g)%27/%3E%3Ccircle cx=%2754%27 cy=%2754%27 r=%277%27 fill=%27%23F4F6FB%27/%3E%3C/svg%3E">
 <style>
   /* fonts ship inside the app, so nothing is downloaded */
-  @font-face{font-family:'DM Serif Display';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/dmserif-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
-  @font-face{font-family:'DM Serif Display';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/dmserif-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
   @font-face{font-family:'Inter';font-style:normal;font-weight:200 700;font-display:swap;src:url(fonts/inter-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
   @font-face{font-family:'Inter';font-style:normal;font-weight:200 700;font-display:swap;src:url(fonts/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
   @font-face{font-family:'Nunito';font-style:normal;font-weight:600 800;font-display:swap;src:url(fonts/nunito-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
@@ -21,7 +19,7 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:Inter,system-ui,sans-serif}
   body{overscroll-behavior:none}
-  .serif{font-family:"DM Serif Display",Georgia,serif;font-weight:400}
+  .serif{font-family:Nunito,Inter,system-ui,sans-serif;font-weight:700}
   .screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;padding-bottom:max(24px,env(safe-area-inset-bottom))}
   .screen.on{display:flex}
   button{font:inherit;border:0;cursor:pointer}
@@ -36,7 +34,7 @@
   .ring .num span{font-family:Nunito,Inter,sans-serif;font-weight:800;font-size:12px;letter-spacing:2px;opacity:.55;margin-top:8px}
   .halo{position:absolute;inset:-22px;border-radius:50%;box-shadow:0 0 60px 6px rgba(110,231,210,.18)}
   #arc{transition:height linear}
-  .breath{margin-top:44px;font-size:26px}
+  .breath{margin-top:44px;font-size:24px}
   .muted{opacity:.55;font-size:15px;margin-top:10px}
   /* after */
   #after{justify-content:center;align-items:stretch;background:var(--bg)}
@@ -342,7 +340,7 @@
   .rvslide{padding:26px 22px!important;min-height:300px;animation:arise .45s ease-out both;border-top:5px solid var(--acc)!important}
   .rv-aim{border-top-color:#F5B95C!important} .rv-mode{border-top-color:#8B9CF7!important}
   .rvcap{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--glow)}
-  .rvttl{font-size:30px;line-height:1.15;margin:8px 0 18px}
+  .rvttl{font-size:28px;line-height:1.2;margin:8px 0 18px}
   .rvli{position:relative;padding-block:10px;padding-inline:28px 0;font-size:17px;line-height:1.4;border-top:1px solid var(--line)} .rvli:first-child{border-top:0}
   .rvli::before{content:"";position:absolute;inset-inline-start:4px;top:17px;width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,#34D399,#3B82F6)}
   .rv-aim .rvli::before{background:#F5B95C} .rv-mode .rvli::before{background:#8B9CF7}
@@ -380,7 +378,7 @@
   .dots i{width:8px;height:8px;border-radius:4px;background:var(--off);transition:all .2s}
   .dots i.on{width:26px;background:var(--acc)}
   .sv{display:flex;justify-content:center;margin:18px 0 8px}
-  .sbig{font-size:34px;line-height:1.15;text-align:center;margin:10px 8px 10px}
+  .sbig{font-size:31px;line-height:1.2;text-align:center;margin:10px 8px 10px}
   .ssub{font-size:18px;line-height:1.5;color:#B9C1DA;text-align:center;margin:0 8px 22px} html.day .ssub{color:#4A536E}
   .swhy{font-size:18px;line-height:1.4;font-weight:700;color:var(--glow);text-align:center;margin:0 8px 12px}
   /* green titles in the day look: darker green so they're easy to read (about 6 to 1 contrast) */
@@ -502,7 +500,7 @@
   #blocked.skip .lbl,#blocked.skip #bTime,#blocked.skip #bAmpm,#blocked.skip .bar,#blocked.skip .barlbl,#blocked.skip #bApp{display:none}
   #bSkip{display:none;text-align:center} #blocked.skip #bSkip{display:block}
   #bSkip svg{width:76px;height:76px;margin:6px auto 16px;display:block}
-  #bSkip h2{font:400 34px/1.1 "DM Serif Display",Georgia,serif;margin:0 0 10px;color:var(--gfg);text-wrap:balance}
+  #bSkip h2{font:700 31px/1.15 Nunito,Inter,system-ui,sans-serif;margin:0 0 10px;color:var(--gfg);text-wrap:balance}
   #bSkip p{margin:0 0 6px;font-size:18px;color:var(--gsub);text-wrap:balance}
   #blocked .bblob{position:absolute;border-radius:50%;filter:blur(48px);opacity:var(--blo);pointer-events:none;z-index:0}
   #blocked .bblob.b1{width:62vw;height:62vw;max-width:300px;max-height:300px;background:#4fd8b8;top:12%;left:-18%}
