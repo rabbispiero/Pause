@@ -941,10 +941,24 @@
   function smSync(){ if(!S.smart) return; var gd={}; appKeys().forEach(function(k){ gd[pkgOf(k)]={r:gdRule(k), g:gdGoal(k)}; });
     if(JSON.stringify(gd)!==JSON.stringify(S.smart.gd||{})){ S.smart.gd=gd; save(); } }
 
+  // Suggestions remember every answer: an idea you kept never comes back; X, Not now or Go back hides it for 4 weeks;
+  // and once you answer an idea for an app, that app gets no other idea for 4 weeks
+  var SUG_WAIT=28*864e5;
+  function sigKey(sig){ var p=String(sig).split(":"); return p[0]==="app" && p[1] ? "app:"+p[1] : ""; }
+  function ideaFresh(sig, key){ var no=S.tipNo||{}, K=S.sugKept||{}, A=S.sugApp||{}, now=Date.now(); key=key||sigKey(sig);
+    if(K[sig]) return false;
+    if(no[sig] && now-no[sig] < SUG_WAIT) return false;
+    if(key && A[key] && now-A[key] < SUG_WAIT) return false;
+    return true; }
+  // how: "kept" (on for good), "no" (X, Not now, Go back), "trial" (trying it now)
+  function ideaAnswered(t, how){ var now=Date.now(), key=t.key||sigKey(t.sig);
+    if(key && t.kind!=="morning"){ S.sugApp=S.sugApp||{}; S.sugApp[key]=now; }
+    if(how==="kept"){ S.sugKept=S.sugKept||{}; S.sugKept[t.sig]=now; }
+    else if(how==="no"){ S.tipNo=S.tipNo||{}; S.tipNo[t.sig]=now; } }
   // ideas from what the phone noticed: a busy time, coming back again and again, first thing in the morning, a part like Reels
   function smartIdea(all){
-    var D=smData(), no=S.tipNo||{}, out=[];
-    function fresh(sig){ return !(no[sig] && Date.now()-no[sig] < 28*864e5); }
+    var D=smData(), out=[];
+    function fresh(sig){ return ideaFresh(sig); }
     appKeys().forEach(function(key){ var pk=pkgOf(key), name=nameOf(key), m=avgMin(pk); if(pOff(key)) return;
       var b=busyOf(function(dk){ return ((D[dk]||{})[pk]||{}).h; });
       if(b && b.days>=3 && b.min>=15 && !per(key).qt && fresh(key+":qt")){ var secs=Math.min(20, Math.max(15,(eff(key,"seconds")|0)+10));
@@ -2315,12 +2329,12 @@
   var TRY_MS=3*864e5;
   function wkKeyNow(){ var sun=new Date(); sun.setDate(sun.getDate()-sun.getDay()); return dayKey(sun.getTime()); }
   function tipIdea(all){
-    var U=usage(), M=U.m||{}, add=null, tight=null, no=S.tipNo||{}, adds=[], tights=[];
-    function fresh(sig){ return !(no[sig] && Date.now()-no[sig] < 28*864e5); }
+    var U=usage(), M=U.m||{}, add=null, tight=null, adds=[], tights=[];
+    function fresh(sig, key){ return ideaFresh(sig, key); }
     if(U.src!=="none"){
       if(!ALLAPPS){ try{ ALLAPPS=JSON.parse(Android.apps()); }catch(e){ ALLAPPS=[]; } }
       var have={}; S.apps.forEach(function(a){ have[slug(a)]=1; var pk=(S.pkgs||{})[slug(a)]; if(pk) have[pk]=1; });
-      ALLAPPS.forEach(function(x){ var m=+M[x.pkg]||0; if(m<30 || have[x.pkg] || have[slug(x.label)] || !fresh("add:"+x.pkg)) return;
+      ALLAPPS.forEach(function(x){ var m=+M[x.pkg]||0; if(m<30 || have[x.pkg] || have[slug(x.label)] || !fresh("add:"+x.pkg, "app:"+slug(x.label))) return;
         var c0={kind:"add", pkg:x.pkg, name:x.label, key:"app:"+slug(x.label), m:m, sig:"add:"+x.pkg,
           T:"Try pausing "+x.label+" for 3 days?", S:"It’s one of your most used apps, about "+spentTxt(m)+" a day. The pause only asks first, and you can still open it.", D:"pausing "+x.label}; adds.push(c0); if(!add || m>add.m) add=c0; });
     }
@@ -2342,7 +2356,7 @@
     var t=(smOn() && smartIdea())||tipIdea(); if(!t) return;
     if(S.smart && S.smart.push && S.smart.push.wk===wk && S.smart.push.id){ S.smart.push.id=""; save(); } // seen here, so no notification for it
     $("tipT").textContent=String(t.T).replace(/,? for 3 days\?$/,"?"); $("tipS").textContent=t.S; $("tipYes").textContent="Try it"; $("tipNo").textContent="Not now"; c.style.display=""; tipBtns(true);
-    $("tipNo").onclick=function(){ S.tipSeen=wk; S.tipNo=S.tipNo||{}; S.tipNo[t.sig]=Date.now(); save(); c.style.display="none"; };
+    $("tipNo").onclick=function(){ S.tipSeen=wk; ideaAnswered(t,"no"); save(); c.style.display="none"; };
     $("tipYes").onclick=function(){ tipBtns(false); lensRow($("tipLens"), function(ms){ S.tipSeen=wk; tryIdea(t, ms); c.style.display="none"; }); };
   }
   function trials(){ if(S.trial){ S.trials=(S.trials||[]).concat([S.trial]); delete S.trial; save(); } return S.trials||(S.trials=[]); }
@@ -2353,13 +2367,16 @@
     if(t.kind==="add"){ if(!S.apps.some(function(a){ return slug(a)===slug(t.name); })) S.apps.push(t.name); S.pkgs=S.pkgs||{}; S.pkgs[slug(t.name)]=t.pkg; }
     else if(t.kind!=="per") smApply(t, tr);
     else { tr.f=t.f; tr.v=t.v; tr.prev=t.prev; if(t.f==="goal"){ tr.prevMode=per(t.key).goalMode; setPer(t.key,"goalMode",undefined); } setPer(t.key,t.f,t.v); }
+    ideaAnswered(t, ms ? "trial" : "kept");
     if(ms){ trials().push(tr); var u=new Date(tr.until); save(); toast("Trying it until "+(ms>6*864e5 ? DN[u.getDay()]+", "+u.toLocaleDateString("en-US",{month:"short",day:"numeric"}) : DN[u.getDay()])); }
     else { save(); toast("Done. It stays on"); }
     renderApps(); }
   // Settings > Suggestions: every idea that fits right now; X hides one for 4 weeks
   function ideasAll(){ if(!NAT) return []; var seen={}, out=[], TL=trials(); if(!S.since){ S.since=Date.now(); save(); }
     var L=[]; try{ L=(smOn()?smartIdea(true):[]).concat(tipIdea(true)); }catch(e){ L=[]; }
+    var app={};
     L.forEach(function(t){ if(!t || seen[t.sig]) return; seen[t.sig]=1;
+      if(t.kind!=="morning" && t.key){ if(app[t.key]) return; app[t.key]=1; }
       if(TL.some(function(x){ return x.sig===t.sig || (x.kind!=="morning" && t.kind!=="morning" && x.key===t.key); })) return; out.push(t); });
     return out; }
   function sugBadge(){ var n=ideasAll().length, b=$("sugN"); b.textContent=n; b.style.display=n?"":"none"; }
@@ -2370,7 +2387,7 @@
     L.forEach(function(t){ var open=t.sig===SUGOPEN, r=el("div","sgr"+(open?" open":"")), hd=el("button","sgh");
       hd.append(el("b",null,String(t.T).replace(/,? for 3 days\?$/,"?")), el("span","chev",open?"⌄":"›"));
       hd.onclick=function(){ SUGOPEN=open?"":t.sig; drawSug(); };
-      var x=el("button","x","✕"); x.setAttribute("aria-label","Hide this idea"); x.onclick=function(){ S.tipNo=S.tipNo||{}; S.tipNo[t.sig]=Date.now(); save(); drawSug(); };
+      var x=el("button","x","✕"); x.setAttribute("aria-label","Hide this idea"); x.onclick=function(){ ideaAnswered(t,"no"); save(); drawSug(); };
       var top=el("div","sgtop"); top.append(hd,x); r.appendChild(top);
       if(open){ var bd=el("div","sgbody"); bd.appendChild(el("span","s",t.S)); var lr=el("div","lens2"); lensRow(lr, function(ms){ SUGOPEN=""; tryIdea(t, ms); drawSug(); }); bd.appendChild(lr); r.appendChild(bd); }
       list.appendChild(r); }); }
@@ -2379,15 +2396,15 @@
   function tipBtns(on){ var c=$("tipCard"); c.querySelector(".btns").style.display=on?"":"none"; $("tipLens").style.display=on?"none":""; }
   function tipDone(c, T){ var tdays=Math.max(1,Math.round((T.until-T.from)/864e5));
     var sm0=smStill(T), still = sm0!==null ? sm0 : T.kind==="add" ? S.apps.some(function(a){ return slug(a)===slug(T.name); }) : JSON.stringify(per(T.key)[T.f])===JSON.stringify(T.v);
-    if(!still){ dropTrial(T); save(); return; }
+    if(!still){ ideaAnswered(T,"no"); dropTrial(T); save(); return; }
     var data=weekData(), ms=0; if(T.pkg){ for(var i=0;i<=tdays;i++){ var d=data[dayKey(T.from+i*864e5)]; if(d && d[T.pkg]) ms+=d[T.pkg]; } }
     var now=Math.round(ms/60000/tdays), b=+T.before||0, res="";
     if(T.pkg && b) res = now<b*0.9 ? "About "+spentTxt(now)+" a day, down from "+spentTxt(b)+". " : now>b*1.1 ? "About "+spentTxt(now)+" a day, up from "+spentTxt(b)+". " : "About "+spentTxt(now)+" a day, about the same as before. ";
     $("tipT").textContent="Your "+(tdays===7?"week":tdays===14?"2 weeks":tdays+" days")+" with "+T.D+" "+(tdays===7?"is":"are")+" done"; $("tipS").textContent=res+"Keep it?";
     $("tipYes").textContent="Keep it"; $("tipNo").textContent="Go back"; c.style.display=""; tipBtns(true);
-    $("tipYes").onclick=function(){ dropTrial(T); save(); toast("Kept"); c.style.display="none"; };
-    $("tipNo").onclick=function(){ if(sm0!==null){ if(smUndo(T)){ dropTrial(T); save(); renderApps(); } return; } var key=T.key, op=T.kind==="add" ? rmOpOf(key) : {k:"per", key:key, f:T.f, v:T.prev};
-      function fin(){ dropTrial(T); save(); renderApps(); }
+    $("tipYes").onclick=function(){ ideaAnswered(T,"kept"); dropTrial(T); save(); toast("Kept"); c.style.display="none"; };
+    $("tipNo").onclick=function(){ if(sm0!==null){ if(smUndo(T)){ ideaAnswered(T,"no"); dropTrial(T); save(); renderApps(); } return; } var key=T.key, op=T.kind==="add" ? rmOpOf(key) : {k:"per", key:key, f:T.f, v:T.prev};
+      function fin(){ ideaAnswered(T,"no"); dropTrial(T); save(); renderApps(); }
       if(T.kind!=="add" && T.f==="goal"){ setPer(key,"goal",undefined); if(T.prevMode) setPer(key,"goalMode",T.prevMode); return fin(); }
       var ok=itemLoosen(key, T.name, "Type this to undo "+T.D, function(){ applyOp(op); }, op);
       if(ok || (lv(key)!=="normal" && !blockOn() && !capLocked(key))) fin(); };
