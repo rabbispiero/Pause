@@ -225,7 +225,8 @@
   .prow:last-child{border-bottom:0}
   .prow .t{flex:1} .prow .t div:last-child{color:var(--sub);font-size:12px;margin-top:3px}
   .copy{background:none;color:var(--acc);font-weight:600;font-size:13px;padding:0 0 0 8px}
-  .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#fff;color:#0D1226;padding:10px 18px;border-radius:20px;font-weight:600;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+  .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 40px);text-align:center;line-height:1.35;background:#fff;color:#0D1226;padding:10px 18px;border-radius:20px;font-weight:600;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
+  body.hastabs .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
   .toast.on{opacity:1}
   /* simple screens */
   .pg{display:none} .pg.on{display:block}
@@ -968,7 +969,7 @@
   S.opens=S.opens||{}; S.quiet=S.quiet||JSON.parse(JSON.stringify(DEF.quiet));
   S.hardCool=15; S.hardFrom="09:00"; S.hardTo="21:00"; save();
   function slug(n){ return String(n).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""); }
-  function toast(t){ var e=$("toast"); e.textContent=t; e.classList.add("on"); setTimeout(function(){e.classList.remove("on")},1600); }
+  function toast(t){ var e=$("toast"), tb=$("tabbar"); document.body.classList.toggle("hastabs", !!(tb && tb.classList.contains("on"))); e.textContent=t; e.classList.add("on"); clearTimeout(toast.h); toast.h=setTimeout(function(){e.classList.remove("on")}, t.length>40 ? 3000 : 1600); }
   var L10N=window.I18N_LANG||"";
   function fmt(d){ var h=d.getHours(), m=d.getMinutes(); if(L10N) return {t:h+":"+(m<10?"0":"")+m, ap:""}; var ap=h<12?"AM":"PM"; h=h%12||12; return {t:h+":"+(m<10?"0":"")+m, ap:ap}; }
   function TR(x){ return window.__t ? window.__t(x) : x; }
@@ -2467,26 +2468,29 @@
     box.append(bars, dl, tt); box.style.display=""; }
   // Backup: everything you set up, and your numbers, in one file you keep. Loading it replaces what's here now,
   // and waits while anything is locked, so a backup can't undo a lock
-  function anyLock(){ var now=Date.now();
-    if(blockOn()) return true;
-    if(Object.keys(S.level||{}).some(function(k){ return S.level[k] && S.level[k]!=="normal"; })) return true;
-    var b=S.blk||{}; if(b.a || b.g) return true;
-    if((S.runs||[]).some(function(r){ return r && r.until>now && isStrict(r); })) return true;
-    if((S.pending||[]).length) return true;
-    return Object.keys(S.per||{}).some(function(k){ return gMode(k)==="strict" && goalOf(k)>0; }); }
+  // why a backup can't be loaded right now, in a few words, or "" when nothing is locked
+  function lockWhy(){ var now=Date.now(), c="Can’t load a backup ";
+    if(blockOn()) return c+"during a break";
+    if(Object.keys(S.level||{}).some(function(k){ return S.level[k] && S.level[k]!=="normal"; })) return c+"while an app is set to Hard or Locked";
+    var b=S.blk||{}; if(b.a || b.g) return c+"while adult or gambling sites are blocked";
+    if((S.runs||[]).some(function(r){ return r && r.until>now && isStrict(r); })) return c+"while a Strict mode is on";
+    if((S.pending||[]).length) return c+"while changes are coming";
+    if(Object.keys(S.per||{}).some(function(k){ return gMode(k)==="strict" && goalOf(k)>0; })) return c+"while a daily goal is set to No extra";
+    return ""; }
+  function anyLock(){ return !!lockWhy(); }
   function backupSave(){ var d=new Date(), name="Pause It backup "+d.getFullYear()+"-"+(d.getMonth()+1<10?"0":"")+(d.getMonth()+1)+"-"+(d.getDate()<10?"0":"")+d.getDate()+".json";
     var data=JSON.stringify({pauseIt:1, at:Date.now(), state:S, week:weekData()});
     if(NAT && Android.backupSave){ try{ Android.backupSave(name, data); }catch(e){} return; }
     var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([data],{type:"application/json"})); a.download=name; document.body.appendChild(a); a.click(); a.remove(); toast("Backup saved"); }
   window.__backupSaved=function(ok){ toast(ok ? "Backup saved" : "Not saved"); };
-  function backupPick(){ if(anyLock()){ toast("Can’t load a backup while Strict mode or a lock is on"); return; }
+  function backupPick(){ if(anyLock()){ toast(lockWhy()); return; }
     if(NAT && Android.backupLoad){ try{ Android.backupLoad(); }catch(e){} return; }
     var inp=$("bkIn"); inp.value=""; inp.onchange=function(){ var f=inp.files&&inp.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(){ window.__backupLoaded(String(r.result||"")); }; r.readAsText(f); }; inp.click(); }
   window.__backupLoaded=function(text){ if(text==null) return; var b=null; try{ b=JSON.parse(text); }catch(e){}
     if(!b || b.pauseIt!==1 || !b.state || typeof b.state!=="object"){ toast("This file isn’t a Pause It backup"); return; }
-    if(anyLock()){ toast("Can’t load a backup while Strict mode or a lock is on"); return; }
+    if(anyLock()){ toast(lockWhy()); return; }
     ask("Load this backup? It replaces everything you have set up now.", "Load it", function(){
-      if(anyLock()){ toast("Can’t load a backup while Strict mode or a lock is on"); return; }
+      if(anyLock()){ toast(lockWhy()); return; }
       var keep={setupDone:S.setupDone, svSeen:S.svSeen, nativeAt:S.nativeAt};
       var n=b.state; delete n.block; delete n.runs; delete n.pending; delete n.openRun;
       Object.keys(keep).forEach(function(k){ if(keep[k]!==undefined) n[k]=keep[k]; });
