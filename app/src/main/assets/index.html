@@ -1505,11 +1505,16 @@
     wi.style.display = askWhy ? "" : "none"; wi.value="";
     wi.oninput=whyGate; wi.onkeydown=function(e){ if(e.key==="Enter") wi.blur(); }; whyGate();
     // while the keyboard is up, keep the box, the times and Never mind above it
-    var af=$("after"), cho=wi.parentNode;
+    // the keyboard can close without leaving the box (the phone's back or down arrow), so watch the screen grow back too
+    var af=$("after"), cho=wi.parentNode, KB={full:0, up:false};
     function inView(){ if(af.classList.contains("typing")) cho.scrollIntoView({block:"end"}); }
-    wi.onfocus=function(){ af.classList.add("typing"); inView(); setTimeout(inView, 350); };
-    wi.onblur=function(){ setTimeout(function(){ if(document.activeElement!==wi){ af.classList.remove("typing"); af.scrollTop=0; } }, 250); };
-    if(!afterPause.rs){ afterPause.rs=1; addEventListener("resize", function(){ var a=$("after"); if(a.classList.contains("typing")) a.querySelector(".choices").scrollIntoView({block:"end"}); }); }
+    function untype(){ af.classList.remove("typing"); af.scrollTop=0; KB.up=false; }
+    wi.onfocus=function(){ KB.full=Math.max(KB.full, innerHeight); KB.up=false; af.classList.add("typing"); inView(); setTimeout(inView, 350); };
+    wi.onblur=function(){ setTimeout(function(){ if(document.activeElement!==wi) untype(); }, 250); };
+    afterPause.kb=function(){ if(!af.classList.contains("typing")) return;
+      if(innerHeight < KB.full-120){ KB.up=true; inView(); }
+      else if(KB.up){ untype(); try{ wi.blur(); }catch(e){} } };
+    if(!afterPause.rs){ afterPause.rs=1; addEventListener("resize", function(){ if(afterPause.kb) afterPause.kb(); }); }
     function saveWhy(){ if(askWhy) keepWhy(key, wi.value); }
     // "Good app instead" (only if you turned it on for this app): a button in place of the idea line
     var gp = site ? null : goodFor(key), gb=$("good");
