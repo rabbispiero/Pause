@@ -945,6 +945,8 @@
   var LVN={normal:"Easy", hard:"Hard", strict:"Locked"}, ICONS={}, ALLAPPS=null, MORE_OPEN=false, MORE_KEY="", JUST_ADDED="";
   var NAT = !!(window.Android && window.Android.save);
   var DEF = {apps:NAT?[]:["Instagram","YouTube"], sites:[], allow:{}, seconds:5, letin:10, log:{}, shuffle:true, grow:true, quiet:{night:{on:false,from:"22:00",to:"06:00"},morning:{on:false,from:"07:00",to:"07:30"},secs:10}, opens:{}, weekSeen:"", messages:["Remember why\nyou put it down."], block:null, hook:"", closed:{}, level:{}, hardCool:15, hardFrom:"09:00", hardTo:"21:00", pending:[], pkgs:{}, per:{}, parts:{}, modes:[], runs:[], pauseOff:false, delay:0, ideasOn:true, hist:{}, total:{p:0,nm:0}, lastPick:{}, ext:{}};
+  // set before the first screen is drawn: Settings reads it while the app opens
+  var LANGS={en:"English",es:"Español",fr:"Français",de:"Deutsch",pt:"Português",nl:"Nederlands",he:"עברית"};
   function load(){ try{ var raw=localStorage.getItem(KEY); if(!raw && typeof Android!=="undefined" && Android.state){ try{ raw=Android.state()||null; if(raw) localStorage.setItem(KEY, raw); }catch(e){} } var s=JSON.parse(raw); return Object.assign({},DEF,s||{}); }catch(e){ return Object.assign({},DEF); } }
   // the top bar tile and the home screen widget start a break or mode on the phone's side and mark it with nativeAt:
   // take those in before saving, so the page doesn't write over them
@@ -1666,7 +1668,6 @@
     $("stPrivacy").onclick=function(){ if(NAT && Android.privacy){ try{ Android.privacy(); }catch(e){} } else window.open(PRIVACY_URL,"_blank"); };
   }
   // Language: the phone's, or one you pick here. The page reloads in the new language.
-  var LANGS={en:"English",es:"Español",fr:"Français",de:"Deutsch",pt:"Português",nl:"Nederlands",he:"עברית"};
   function langPicked(){ try{ if(NAT && Android.langPicked) return Android.langPicked()||""; }catch(e){} try{ return localStorage.getItem("pauseLang")||""; }catch(e){ return ""; } }
   function renderLang(){ var cur=langPicked(), v=$("langV"), sel=$("langSel");
     v.textContent = LANGS[cur] || "Phone’s language"; v.classList.toggle("notr", !!LANGS[cur]); sel.value = LANGS[cur] ? cur : "";
