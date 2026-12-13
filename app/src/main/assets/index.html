@@ -704,7 +704,7 @@
   <div class="cap">Help</div>
   <div class="card">
     <button class="srow flat" id="navAbout" data-go="about"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><div class="t"><div>Guide and help</div></div><span class="chev">›</span></button>
-    <button class="srow flat" id="navFix" data-go="fix"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L4 16.8V20h3.2l5.3-5.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span><div class="t"><div>Troubleshooting</div></div><span class="nbadge" id="fixN" style="display:none;background:#D64545;color:#fff"></span><span class="chev">›</span></button>
+    <button class="srow flat" id="navFix" data-go="fix"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L4 16.8V20h3.2l5.3-5.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span><div class="t"><div>Check setup</div></div><span class="nbadge" id="fixN" style="display:none;background:#D64545;color:#fff"></span><span class="chev">›</span></button>
   </div>
   <div class="card" style="margin-top:22px">
     <button class="srow flat" id="stRate"><div class="t"><div>Rate Pause It</div></div><span class="chev">›</span></button>
@@ -775,7 +775,7 @@
 
  <div class="pg" id="fixPg">
   <div class="top"><button class="back" data-back>‹ Back</button></div>
-  <div class="ttl">Troubleshooting</div>
+  <div class="ttl">Check setup</div>
   <div id="fixBody"></div>
  </div>
 
@@ -1623,7 +1623,7 @@
     window.scrollTo(0,0); if(pg==="home"){ fitHome(); setTimeout(fitHome,300); } }
   function go(h){ location.hash=h; }
 
-  // ---------- Settings > Troubleshooting: the usual reasons the pause stops showing, each with the button that fixes it
+  // ---------- Settings > Check setup: the usual reasons the pause stops showing, each with the button that fixes it
   function fixState(){ var on=true, bat=true; if(NAT){ try{ on=Android.serviceOn(); }catch(e){} try{ bat=Android.batteryFree(); }catch(e){} } return {on:on, bat:bat}; }
   function fixBadge(){ var b=$("fixN"); if(!b) return; var f=fixState(), n=(f.on?0:1)+(f.bat?0:1); b.textContent=n; b.style.display=n?"":"none"; }
   function permRows(){ var r=[], ok=function(fn){ try{ return !!fn(); }catch(e){ return true; } }, call=function(fn){ return function(){ try{ fn(); }catch(e){} }; };
