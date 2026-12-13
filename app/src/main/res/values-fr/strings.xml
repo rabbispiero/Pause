@@ -2,13 +2,13 @@
 <resources>
     <string name="service_desc">Pause It regarde quelle appli ou quel site tu ouvres, seulement pour afficher une courte pause avant ceux que tu as choisis. Il ne lit, ne garde et n’envoie rien d’autre.</string>
     <string name="note_service_name">Pause It : masquer les notifications quand elle ne peut pas s’ouvrir</string>
-    <string name="tile_label">Faire un break</string>
-    <string name="widget_desc">Ta journée en un coup d’œil, et Faire un break</string>
+    <string name="tile_label">Mode concentration</string>
+    <string name="widget_desc">Ta journée en un coup d’œil, et Mode concentration</string>
     <string name="w_said_no">fois où tu as dit non aujourd’hui</string>
     <string name="w_min_today">%1$s sur tes applis aujourd’hui</string>
-    <string name="break_short">Break</string>
+    <string name="break_short">Concentration</string>
     <string name="on_until">%1$s actif jusqu’à %2$s</string>
-    <string name="break_on_until">Break jusqu’à %1$s</string>
+    <string name="break_on_until">Mode concentration jusqu’à %1$s</string>
     <string name="until_x">Jusqu’à %1$s</string>
     <string name="start_q">Lancer %1$s ?</string>
     <string name="start">Lancer</string>

@@ -2,13 +2,13 @@
 <resources>
     <string name="service_desc">Pause It בודקת איזו אפליקציה או איזה אתר נפתחים, רק כדי להציג השהיה קצרה לפני אלה שבחרת. היא לא קוראת, שומרת או שולחת שום דבר אחר.</string>
     <string name="note_service_name">Pause It: הסתרת התראות כשאי אפשר לפתוח</string>
-    <string name="tile_label">לקחת הפסקה</string>
-    <string name="widget_desc">היום במבט אחד, ולקחת הפסקה</string>
+    <string name="tile_label">מצב ריכוז</string>
+    <string name="widget_desc">היום במבט אחד, ומצב ריכוז</string>
     <string name="w_said_no">פעמים שאמרת לא היום</string>
     <string name="w_min_today">%1$s באפליקציות היום</string>
-    <string name="break_short">הפסקה</string>
+    <string name="break_short">מצב ריכוז</string>
     <string name="on_until">%1$s פועל עד %2$s</string>
-    <string name="break_on_until">הפסקה עד %1$s</string>
+    <string name="break_on_until">מצב ריכוז עד %1$s</string>
     <string name="until_x">עד %1$s</string>
     <string name="start_q">להפעיל את %1$s?</string>
     <string name="start">להפעיל</string>

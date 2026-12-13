@@ -2,13 +2,13 @@
 <resources>
     <string name="service_desc">Pause It sieht, welche App oder Website du öffnest, nur um vor den gewählten eine kurze Pause zu zeigen. Sonst liest, speichert oder sendet es nichts.</string>
     <string name="note_service_name">Pause It: Mitteilungen ausblenden, solange sie nicht öffnen kann</string>
-    <string name="tile_label">Mach eine Auszeit</string>
-    <string name="widget_desc">Heute auf einen Blick, und Auszeit machen</string>
+    <string name="tile_label">Fokusmodus</string>
+    <string name="widget_desc">Heute auf einen Blick, und Fokusmodus</string>
     <string name="w_said_no">Mal heute Nein gesagt</string>
     <string name="w_min_today">%1$s heute in deinen Apps</string>
-    <string name="break_short">Auszeit</string>
+    <string name="break_short">Fokusmodus</string>
     <string name="on_until">%1$s an bis %2$s</string>
-    <string name="break_on_until">Auszeit bis %1$s</string>
+    <string name="break_on_until">Fokusmodus bis %1$s</string>
     <string name="until_x">Bis %1$s</string>
     <string name="start_q">%1$s starten?</string>
     <string name="start">Starten</string>

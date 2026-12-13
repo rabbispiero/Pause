@@ -4,13 +4,13 @@
     <string name="service_name">Pause It</string>
     <string name="service_desc">Pause It watches which app or website you open, only to show a short pause before the ones you picked. It doesn\'t read, save or send anything else.</string>
     <string name="note_service_name">Pause It: hide notifications while it can\'t open</string>
-    <string name="tile_label">Take a break</string>
-    <string name="widget_desc">Today at a glance, and Take a break</string>
+    <string name="tile_label">Focus mode</string>
+    <string name="widget_desc">Today at a glance, and Focus mode</string>
     <string name="w_said_no">times you said no today</string>
     <string name="w_min_today">%1$s on your apps today</string>
-    <string name="break_short">Break</string>
+    <string name="break_short">Focus mode</string>
     <string name="on_until">%1$s on until %2$s</string>
-    <string name="break_on_until">Break on until %1$s</string>
+    <string name="break_on_until">Focus mode until %1$s</string>
     <string name="until_x">Until %1$s</string>
     <string name="start_q">Start %1$s?</string>
     <string name="start">Start</string>

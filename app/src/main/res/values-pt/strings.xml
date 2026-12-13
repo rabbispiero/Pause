@@ -2,13 +2,13 @@
 <resources>
     <string name="service_desc">O Pause It vê qual app ou site você abre, só para mostrar uma pausa curta antes dos que você escolheu. Ele não lê, salva nem envia mais nada.</string>
     <string name="note_service_name">Pause It: esconder notificações enquanto o app não pode abrir</string>
-    <string name="tile_label">Fazer um intervalo</string>
-    <string name="widget_desc">Hoje num relance, e Fazer um intervalo</string>
+    <string name="tile_label">Modo foco</string>
+    <string name="widget_desc">Hoje num relance, e Modo foco</string>
     <string name="w_said_no">vezes que você disse não hoje</string>
     <string name="w_min_today">%1$s nos seus apps hoje</string>
-    <string name="break_short">Intervalo</string>
+    <string name="break_short">Modo foco</string>
     <string name="on_until">%1$s ligado até %2$s</string>
-    <string name="break_on_until">Intervalo até %1$s</string>
+    <string name="break_on_until">Modo foco até %1$s</string>
     <string name="until_x">Até %1$s</string>
     <string name="start_q">Começar %1$s?</string>
     <string name="start">Começar</string>

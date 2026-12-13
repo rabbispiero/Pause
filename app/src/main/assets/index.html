@@ -807,7 +807,7 @@
     <div><b>Pause before apps and websites</b>A breath, then you choose how long or go back.</div>
     <div><b>Daily limit</b>A gentle reminder, or close the app, after your time for the day.</div>
     <div><b>Closed hours</b>Keep an app closed at night or during family time.</div>
-    <div><b>Take a break</b>Close your apps for a while with one tap.</div>
+    <div><b>Focus mode</b>Close your apps for a while with one tap.</div>
     <div><b>Modes</b>Close a group of apps for work or study, by hand, on a schedule, or when you open an app you pick.</div>
     <div><b>Hide notifications</b>An app's notifications wait while it's closed.</div>
     <div><b>Your week</b>See how often you paused and how much time you got back.</div>
@@ -860,7 +860,7 @@
 
  <div class="pg" id="modesPg">
   <div class="ttl" style="margin-top:10px">Modes</div>
-  <button class="brkbig" id="modesBreak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span id="modesBreakT">Take a break</span></button>
+  <button class="brkbig" id="modesBreak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><span id="modesBreakT">Focus mode</span></button>
   <div class="cap" id="modeCap">Your modes</div>
   <div class="card" id="modeList"></div>
   <button class="big ghost" id="newMode">+ New mode</button>
@@ -905,17 +905,17 @@
   <button class="big ghost" id="closedX" style="margin-top:10px">OK</button>
 </div></div>
 <div class="sheet" id="breakSh"><div class="box">
-  <div style="font-size:20px;font-weight:600">Take a break</div>
+  <div style="font-size:20px;font-weight:600">Focus mode</div>
   <div class="slab">What to close</div>
   <div class="wchips" id="blkWhat"></div>
   <div class="help" style="margin:8px 0 0;display:none" id="blkApps"></div>
   <div class="lb" style="font-size:15px;margin-top:18px">For <b class="val" id="blkVal"></b></div>
-  <div class="sld plain" style="margin:0 0 14px"><input type="range" id="blkSld" min="0" max="100" step="any" aria-label="Break length"><div class="ticks"><span style="left:0%">5 min</span><span style="left:25%">15 min</span><span style="left:50%">30 min</span><span style="left:75%">1 h</span><span style="left:100%">2 h</span></div></div>
+  <div class="sld plain" style="margin:0 0 14px"><input type="range" id="blkSld" min="0" max="100" step="any" aria-label="Focus length"><div class="ticks"><span style="left:0%">5 min</span><span style="left:25%">15 min</span><span style="left:50%">30 min</span><span style="left:75%">1 h</span><span style="left:100%">2 h</span></div></div>
   <input type="time" id="blkTime" value="20:30" style="width:100%;font-size:22px;padding:14px">
   <div class="slab">Can you end it early?</div>
   <div class="sseg" id="blkStrict"></div>
   <div class="help" style="margin:10px 0 0" id="blkSub"></div>
-  <button class="big acc" id="blkStart">Start break</button>
+  <button class="big acc" id="blkStart">Start focus</button>
   <button class="big ghost" id="breakX" style="margin-top:10px">Never mind</button>
 </div></div>
 <div class="sheet" id="askSh"><div class="box">
@@ -1566,7 +1566,7 @@
     $("blocked").classList.remove("tapped"); $("bMode").style.display="none"; $("bCheer").style.display="none";
     $("bApp").innerHTML = "";
     if(part){ $("bLbl").textContent=part.lbl; $("bApp").textContent=part.txt[0]+" "+part.txt[1]; $("bHome").textContent=part.btn; }
-    else { $("bLbl").textContent = auto ? name+" closed until" : "On a break until"; $("bApp").textContent=name+" has no open button until then."; }
+    else { $("bLbl").textContent = auto ? name+" closed until" : "Focus mode until"; $("bApp").textContent=name+" has no open button until then."; }
     var st=$("stars"); [[15,12],[82,18],[28,26],[74,10],[52,16],[10,36],[90,33]].forEach(function(p){ var i=document.createElement("i"); i.style.left=p[0]+"%"; i.style.top=p[1]+"%"; st.appendChild(i); });
     if(SITE_BLOCK && !part) $("bHome").textContent = "Back to browser";
     $("bHome").onclick = part ? part.go : function(){ if(!leave()) $("bNote").textContent = "You can close this page."; };
@@ -2270,16 +2270,16 @@
     sseg($("blkStrict"), BLK.strict, function(v){ BLK.strict=v; drawSheet(); }, r && isStrict(r));
     $("blkApps").style.display = m ? "" : "none"; if(m) $("blkApps").textContent = whatTxt(m);
     var sub="";
-    if(r){ var f=fmt(new Date(r.until)); $("blkStart").textContent = isStrict(r) ? "Make it longer" : "Change end time"; sub=(m?m.name:"Your break")+" is on until "+f.t+" "+f.ap+"."+(isStrict(r)?" It can’t end early.":""); }
-    else $("blkStart").textContent = m ? "Start "+m.name : "Start break";
+    if(r){ var f=fmt(new Date(r.until)); $("blkStart").textContent = isStrict(r) ? "Make it longer" : "Change end time"; sub=(m?m.name:"Focus mode")+" is on until "+f.t+" "+f.ap+"."+(isStrict(r)?" It can’t end early.":""); }
+    else $("blkStart").textContent = m ? "Start "+m.name : "Start focus";
     $("blkSub").textContent=sub; $("blkSub").style.display=sub?"":"none"; }
   function startBlock(){
     var v=$("blkTime").value; if(!v) return false;
     var hm=v.split(":"), now=new Date(), u=new Date(); u.setHours(+hm[0],+hm[1],0,0);
     if(u<=now) u.setDate(u.getDate()+1);
-    var m=modeById(BLK.t), r=targetRun(BLK.t), g=fmt(u), until=u.getTime(), nm=m?m.name:"Break";
+    var m=modeById(BLK.t), r=targetRun(BLK.t), g=fmt(u), until=u.getTime(), nm=m?m.name:"Focus mode";
     if(BLK.t!=="all" && !m) return false;
-    if(r){ if(isStrict(r) && until<=r.until){ toast("A strict break can only be made longer"); return false; }
+    if(r){ if(isStrict(r) && until<=r.until){ toast("Strict focus mode can only be made longer"); return false; }
       r=makeManual(r); r.until=until; if(BLK.strict) r.strict=true; save(); renderBlock(); renderApps(); toast(nm+" now until "+g.t+" "+g.ap); return true; }
     var mn=Math.max(5, Math.round((until-now.getTime())/300000)*5); S.quick={t:m?m.id:"all", mins:mn}; if(!m) S.quickBreak={mins:mn};
     if(!m) S.block={from:now.getTime(), until:until, strict:BLK.strict};
@@ -2294,7 +2294,7 @@
     var man=manualRuns(); if((S.runs||[]).length!==man.length){ S.runs=man; save(); }
     var live=runsOn();
     var box=$("breakOn"), cards=[]; box.innerHTML="";
-    if(on) cards.push({k:"all", t:"On a break until ", u:S.block.until, sub:((S.sites||[]).length?"Your apps and websites are":"Your apps are")+" closed.", st:isStrict(S.block)});
+    if(on) cards.push({k:"all", t:"Focus mode until ", u:S.block.until, sub:((S.sites||[]).length?"Your apps and websites are":"Your apps are")+" closed.", st:isStrict(S.block)});
     live.forEach(function(r){ var cl=whatTxt(r)+((r.apps||[]).length+(r.sites||[]).length===1?" is":" are")+" closed.";
       if(r.open && !r.left) cards.push({k:r.id, t:modeTag(r.name)+" is on", u:0, sub:"While you're in "+r.appName+", and "+graceTxt()+" after you leave. "+cl, st:isStrict(r)});
       else cards.push({k:r.id, t:r.name+" until ", u:r.until, sub:cl, st:isStrict(r)}); });
@@ -2310,11 +2310,11 @@
     if($("breakSh").classList.contains("on")) drawSheet();
   }
   function endEarly(k){ var r=targetRun(k); if(!r || isStrict(r)) return;
-    if(k==="all") S.block=null; else if(r.open) endOpenRun(); else { if(r.sched){ var sm=modeById(k); if(sm) sm.skipUntil=r.until; } S.runs=manualRuns().filter(function(x){ return x.id!==k; }); } save(); renderBlock(); renderApps(); toast((k==="all"?"Break":r.name)+" ended"); }
+    if(k==="all") S.block=null; else if(r.open) endOpenRun(); else { if(r.sched){ var sm=modeById(k); if(sm) sm.skipUntil=r.until; } S.runs=manualRuns().filter(function(x){ return x.id!==k; }); } save(); renderBlock(); renderApps(); toast((k==="all"?"Focus mode":r.name)+" ended"); }
 
   // modes pages
   function drawModes(){ var b=$("modeList"), ms=S.modes||[]; b.innerHTML=""; b.style.display=ms.length?"":"none"; $("modeCap").style.display=ms.length?"":"none";
-    var br=targetRun("all"); $("modesBreakT").textContent = br ? "Break on until "+fmt(new Date(br.until)).t+" "+fmt(new Date(br.until)).ap : "Take a break";
+    var br=targetRun("all"); $("modesBreakT").textContent = br ? "Focus mode until "+fmt(new Date(br.until)).t+" "+fmt(new Date(br.until)).ap : "Focus mode";
     ms.forEach(function(m){ var r=el("div","arow"), tx=el("div","tx"), on=runsOn().some(function(x){ return x.id===m.id; });
       tx.append(el("div",null,m.name), el("div",null,whatCount(m)+" · "+(isStrict(m)?"Strict":"Flexible")+(on?" · On now":"")));
       tx.setAttribute("role","button"); tx.tabIndex=0; tx.style.cursor="pointer";
@@ -2479,7 +2479,7 @@
   // and waits while anything is locked, so a backup can't undo a lock
   // why a backup can't be loaded right now, in a few words, or "" when nothing is locked
   function lockWhy(){ var now=Date.now(), c="Can’t load a backup ";
-    if(blockOn()) return c+"during a break";
+    if(blockOn()) return c+"during focus mode";
     if(Object.keys(S.level||{}).some(function(k){ return S.level[k] && S.level[k]!=="normal"; })) return c+"while an app is set to Hard or Locked";
     var b=S.blk||{}; if(b.a || b.g) return c+"while adult or gambling sites are blocked";
     if((S.runs||[]).some(function(r){ return r && r.until>now && isStrict(r); })) return c+"while a Strict mode is on";

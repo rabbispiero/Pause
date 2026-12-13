@@ -2,13 +2,13 @@
 <resources>
     <string name="service_desc">Pause It ve qué app o sitio web abres, solo para mostrar una breve pausa antes de los que elegiste. No lee, guarda ni envía nada más.</string>
     <string name="note_service_name">Pause It: ocultar notificaciones mientras no se puede abrir</string>
-    <string name="tile_label">Tómate un descanso</string>
-    <string name="widget_desc">Tu día de un vistazo, y Tómate un descanso</string>
+    <string name="tile_label">Modo enfoque</string>
+    <string name="widget_desc">Tu día de un vistazo, y Modo enfoque</string>
     <string name="w_said_no">veces que dijiste que no hoy</string>
     <string name="w_min_today">%1$s en tus apps hoy</string>
-    <string name="break_short">Descanso</string>
+    <string name="break_short">Modo enfoque</string>
     <string name="on_until">%1$s activo hasta %2$s</string>
-    <string name="break_on_until">Descanso hasta %1$s</string>
+    <string name="break_on_until">Modo enfoque hasta %1$s</string>
     <string name="until_x">Hasta %1$s</string>
     <string name="start_q">¿Iniciar %1$s?</string>
     <string name="start">Iniciar</string>
