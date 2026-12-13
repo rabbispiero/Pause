@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="service_desc">Pause It ve qué app o sitio web abres, solo para mostrar una breve pausa antes de los que elegiste. No lee, guarda ni envía nada más.</string>
+    <string name="note_service_name">Pause It: ocultar notificaciones mientras no se puede abrir</string>
+    <string name="tile_label">Tómate un descanso</string>
+    <string name="widget_desc">Tu día de un vistazo, y Tómate un descanso</string>
+    <string name="w_said_no">veces que dijiste que no hoy</string>
+    <string name="w_min_today">%1$s en tus apps hoy</string>
+    <string name="break_short">Descanso</string>
+    <string name="on_until">%1$s activo hasta %2$s</string>
+    <string name="break_on_until">Descanso hasta %1$s</string>
+    <string name="until_x">Hasta %1$s</string>
+    <string name="start_q">¿Iniciar %1$s?</string>
+    <string name="start">Iniciar</string>
+    <string name="not_now">Ahora no</string>
+    <string name="its_apps">Sus apps</string>
+    <string name="x_and_y">%1$s y %2$s</string>
+    <string name="x_y_more">%1$s, %2$s y %3$d más</string>
+    <string name="close_while">Mientras estás en %2$s, y 30 segundos después de salir, se cierra: %1$s.</string>
+    <string name="x_mode">Modo %1$s</string>
+    <string name="x_is_on">%1$s está activado</string>
+    <string name="starting_soon">Pause It empieza pronto</string>
+    <string name="five_left">Te quedan 5 min hoy en %1$s</string>
+    <string name="min_on">%1$d min en %2$s</string>
+    <string name="good_row">%1$d días buenos seguidos. ¡Sigue así!</string>
+    <string name="kept_check">Mantuviste tus apps bajo control. ¡Bien hecho!</string>
+    <string name="good_yesterday">Ayer fue un buen día</string>
+    <string name="ch_smart">Ayuda inteligente</string>
+    <string name="ch_smart_desc">Ideas según tus hábitos y notas de días buenos, unas pocas por semana como mucho</string>
+    <string name="feedback_subject">Comentarios sobre Pause It</string>
+    <string name="w_said_no_1">veces que dijiste que no hoy</string>
+</resources>

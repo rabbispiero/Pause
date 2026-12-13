@@ -145,7 +145,8 @@ final class Web {
     }
 
     /** Call from the activity's onActivityResult. */
-    static void picked(int req, int res, Intent data) {
+    static void picked(Activity a, int req, int res, Intent data) {
+        if (Backup.result(a, req, res, data)) return;
         if (req != PICK || pending == null) return;
         Uri[] out = null;
         if (res == Activity.RESULT_OK && data != null) {

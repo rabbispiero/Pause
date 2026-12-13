@@ -15,6 +15,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         web = Web.make(this, null);
+        Backup.bind(web);
         // keep the page clear of the status bar and the navigation bar
         setContentView(Web.fit(this, web));
         // Android 13 and newer send Back here instead of onBackPressed
@@ -32,13 +33,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        Backup.bind(web);
         if (web != null) web.evaluateJavascript("window.__natCheck&&window.__natCheck()", null);
     }
 
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
-        Web.picked(req, res, data);
+        Web.picked(this, req, res, data);
     }
 
     @Override

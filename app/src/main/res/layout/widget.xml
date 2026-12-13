@@ -32,7 +32,7 @@
             android:layout_weight="1"
             android:fontFamily="sans-serif-medium"
             android:maxLines="2"
-            android:text="times you said no today"
+            android:text="@string/w_said_no"
             android:textColor="#1B1D33"
             android:textSize="15sp" />
     </LinearLayout>
@@ -43,7 +43,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:maxLines="1"
-        android:text="0 min on your apps today"
+        android:text=""
         android:textColor="#5A5F75"
         android:textSize="14sp" />
 
@@ -56,7 +56,7 @@
         android:fontFamily="sans-serif-medium"
         android:gravity="center"
         android:maxLines="1"
-        android:text="Take a break"
+        android:text="@string/tile_label"
         android:textColor="#0D1226"
         android:textSize="16sp" />
 </LinearLayout>

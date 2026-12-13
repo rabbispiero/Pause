@@ -20,7 +20,7 @@ public class BreakTile extends TileService {
         if (Quick.start(this, true)) {
             draw();
             long u = Quick.onUntil(this, true);
-            GuardService.note(Quick.label(this).replace("Take a break", "Break") + " on until " + Quick.time(this, u));
+            { String l = Quick.label(this); if (l.equals(getString(R.string.tile_label))) l = getString(R.string.break_short); GuardService.note(getString(R.string.on_until, l, Quick.time(this, u))); }
         } else {
             open(); // already on: open Pause It to see or end it
         }
@@ -41,7 +41,7 @@ public class BreakTile extends TileService {
         long u = Quick.onUntil(this, true);
         t.setLabel(Quick.label(this));
         t.setState(u > 0 ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
-        if (Build.VERSION.SDK_INT >= 29) t.setSubtitle(u > 0 ? "Until " + Quick.time(this, u) : null);
+        if (Build.VERSION.SDK_INT >= 29) t.setSubtitle(u > 0 ? getString(R.string.until_x, Quick.time(this, u)) : null);
         t.updateTile();
     }
 }

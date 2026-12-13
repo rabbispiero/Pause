@@ -24,7 +24,7 @@ public class BreakWidget extends AppWidgetProvider {
         super.onReceive(c, i);
         String a = i.getAction();
         if (BREAK.equals(a)) {
-            if (Quick.start(c, false)) GuardService.note("Break on until " + Quick.time(c, Quick.onUntil(c, false)));
+            if (Quick.start(c, false)) GuardService.note(c.getString(R.string.break_on_until, Quick.time(c, Quick.onUntil(c, false))));
             Quick.refresh(c);
         } else if (REFRESH.equals(a)) {
             Quick.refresh(c);
@@ -57,11 +57,11 @@ public class BreakWidget extends AppWidgetProvider {
             int ink = day ? 0xFF1B1D33 : 0xFFF2F2F7, sub = day ? 0xFF5A5F75 : 0xFFA9AEC0;
             v.setTextViewText(R.id.wNum, String.valueOf(no));
             v.setTextColor(R.id.wNum, day ? 0xFF0B7F6B : 0xFF6EE7D2);
-            v.setTextViewText(R.id.wNo, no == 1 ? "time you said no today" : "times you said no today");
+            v.setTextViewText(R.id.wNo, c.getString(no == 1 ? R.string.w_said_no_1 : R.string.w_said_no));
             v.setTextColor(R.id.wNo, ink);
-            v.setTextViewText(R.id.wSpent, spent + " on your apps today");
+            v.setTextViewText(R.id.wSpent, c.getString(R.string.w_min_today, spent));
             v.setTextColor(R.id.wSpent, sub);
-            v.setTextViewText(R.id.wBtn, u > 0 ? "Break on until " + Quick.time(c, u) : "Take a break");
+            v.setTextViewText(R.id.wBtn, u > 0 ? c.getString(R.string.break_on_until, Quick.time(c, u)) : c.getString(R.string.tile_label));
             v.setInt(R.id.wBtn, "setBackgroundResource", u > 0 ? (day ? R.drawable.w_btn_on_day : R.drawable.w_btn_on_night) : R.drawable.w_btn);
             v.setTextColor(R.id.wBtn, u > 0 ? ink : 0xFF0D1226);
             v.setOnClickPendingIntent(R.id.wRoot, Quick.openAppPi(c));

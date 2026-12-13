@@ -34,9 +34,8 @@ final class Quick {
     /** "Work mode", or "Take a break". */
     static String label(Context c) {
         JSONObject m = lastMode(c);
-        if (m == null) return "Take a break";
-        String n = m.optString("name");
-        return n.toLowerCase().endsWith("mode") ? n : n + " mode";
+        if (m == null) return c.getString(R.string.tile_label);
+        return GuardService.modeTag(c, m.optString("name"));
     }
 
     /** When the break, or that mode, is on until; 0 when it's off. */

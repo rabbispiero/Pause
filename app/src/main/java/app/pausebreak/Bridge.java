@@ -137,6 +137,18 @@ final class Bridge {
 
     /** Saved settings, for when the page has none (a new phone, restored from backup). */
     @JavascriptInterface
+    public String lang() { return java.util.Locale.getDefault().getLanguage(); }
+
+    @JavascriptInterface
+    public void backupSave(String name, String data) { Backup.save(a, name, data); }
+
+    @JavascriptInterface
+    public void backupLoad() { Backup.load(a); }
+
+    @JavascriptInterface
+    public void backupWeek(String json) { Backup.putWeek(a, json); }
+
+    @JavascriptInterface
     public String state() { return Store.prefs(a).getString("state", ""); }
 
     @JavascriptInterface
@@ -372,7 +384,7 @@ final class Bridge {
                 + "\n" + android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL;
         Intent i = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"))
                 .putExtra(Intent.EXTRA_EMAIL, new String[]{to})
-                .putExtra(Intent.EXTRA_SUBJECT, "Pause It feedback")
+                .putExtra(Intent.EXTRA_SUBJECT, a.getString(R.string.feedback_subject))
                 .putExtra(Intent.EXTRA_TEXT, body)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try { a.startActivity(i); } catch (Exception e) { }

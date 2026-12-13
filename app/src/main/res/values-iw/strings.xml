@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="service_desc">Pause It בודקת איזו אפליקציה או איזה אתר נפתחים, רק כדי להציג השהיה קצרה לפני אלה שבחרת. היא לא קוראת, שומרת או שולחת שום דבר אחר.</string>
+    <string name="note_service_name">Pause It: הסתרת התראות כשאי אפשר לפתוח</string>
+    <string name="tile_label">לקחת הפסקה</string>
+    <string name="widget_desc">היום במבט אחד, ולקחת הפסקה</string>
+    <string name="w_said_no">פעמים שאמרת לא היום</string>
+    <string name="w_min_today">%1$s באפליקציות היום</string>
+    <string name="break_short">הפסקה</string>
+    <string name="on_until">%1$s פועל עד %2$s</string>
+    <string name="break_on_until">הפסקה עד %1$s</string>
+    <string name="until_x">עד %1$s</string>
+    <string name="start_q">להפעיל את %1$s?</string>
+    <string name="start">להפעיל</string>
+    <string name="not_now">לא עכשיו</string>
+    <string name="its_apps">האפליקציות שלו</string>
+    <string name="x_and_y">%1$s ו-%2$s</string>
+    <string name="x_y_more">%1$s, %2$s ועוד %3$d</string>
+    <string name="close_while">%1$s נסגרות כל עוד נמצאים ב-%2$s, ועוד 30 שניות אחרי היציאה.</string>
+    <string name="x_mode">מצב %1$s</string>
+    <string name="x_is_on">%1$s פועל</string>
+    <string name="starting_soon">Pause It מתחילה בקרוב</string>
+    <string name="five_left">נשארו 5 דק׳ ב-%1$s היום</string>
+    <string name="min_on">%1$d דק׳ ב-%2$s</string>
+    <string name="good_row">%1$d ימים טובים ברצף. ככה ממשיכים!</string>
+    <string name="kept_check">שמרת על האפליקציות בשליטה. כל הכבוד!</string>
+    <string name="good_yesterday">אתמול היה יום טוב</string>
+    <string name="ch_smart">עזרה חכמה</string>
+    <string name="ch_smart_desc">רעיונות מההרגלים ומהימים הטובים, לכל היותר כמה בשבוע</string>
+    <string name="feedback_subject">משוב על Pause It</string>
+    <string name="w_said_no_1">פעמים שאמרת לא היום</string>
+</resources>

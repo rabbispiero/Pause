@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="service_desc">Pause It sieht, welche App oder Website du öffnest, nur um vor den gewählten eine kurze Pause zu zeigen. Sonst liest, speichert oder sendet es nichts.</string>
+    <string name="note_service_name">Pause It: Mitteilungen ausblenden, solange sie nicht öffnen kann</string>
+    <string name="tile_label">Mach eine Auszeit</string>
+    <string name="widget_desc">Heute auf einen Blick, und Auszeit machen</string>
+    <string name="w_said_no">Mal heute Nein gesagt</string>
+    <string name="w_min_today">%1$s heute in deinen Apps</string>
+    <string name="break_short">Auszeit</string>
+    <string name="on_until">%1$s an bis %2$s</string>
+    <string name="break_on_until">Auszeit bis %1$s</string>
+    <string name="until_x">Bis %1$s</string>
+    <string name="start_q">%1$s starten?</string>
+    <string name="start">Starten</string>
+    <string name="not_now">Nicht jetzt</string>
+    <string name="its_apps">Die Apps</string>
+    <string name="x_and_y">%1$s und %2$s</string>
+    <string name="x_y_more">%1$s, %2$s und %3$d weitere</string>
+    <string name="close_while">%1$s schließen sich, solange du in %2$s bist, und 30 Sekunden danach.</string>
+    <string name="x_mode">Modus %1$s</string>
+    <string name="x_is_on">%1$s ist an</string>
+    <string name="starting_soon">Pause It startet gleich</string>
+    <string name="five_left">Heute noch 5 Min. für %1$s</string>
+    <string name="min_on">%1$d Min. in %2$s</string>
+    <string name="good_row">%1$d gute Tage am Stück. Weiter so!</string>
+    <string name="kept_check">Du hattest deine Apps im Griff. Super!</string>
+    <string name="good_yesterday">Gestern war ein guter Tag</string>
+    <string name="ch_smart">Smarte Hilfe</string>
+    <string name="ch_smart_desc">Ideen aus deinen Gewohnheiten und Notizen zu guten Tagen, höchstens ein paar pro Woche</string>
+    <string name="feedback_subject">Pause It Feedback</string>
+    <string name="w_said_no_1">Mal heute Nein gesagt</string>
+</resources>

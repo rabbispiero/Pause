@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="service_desc">O Pause It vê qual app ou site você abre, só para mostrar uma pausa curta antes dos que você escolheu. Ele não lê, salva nem envia mais nada.</string>
+    <string name="note_service_name">Pause It: esconder notificações enquanto o app não pode abrir</string>
+    <string name="tile_label">Fazer um intervalo</string>
+    <string name="widget_desc">Hoje num relance, e Fazer um intervalo</string>
+    <string name="w_said_no">vezes que você disse não hoje</string>
+    <string name="w_min_today">%1$s nos seus apps hoje</string>
+    <string name="break_short">Intervalo</string>
+    <string name="on_until">%1$s ligado até %2$s</string>
+    <string name="break_on_until">Intervalo até %1$s</string>
+    <string name="until_x">Até %1$s</string>
+    <string name="start_q">Começar %1$s?</string>
+    <string name="start">Começar</string>
+    <string name="not_now">Agora não</string>
+    <string name="its_apps">Apps do modo</string>
+    <string name="x_and_y">%1$s e %2$s</string>
+    <string name="x_y_more">%1$s, %2$s e mais %3$d</string>
+    <string name="close_while">Fecha %1$s enquanto você está em %2$s e por 30 segundos depois que sai.</string>
+    <string name="x_mode">Modo %1$s</string>
+    <string name="x_is_on">%1$s está ligado</string>
+    <string name="starting_soon">O Pause It começa em breve</string>
+    <string name="five_left">5 min restantes em %1$s hoje</string>
+    <string name="min_on">%1$d min em %2$s</string>
+    <string name="good_row">%1$d dias bons seguidos. Continue assim!</string>
+    <string name="kept_check">Você manteve seus apps sob controle. Muito bem!</string>
+    <string name="good_yesterday">Ontem foi um dia bom</string>
+    <string name="ch_smart">Ajuda inteligente</string>
+    <string name="ch_smart_desc">Ideias a partir dos seus hábitos e dias bons, no máximo algumas por semana</string>
+    <string name="feedback_subject">Opinião sobre o Pause It</string>
+    <string name="w_said_no_1">vezes que você disse não hoje</string>
+</resources>

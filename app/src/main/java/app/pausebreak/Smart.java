@@ -65,8 +65,8 @@ final class Smart {
                     row++;
                 }
                 if (row == 0) return;
-                String text = row >= 2 ? row + " good days in a row. Keep it going!" : "You kept your apps in check. Nice going!";
-                post(c, 7102, "Yesterday was a good day", text);
+                String text = row >= 2 ? c.getString(R.string.good_row, row) : c.getString(R.string.kept_check);
+                post(c, 7102, c.getString(R.string.good_yesterday), text);
             }
         } catch (Exception ignored) { }
     }
@@ -97,8 +97,8 @@ final class Smart {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null || title == null || title.isEmpty()) return;
         if (nm.getNotificationChannel(CH) == null) {
-            NotificationChannel ch = new NotificationChannel(CH, "Smart help", NotificationManager.IMPORTANCE_LOW);
-            ch.setDescription("Ideas from your habits and good-day notes, a few a week at most");
+            NotificationChannel ch = new NotificationChannel(CH, c.getString(R.string.ch_smart), NotificationManager.IMPORTANCE_LOW);
+            ch.setDescription(c.getString(R.string.ch_smart_desc));
             nm.createNotificationChannel(ch);
         }
         Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
