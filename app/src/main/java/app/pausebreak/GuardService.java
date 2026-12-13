@@ -901,6 +901,7 @@ public class GuardService extends AccessibilityService {
         pauseQ = q;
         pauseAt = now;
         coverOn();
+        closePip();
         Intent i = new Intent(this, PauseActivity.class)
                 .putExtra("q", q)
                 .putExtra("over", fg) // the app under the pause, to go back to it as it was
@@ -912,6 +913,22 @@ public class GuardService extends AccessibilityService {
         h.postDelayed(lookAgain, 900);
         h.postDelayed(lookAgain, 2000);
         return true;
+    }
+
+    /** "Close floating videos" (off unless turned on in Settings): a video in a small window closes when the pause shows. */
+    private void closePip() {
+        if (!Store.state(this).optBoolean("closePip", false)) return;
+        try {
+            List<AccessibilityWindowInfo> ws = getWindows();
+            if (ws == null) return;
+            for (AccessibilityWindowInfo w : ws) {
+                if (!w.isInPictureInPictureMode()) continue;
+                AccessibilityNodeInfo n = w.getRoot();
+                if (n == null) continue;
+                // Android's own small video window takes "dismiss", the same as its close button
+                n.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_DISMISS.getId());
+            }
+        } catch (Exception ignored) { }
     }
 
     private final Runnable lookAgain = new Runnable() {

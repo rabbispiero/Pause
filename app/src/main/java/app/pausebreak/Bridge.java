@@ -99,6 +99,18 @@ final class Bridge {
         done();
     }
 
+    /** Open another app instead (the good app you picked in Settings). */
+    @JavascriptInterface
+    public void openPkg(String pkg) {
+        chose();
+        Intent i = pkg == null || pkg.isEmpty() ? null : a.getPackageManager().getLaunchIntentForPackage(pkg);
+        if (i != null) {
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try { a.startActivity(i); } catch (Exception ignored) { }
+        }
+        done();
+    }
+
     @JavascriptInterface
     public void openSite(String host, double until) {
         chose();

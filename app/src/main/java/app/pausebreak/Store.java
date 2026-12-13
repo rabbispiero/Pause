@@ -117,6 +117,30 @@ final class Store {
                 } catch (Exception ignored) { }
             }
         }
+        // a mode with "When time together runs out": once its apps together use up the time today, it's on until midnight
+        if (ms != null) {
+            Calendar mid = Calendar.getInstance();
+            mid.set(Calendar.HOUR_OF_DAY, 0); mid.set(Calendar.MINUTE, 0); mid.set(Calendar.SECOND, 0); mid.set(Calendar.MILLISECOND, 0);
+            mid.add(Calendar.DAY_OF_MONTH, 1);
+            long u = mid.getTimeInMillis();
+            for (int i = 0; i < ms.length(); i++) {
+                JSONObject m = ms.optJSONObject(i);
+                JSONObject b = m == null ? null : m.optJSONObject("budget");
+                if (b == null || !b.optBoolean("on", false)) continue;
+                String id = m.optString("id");
+                boolean have = false;
+                for (JSONObject r : out) if (id.equals(r.optString("id"))) have = true;
+                if (have || m.optLong("skipUntil", 0) >= u) continue;
+                long lim = b.optLong("mins", 60) * 60000L;
+                if (lim <= 0 || budgetUsed(c, m) < lim) continue;
+                try {
+                    out.add(new JSONObject().put("id", id).put("name", m.optString("name"))
+                            .put("apps", m.optJSONArray("apps") == null ? new JSONArray() : m.optJSONArray("apps"))
+                            .put("sites", m.optJSONArray("sites") == null ? new JSONArray() : m.optJSONArray("sites"))
+                            .put("until", u).put("budget", true));
+                } catch (Exception ignored) { }
+            }
+        }
         // a mode you started when you opened one of its apps: on while you're in that app, and a while after you leave
         JSONObject o = openRun(c);
         if (o != null) {
@@ -125,6 +149,21 @@ final class Store {
             if (!dup) out.add(o);
         }
         return out;
+    }
+
+    /** Time today in all of a mode's apps together (each app counted once). */
+    static long budgetUsed(Context c, JSONObject m) {
+        JSONArray as = m.optJSONArray("apps");
+        if (as == null) return 0;
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        long used = 0;
+        for (int k = 0; k < as.length(); k++) {
+            JSONObject a = as.optJSONObject(k);
+            String p = a == null ? "" : a.optString("p", "");
+            if (p.isEmpty() || p.startsWith("web:") || !seen.add(p)) continue;
+            used += spentMs(c, p);
+        }
+        return used;
     }
 
     /** How long a mode started from an app stays on after you leave that app. Keep in step with OPEN_AFTER in index.html. */
