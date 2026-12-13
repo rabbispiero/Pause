@@ -60,8 +60,11 @@ final class Web {
     }
 
     /** Holds the page clear of the status bar, navigation bar and camera cutout, upright or sideways. */
+    static View fit(Activity a, WebView w) { return fit(a, w, false); }
+
+    /** With keyboard: the page also stays clear of the keyboard, so what you type and the buttons under it stay in sight. */
     @SuppressWarnings("deprecation")
-    static View fit(Activity a, WebView w) {
+    static View fit(Activity a, WebView w, final boolean keyboard) {
         final FrameLayout f = new FrameLayout(a);
         boolean day = !"night".equals(Store.state(a).optString("look", "day"));
         f.setBackgroundColor(Color.parseColor(day ? DAY : NIGHT));
@@ -71,6 +74,7 @@ final class Web {
             if (Build.VERSION.SDK_INT >= 30) {
                 android.graphics.Insets s = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
                 l = s.left; t = s.top; r = s.right; b = s.bottom;
+                if (keyboard) b = Math.max(b, in.getInsets(WindowInsets.Type.ime()).bottom);
             } else {
                 l = in.getSystemWindowInsetLeft(); t = in.getSystemWindowInsetTop(); r = in.getSystemWindowInsetRight(); b = in.getSystemWindowInsetBottom();
                 if (Build.VERSION.SDK_INT >= 28 && in.getDisplayCutout() != null) {

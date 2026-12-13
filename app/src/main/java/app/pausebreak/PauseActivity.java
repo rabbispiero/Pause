@@ -58,7 +58,7 @@ public class PauseActivity extends Activity {
         String q = i.getStringExtra("q");
         if (web != null) web.destroy();
         web = Web.make(this, q == null ? "" : q);
-        setContentView(Web.fit(this, web));
+        setContentView(Web.fit(this, web, true));
     }
 
     private int resumes;
