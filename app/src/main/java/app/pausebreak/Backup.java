@@ -84,7 +84,7 @@ final class Backup {
     static void putWeek(Context c, String json) {
         try {
             JSONObject w = new JSONObject(json);
-            SharedPreferences p = Store.prefs(c);
+            SharedPreferences p = Store.local(c);
             SharedPreferences.Editor e = p.edit();
             for (Iterator<String> di = w.keys(); di.hasNext(); ) {
                 String dk = di.next();

@@ -61,7 +61,7 @@ final class Quick {
     static synchronized boolean start(Context c, boolean useLast) {
         if (onUntil(c, useLast) > 0) return false;
         try {
-            JSONObject s = new JSONObject(Store.prefs(c).getString("state", "{}"));
+            JSONObject s = new JSONObject(Store.rawState(c));
             JSONObject m = useLast ? lastMode(c) : null;
             long now = System.currentTimeMillis();
             long until = now + mins(s, m != null) * 60000L;

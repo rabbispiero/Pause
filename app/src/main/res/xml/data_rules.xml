@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12 and newer: back up Pause's settings, and move them to a new phone. -->
+<!-- Android 12 and newer: back up Pause's settings, and move them to a new phone.
+     Only pause.xml goes: Ask why notes, counts and time per app live in pause_local.xml and stay on this phone. -->
 <data-extraction-rules>
     <cloud-backup>
         <include domain="sharedpref" path="pause.xml" />

@@ -180,7 +180,7 @@ final class Bridge {
     public void backupWeek(String json) { Backup.putWeek(a, json); }
 
     @JavascriptInterface
-    public String state() { return Store.prefs(a).getString("state", ""); }
+    public String state() { String s = Store.rawState(a); return "{}".equals(s) ? "" : s; }
 
     @JavascriptInterface
     public String week() { return Store.week(a); }

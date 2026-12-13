@@ -20,8 +20,76 @@ final class Store {
         return c.getApplicationContext().getSharedPreferences(P, Context.MODE_PRIVATE);
     }
 
+    /**
+     * Notes and numbers kept only on this phone. Android's Google backup includes only pause.xml
+     * (see res/xml/backup_rules.xml and data_rules.xml), so this file never leaves the phone.
+     */
+    private static final String L = "pause_local";
+    private static volatile boolean moved;
+
+    static SharedPreferences local(Context c) {
+        SharedPreferences l = c.getApplicationContext().getSharedPreferences(L, Context.MODE_PRIVATE);
+        if (!moved) migrate(c, l);
+        return l;
+    }
+
+    /** Keys with time and opens per app: these live only in the local file. */
+    private static boolean localKey(String k) {
+        return k.startsWith("spent:") || k.startsWith("hour:") || k.startsWith("dh:") || k.startsWith("ot:") || k.startsWith("pt:");
+    }
+
+    /** Once: move numbers that older versions kept in pause.xml over to the local file. */
+    private static synchronized void migrate(Context c, SharedPreferences l) {
+        if (moved) return;
+        if (!l.getBoolean("moved", false)) {
+            SharedPreferences p = prefs(c);
+            SharedPreferences.Editor le = l.edit(), pe = p.edit();
+            for (Map.Entry<String, ?> en : p.getAll().entrySet()) {
+                String k = en.getKey();
+                Object v = en.getValue();
+                if (!localKey(k)) continue;
+                if (v instanceof Long) le.putLong(k, (Long) v);
+                else if (v instanceof String) le.putString(k, (String) v);
+                pe.remove(k);
+            }
+            String st = p.getString("state", null);
+            if (st != null) {
+                if (!l.contains("state")) le.putString("state", st);
+                pe.putString("state", forBackup(st));
+            }
+            le.putBoolean("moved", true);
+            le.commit();
+            pe.commit();
+        }
+        moved = true;
+    }
+
+    /** The settings without Ask why notes, counts and time per app, for Android's Google backup. */
+    static String forBackup(String json) {
+        try {
+            JSONObject s = new JSONObject(json);
+            for (String k : new String[]{"whys", "hist", "total", "log", "opens", "base"}) s.remove(k);
+            JSONObject sm = s.optJSONObject("smart");
+            if (sm != null) {
+                sm = new JSONObject(sm.toString());
+                sm.remove("gd");
+                s.put("smart", sm);
+            }
+            return s.toString();
+        } catch (Exception e) {
+            return "{}";
+        }
+    }
+
+    /** Everything the screens saved, notes and numbers too. */
+    static String rawState(Context c) {
+        String raw = local(c).getString("state", null);
+        return raw != null ? raw : prefs(c).getString("state", "{}");
+    }
+
     static synchronized void saveState(Context c, String json) {
-        SharedPreferences.Editor e = prefs(c).edit().putString("state", json);
+        local(c).edit().putString("state", json).apply();
+        SharedPreferences.Editor e = prefs(c).edit().putString("state", forBackup(json));
         try {
             JSONObject s = new JSONObject(json);
             JSONObject b = s.optJSONObject("block");
@@ -36,7 +104,7 @@ final class Store {
     }
 
     static synchronized JSONObject state(Context c) {
-        String raw = prefs(c).getString("state", "{}");
+        String raw = rawState(c);
         if (!raw.equals(cachedRaw)) {
             try { cached = new JSONObject(raw); } catch (Exception ex) { cached = new JSONObject(); }
             cachedRaw = raw;
@@ -364,7 +432,7 @@ final class Store {
     static void addSpent(Context c, String pkg, long ms) {
         if (ms <= 0 || ms > 6 * 3600_000L) return;
         String k = "spent:" + day() + ":" + pkg;
-        SharedPreferences p = prefs(c);
+        SharedPreferences p = local(c);
         SharedPreferences.Editor e = p.edit().putLong(k, p.getLong(k, 0) + ms);
         // keep about two weeks, for "Your week"
         java.util.Set<String> keep = new java.util.HashSet<>();
@@ -385,7 +453,7 @@ final class Store {
     static String week(Context c) {
         JSONObject out = new JSONObject();
         try {
-            for (Map.Entry<String, ?> en : prefs(c).getAll().entrySet()) {
+            for (Map.Entry<String, ?> en : local(c).getAll().entrySet()) {
                 String k = en.getKey();
                 if (!k.startsWith("spent:") || !(en.getValue() instanceof Long)) continue;
                 int j = k.indexOf(':', 6);
@@ -419,7 +487,7 @@ final class Store {
     }
 
     static long spentMs(Context c, String pkg) {
-        return prefs(c).getLong("spent:" + day() + ":" + pkg, 0);
+        return local(c).getLong("spent:" + day() + ":" + pkg, 0);
     }
 
     /** Start of the hour that time t falls in. */
@@ -438,7 +506,7 @@ final class Store {
         long ms = end - Math.max(start, hs);
         if (ms <= 0 || ms > 3600_000L) return;
         String k = "hour:" + hs + ":" + pkg;
-        SharedPreferences p = prefs(c);
+        SharedPreferences p = local(c);
         SharedPreferences.Editor e = p.edit().putLong(k, p.getLong(k, 0) + ms);
         String now = "hour:" + hs + ":";
         for (String old : p.getAll().keySet()) if (old.startsWith("hour:") && !old.startsWith(now)) e.remove(old);
@@ -446,7 +514,7 @@ final class Store {
     }
 
     static long hourMs(Context c, String pkg) {
-        return prefs(c).getLong("hour:" + hourStart(System.currentTimeMillis()) + ":" + pkg, 0);
+        return local(c).getLong("hour:" + hourStart(System.currentTimeMillis()) + ":" + pkg, 0);
     }
 
     private static JSONObject per(Context c, String slug) {
@@ -624,7 +692,7 @@ final class Store {
     /** Seconds in a paused app for each hour of the day, split across hours. */
     static synchronized void addDayHours(Context c, String pkg, long start, long end) {
         if (end <= start || end - start > 6 * 3600_000L || !guardedApps(c).containsKey(pkg)) return;
-        SharedPreferences p = prefs(c);
+        SharedPreferences p = local(c);
         SharedPreferences.Editor e = p.edit();
         long t = start;
         while (t < end) {
@@ -644,7 +712,7 @@ final class Store {
     /** One more open of a paused app, kept as the minute of the day it opened. */
     static synchronized void addOpen(Context c, String pkg, long t) {
         String k = "ot:" + dayOf(t) + ":" + pkg;
-        SharedPreferences p = prefs(c);
+        SharedPreferences p = local(c);
         String v = p.getString(k, "");
         if (v.split(",").length >= 400) return;
         Calendar d = Calendar.getInstance();
@@ -657,7 +725,7 @@ final class Store {
     /** Seconds a part of an app (like Reels) was on screen, for each hour of the day. */
     static synchronized void addPart(Context c, String pkg, String part, long t, long secs) {
         String k = "pt:" + dayOf(t) + ":" + pkg + ":" + part;
-        SharedPreferences p = prefs(c);
+        SharedPreferences p = local(c);
         long[] a = slots(p.getString(k, null));
         Calendar d = Calendar.getInstance();
         d.setTimeInMillis(t);
@@ -674,7 +742,7 @@ final class Store {
         java.util.Set<String> keep = new java.util.HashSet<>();
         Calendar d = Calendar.getInstance();
         for (int i = 0; i < 16; i++) { keep.add(dayOf(d.getTimeInMillis())); d.add(Calendar.DAY_OF_MONTH, -1); }
-        SharedPreferences p = prefs(c);
+        SharedPreferences p = local(c);
         SharedPreferences.Editor e = p.edit();
         for (String k : p.getAll().keySet()) {
             if (!(k.startsWith("dh:") || k.startsWith("ot:") || k.startsWith("pt:"))) continue;
@@ -688,7 +756,7 @@ final class Store {
     static String smart(Context c) {
         JSONObject out = new JSONObject();
         try {
-            for (Map.Entry<String, ?> en : prefs(c).getAll().entrySet()) {
+            for (Map.Entry<String, ?> en : local(c).getAll().entrySet()) {
                 String k = en.getKey();
                 if (!(en.getValue() instanceof String) || !(k.startsWith("dh:") || k.startsWith("ot:") || k.startsWith("pt:"))) continue;
                 String[] bits = k.substring(3).split(":");
@@ -712,11 +780,11 @@ final class Store {
 
     /** Opens of an app on a day, and its minutes, for the good-day check. */
     static int opensOn(Context c, String dk, String pkg) {
-        String v = prefs(c).getString("ot:" + dk + ":" + pkg, "");
+        String v = local(c).getString("ot:" + dk + ":" + pkg, "");
         return v.isEmpty() ? 0 : v.split(",").length;
     }
 
     static long spentOn(Context c, String dk, String pkg) {
-        return prefs(c).getLong("spent:" + dk + ":" + pkg, 0);
+        return local(c).getLong("spent:" + dk + ":" + pkg, 0);
     }
 }
