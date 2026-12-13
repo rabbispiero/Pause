@@ -406,6 +406,8 @@
   html #after.screen .aicw .aic{width:64px;height:64px;min-width:64px;border-radius:18px;font-size:28px;color:#fff;margin:0 0 8px}
   html #after.screen .aq{font-size:26px;font-weight:800;line-height:1.2;letter-spacing:-.3px;margin:0}
   html #after.screen .asub{font-size:16px;font-weight:600;color:var(--asub);margin:2px 0 0}
+  /* "A new line each time": one short, kind line under the question */
+  html #after.screen .aline{font-size:18px;font-weight:700;font-style:italic;color:var(--ateal);margin:6px 0 0;line-height:1.3;white-space:pre-wrap;word-wrap:break-word}
   html #after.screen .times{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
   html #after.screen{--tfill:rgba(60,196,166,.16);--tline:rgba(60,196,166,.45);--ttxt:#6fdcc2;--nfill:rgba(240,110,110,.16);--nline:rgba(240,110,110,.45);--ntxt:#f59a9a}
   html.day #after.screen{--tfill:#DDF4EE;--tline:#A8E0D3;--ttxt:#0B7F6B;--nfill:#FCE1E1;--nline:#F7C4C4;--ntxt:#B94444}
@@ -522,6 +524,7 @@
       <div id="afterImg"></div>
       <div class="aicw" id="aIc"></div>
       <p class="aq" id="aQ"></p>
+      <p class="aline" id="aLine" style="display:none"></p>
       <p class="asub" id="aSub" style="display:none"></p>
       <p class="asub" id="goalT" style="display:none"></p>
       <div class="choices">
@@ -630,6 +633,7 @@
     <div class="srow flat"><div class="t"><div>Good app instead<button class="inf" data-t="The pause gets a button to open an app you’d rather use, like Kindle. After you turn this on, pick the app, then turn it on for each app you want in that app’s More options." aria-label="About good app instead">i</button></div></div><button class="tog" id="goodTog" aria-label="Good app instead"><i></i></button></div>
     <button class="srow flat" id="goodPick" style="display:none"><div class="t"><div>Good app</div><div id="goodPickSub"></div></div><span class="chev">›</span></button>
     <div class="srow flat"><div class="t"><div>Ask why<button class="inf" data-t="The pause asks why you’re opening the app. The time buttons work after you write a few words. Never mind always works. After you turn this on, turn it on for each app you want in that app’s More options. You can read your answers in Your numbers." aria-label="About ask why">i</button></div></div><button class="tog" id="whyTog" aria-label="Ask why"><i></i></button></div>
+    <div class="srow flat"><div class="t"><div>A new line each time<button class="inf" data-t="The pause shows a short, kind line, a different one each time. Your own messages from Pictures and messages are mixed in." aria-label="About a new line each time">i</button></div></div><button class="tog" id="lineTog" aria-label="A new line each time"><i></i></button></div>
     <div class="srow flat"><div class="t"><div>Close floating videos<button class="inf" data-t="When the pause shows, a video playing in a small window closes too." aria-label="About closing floating videos">i</button></div></div><button class="tog" id="pipTog" aria-label="Close floating videos"><i></i></button></div>
   </div>
 
@@ -1423,6 +1427,7 @@
     var ic=$("aIc"); ic.innerHTML=""; ic.appendChild(iconFor(name, site?"":pkgOf(key))); ic.style.display="";
     var sub = upMsg || (OPENS_TODAY ? nth(OPENS_TODAY)+" time today" : "");
     $("aSub").textContent=sub; $("aSub").style.display = sub ? "" : "none";
+    var al=$("aLine"), lt=S.linesOn ? pauseLine(key, id, name) : ""; al.textContent=lt; al.style.display = lt ? "" : "none"; if(lt) save();
     var spent = parseInt(params.get("spent"),10);
     var gl=goalOf(key)+(closesAt(key)?capAdded(key):0), gw=closesAt(key)?"limit":"goal"; if(!site && spent>=0 && gl){ var over=spent>=gl;
       $("goalT").textContent = over ? "You’re past your "+goalTxt(gl)+" today" : spentTxt(gl-spent)+" left of your "+limTxt(gl)+" "+gw; $("goalT").style.display=""; }
@@ -1617,7 +1622,8 @@
     $("goodTog").onclick = function(){ S.goodOn=!S.goodOn; save(); renderExtras(); if(S.goodOn && !S.good) pickGood(); };
     $("goodPick").onclick = pickGood;
     $("whyTog").onclick = function(){ S.whyOn=!S.whyOn; save(); renderExtras(); };
-    $("pipTog").onclick = function(){ S.closePip=!S.closePip; save(); renderExtras(); }; renderExtras();
+    $("pipTog").onclick = function(){ S.closePip=!S.closePip; save(); renderExtras(); };
+    $("lineTog").onclick = function(){ S.linesOn=!S.linesOn; save(); renderExtras(); }; renderExtras();
     ["A","G"].forEach(function(K){ var k=K.toLowerCase();
       function keep(){ S.blk[k+"Off"]=0; save(); renderBlk(); toast("It stays on"); }
       $("blk"+K+"Tog").onclick=function(){ var b=S.blk=S.blk||{};
@@ -2369,11 +2375,19 @@
   function growOn(key){ var p=per(key); return p.grow!==undefined ? !!p.grow : S.grow!==false; }
   function renderGrow(){ $("growTog").classList.toggle("on", S.grow!==false); }
   // the extra options in Settings: all off until you turn them on
-  function renderExtras(){ $("goodTog").classList.toggle("on", !!S.goodOn); $("whyTog").classList.toggle("on", !!S.whyOn); $("pipTog").classList.toggle("on", !!S.closePip);
+  function renderExtras(){ $("goodTog").classList.toggle("on", !!S.goodOn); $("whyTog").classList.toggle("on", !!S.whyOn); $("pipTog").classList.toggle("on", !!S.closePip); $("lineTog").classList.toggle("on", !!S.linesOn);
     $("goodPick").style.display = S.goodOn ? "" : "none"; $("goodPickSub").textContent = S.good ? S.good.n : "Pick one"; }
   function pickGood(){ pickFor("good"); }
   // the good app for this app's pause, if you turned it on in Settings and for this app
   function goodFor(key){ var g=S.good; if(!S.goodOn || !g || !g.p || key.indexOf("app:")!==0 || !per(key).good) return null; if(g.p===pkgOf(key)) return null; return g; }
+  // "A new line each time": built-in lines plus your own messages, never the same one twice in a row
+  var LINES=["Is this what you came for?","One breath. Then decide.","Probably nothing new since last time.","What were you about to do?","You’re in charge here.","It can wait a few minutes.","You can always come back later.","Small choices add up.","Look up for a second.","Is now a good time?"];
+  function pauseLine(key, id, name){ var pool=LINES.slice(), own=effMsgs(key).filter(function(x){ return String(x).trim(); });
+    pool=pool.concat(own, own); // your own lines come up more often
+    var n=+(hist().nm||{})[id]||0; if(n>=2) pool.push("You said no to "+name+" "+n+" times today. Nice.");
+    var x=pool[Math.floor(Math.random()*pool.length)];
+    if(pool.length>1 && x===S.lastLine) x=pool.filter(function(y){ return y!==S.lastLine; })[Math.floor(Math.random()*(pool.length-1))]||x;
+    S.lastLine=x; return String(x).trim(); }
   function whyOn(key){ return !!S.whyOn && key.indexOf("app:")===0 && !!per(key).why; }
   function whyOk(v){ v=String(v||"").trim(); return v.split(/\s+/).filter(Boolean).length>=2 || v.length>=6; }
   function keepWhy(key, v){ v=String(v||"").trim(); if(!v) return; S.whys=S.whys||{}; var a=S.whys[key]||[]; a.unshift({t:Date.now(), x:v.slice(0,80)}); S.whys[key]=a.slice(0,20); }
