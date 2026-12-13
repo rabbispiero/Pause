@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="service_desc">Pause It kijkt welke app of website je opent, alleen om een korte pauze te tonen voor de apps die je koos. Verder leest, bewaart of verstuurt het niets.</string>
+    <string name="note_service_name">Pause It: meldingen verbergen zolang een app niet open kan</string>
+    <string name="tile_label">Neem een time-out</string>
+    <string name="widget_desc">Vandaag in één oogopslag, en Neem een time-out</string>
+    <string name="w_said_no">keer vandaag nee gezegd</string>
+    <string name="w_min_today">%1$s aan je apps vandaag</string>
+    <string name="break_short">Time-out</string>
+    <string name="on_until">%1$s aan tot %2$s</string>
+    <string name="break_on_until">Time-out tot %1$s</string>
+    <string name="until_x">Tot %1$s</string>
+    <string name="start_q">%1$s starten?</string>
+    <string name="start">Starten</string>
+    <string name="not_now">Niet nu</string>
+    <string name="its_apps">De apps</string>
+    <string name="x_and_y">%1$s en %2$s</string>
+    <string name="x_y_more">%1$s, %2$s en nog %3$d</string>
+    <string name="close_while">%1$s sluiten zolang je in %2$s zit, en 30 seconden nadat je weggaat.</string>
+    <string name="x_mode">Modus %1$s</string>
+    <string name="x_is_on">%1$s staat aan</string>
+    <string name="starting_soon">Pause It start zo</string>
+    <string name="five_left">Nog 5 min voor %1$s vandaag</string>
+    <string name="min_on">%1$d min in %2$s</string>
+    <string name="good_row">%1$d goede dagen op rij. Ga zo door!</string>
+    <string name="kept_check">Je hield je apps in de hand. Goed bezig!</string>
+    <string name="good_yesterday">Gisteren was een goede dag</string>
+    <string name="ch_smart">Slimme hulp</string>
+    <string name="ch_smart_desc">Ideeën uit je gewoontes en goede-dagnotities, hooguit een paar per week</string>
+    <string name="feedback_subject">Feedback over Pause It</string>
+    <string name="w_said_no_1">keer vandaag nee gezegd</string>
+</resources>

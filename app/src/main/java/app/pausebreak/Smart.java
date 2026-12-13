@@ -65,8 +65,8 @@ final class Smart {
                     row++;
                 }
                 if (row == 0) return;
-                String text = row >= 2 ? c.getString(R.string.good_row, row) : c.getString(R.string.kept_check);
-                post(c, 7102, c.getString(R.string.good_yesterday), text);
+                String text = row >= 2 ? Lang.of(c).getString(R.string.good_row, row) : Lang.of(c).getString(R.string.kept_check);
+                post(c, 7102, Lang.of(c).getString(R.string.good_yesterday), text);
             }
         } catch (Exception ignored) { }
     }
@@ -97,8 +97,8 @@ final class Smart {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null || title == null || title.isEmpty()) return;
         if (nm.getNotificationChannel(CH) == null) {
-            NotificationChannel ch = new NotificationChannel(CH, c.getString(R.string.ch_smart), NotificationManager.IMPORTANCE_LOW);
-            ch.setDescription(c.getString(R.string.ch_smart_desc));
+            NotificationChannel ch = new NotificationChannel(CH, Lang.of(c).getString(R.string.ch_smart), NotificationManager.IMPORTANCE_LOW);
+            ch.setDescription(Lang.of(c).getString(R.string.ch_smart_desc));
             nm.createNotificationChannel(ch);
         }
         Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);

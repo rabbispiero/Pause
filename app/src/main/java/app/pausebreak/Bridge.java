@@ -137,7 +137,38 @@ final class Bridge {
 
     /** Saved settings, for when the page has none (a new phone, restored from backup). */
     @JavascriptInterface
-    public String lang() { return java.util.Locale.getDefault().getLanguage(); }
+    public String lang() { String l = Lang.picked(a); return l.isEmpty() ? java.util.Locale.getDefault().getLanguage() : l; }
+
+    /** The language picked in Settings ("" for the phone's language). */
+    @JavascriptInterface
+    public String langPicked() { return Lang.picked(a); }
+
+    @JavascriptInterface
+    public void setLang(String code) {
+        Lang.set(a, code);
+        try { Quick.refresh(a); } catch (Exception ignored) { }
+    }
+
+    /** Whether Pause It may read how long each app is used. */
+    @JavascriptInterface
+    public boolean usageOk() { return usageOn(); }
+
+    /** Pause It's page on Google Play, in the Play app if it's there. */
+    @JavascriptInterface
+    public void rate() {
+        String id = a.getPackageName();
+        try {
+            a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + id)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception e) {
+            try { a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + id)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) { }
+        }
+    }
+
+    /** The privacy policy page, in the phone's browser. */
+    @JavascriptInterface
+    public void privacy() {
+        try { a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://pause-it-privacy.vercel.app")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) { }
+    }
 
     @JavascriptInterface
     public void backupSave(String name, String data) { Backup.save(a, name, data); }
@@ -384,7 +415,7 @@ final class Bridge {
                 + "\n" + android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL;
         Intent i = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"))
                 .putExtra(Intent.EXTRA_EMAIL, new String[]{to})
-                .putExtra(Intent.EXTRA_SUBJECT, a.getString(R.string.feedback_subject))
+                .putExtra(Intent.EXTRA_SUBJECT, Lang.of(a).getString(R.string.feedback_subject))
                 .putExtra(Intent.EXTRA_TEXT, body)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try { a.startActivity(i); } catch (Exception e) { }

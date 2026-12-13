@@ -330,14 +330,14 @@ public class GuardService extends AccessibilityService {
             if (android.os.Build.VERSION.SDK_INT >= 21) box.setElevation(10 * dp);
 
             TextView t = new TextView(this);
-            t.setText(getString(R.string.start_q, modeTag(this, name)));
+            t.setText(Lang.of(this).getString(R.string.start_q, modeTag(this, name)));
             t.setTextColor(ink);
             t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
             t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
             box.addView(t);
 
             TextView st = new TextView(this);
-            st.setText(getString(R.string.close_while, whatLine(this, m), appName));
+            st.setText(Lang.of(this).getString(R.string.close_while, whatLine(this, m), appName));
             st.setTextColor(sub);
             st.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
             st.setPadding(0, (int) (4 * dp), 0, (int) (16 * dp));
@@ -345,8 +345,8 @@ public class GuardService extends AccessibilityService {
 
             android.widget.LinearLayout row = new android.widget.LinearLayout(this);
             row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
-            TextView go = button(getString(R.string.start), teal, onTeal, teal, dp);
-            TextView no = button(getString(R.string.not_now), card, ink, line, dp);
+            TextView go = button(Lang.of(this).getString(R.string.start), teal, onTeal, teal, dp);
+            TextView no = button(Lang.of(this).getString(R.string.not_now), card, ink, line, dp);
             android.widget.LinearLayout.LayoutParams lp1 = new android.widget.LinearLayout.LayoutParams(0, (int) (50 * dp), 1f);
             android.widget.LinearLayout.LayoutParams lp2 = new android.widget.LinearLayout.LayoutParams(0, (int) (50 * dp), 1f);
             lp2.leftMargin = (int) (10 * dp);
@@ -357,7 +357,7 @@ public class GuardService extends AccessibilityService {
             go.setOnClickListener(v -> {
                 hideAsk();
                 Store.startOpenRun(this, m, pkg, appName);
-                showNote(getString(R.string.x_is_on, modeTag(this, name)));
+                showNote(Lang.of(this).getString(R.string.x_is_on, modeTag(this, name)));
             });
             no.setOnClickListener(v -> { declined = pkg; hideAsk(); });
 
@@ -430,7 +430,7 @@ public class GuardService extends AccessibilityService {
     /** "Davening" -> "Davening mode", "Work mode" stays. Keep in step with modeTag in index.html. */
     static String modeTag(android.content.Context c, String n) {
         if (n.toLowerCase().endsWith("mode")) return n;
-        return c.getString(R.string.x_mode, n);
+        return Lang.of(c).getString(R.string.x_mode, n);
     }
 
     /** "WhatsApp, Instagram and YouTube" from a mode's apps and websites. */
@@ -439,10 +439,10 @@ public class GuardService extends AccessibilityService {
         org.json.JSONArray a = m.optJSONArray("apps"), w = m.optJSONArray("sites");
         if (a != null) for (int i = 0; i < a.length(); i++) { org.json.JSONObject x = a.optJSONObject(i); if (x != null) n.add(x.optString("n")); }
         if (w != null) for (int i = 0; i < w.length(); i++) n.add(w.optString(i));
-        if (n.isEmpty()) return c.getString(R.string.its_apps);
+        if (n.isEmpty()) return Lang.of(c).getString(R.string.its_apps);
         if (n.size() == 1) return n.get(0);
-        if (n.size() <= 3) return c.getString(R.string.x_and_y, android.text.TextUtils.join(", ", n.subList(0, n.size() - 1)), n.get(n.size() - 1));
-        return c.getString(R.string.x_y_more, n.get(0), n.get(1), n.size() - 2);
+        if (n.size() <= 3) return Lang.of(c).getString(R.string.x_and_y, android.text.TextUtils.join(", ", n.subList(0, n.size() - 1)), n.get(n.size() - 1));
+        return Lang.of(c).getString(R.string.x_y_more, n.get(0), n.get(1), n.size() - 2);
     }
 
     // ---------- phone calls are never paused
@@ -761,7 +761,7 @@ public class GuardService extends AccessibilityService {
             String wk = sl + Store.day() + cap;
             if (cap >= 15 * 60000L && cap - sp <= 5 * 60000L && !wk.equals(warned)) {
                 warned = wk;
-                showNote(getString(R.string.five_left, Store.appName(this, sl)));
+                showNote(Lang.of(this).getString(R.string.five_left, Store.appName(this, sl)));
             }
         }
         if (Store.pauseOff(this, sl)) { longStay(sl, now); return; }
@@ -803,7 +803,7 @@ public class GuardService extends AccessibilityService {
             if (wm == null) return;
             float dp = getResources().getDisplayMetrics().density;
             TextView t = new TextView(this);
-            t.setText(getString(R.string.starting_soon));
+            t.setText(Lang.of(this).getString(R.string.starting_soon));
             t.setTextColor(0xFFFFFFFF);
             t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
             int px = (int) (14 * dp), py = (int) (6 * dp);
@@ -837,7 +837,7 @@ public class GuardService extends AccessibilityService {
         long mins = (now - visitSince) / 60000;
         if (mins >= (long) every * (nudged + 1)) {
             nudged++;
-            showNote(getString(R.string.min_on, (int) mins, Store.appName(this, sl)));
+            showNote(Lang.of(this).getString(R.string.min_on, (int) mins, Store.appName(this, sl)));
         }
     }
 

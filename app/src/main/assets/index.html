@@ -353,6 +353,8 @@
   .wopts{display:flex;gap:10px;padding:14px 0 4px} .wopt{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 8px;border-radius:16px;background:var(--trk);border:2px solid transparent;font:inherit;color:inherit;cursor:pointer;text-align:center} .wopt.sel{border-color:var(--acc)} .wopt .wl{font-size:14px;font-weight:600;line-height:1.25}
   .flow{display:flex;align-items:center;gap:4px} .flow .ar{font-size:12px;color:var(--sub)} .mph{width:26px;height:42px;border-radius:6px;background:rgba(127,127,127,.22);display:flex;align-items:center;justify-content:center} .mph.grid{display:grid;grid-template-columns:repeat(2,6px);gap:4px;align-content:center;justify-content:center} .mph.grid i{width:6px;height:6px;border-radius:2px;background:rgba(127,127,127,.6)} .mph.ring b{width:15px;height:15px;border-radius:50%;border:2.5px solid var(--acc)} .mph.clock span{font-size:9px;font-weight:700;line-height:1.1;text-align:center}
   .morebtn{display:block;width:100%;margin:18px 0 4px;padding:14px;border-radius:14px;background:none;border:1px solid var(--line);color:var(--fg);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  .lrow{position:relative} .lrow select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+  .prm .pic{width:24px;height:24px;flex:none} .prm .pic svg{width:24px;height:24px} .prm.ok .pic{color:var(--glow)} .prm.bad .pic{color:#E05555} .prm.ok{cursor:default}
   .fixok{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600;color:var(--glow);margin:0 8px 14px}
   .fixok svg{width:22px;height:22px;flex:none}
   .fixc{margin-bottom:12px;padding:14px 16px!important}
@@ -694,10 +696,20 @@
   <div class="seg" id="look">
     <button data-v="day">Day</button><button data-v="night">Night</button>
   </div>
+  <div class="cap">Language</div>
+  <div class="card">
+    <label class="srow flat lrow"><div class="t"><div id="langV">Phone’s language</div></div><span class="chev">›</span>
+      <select id="langSel" aria-label="Language"><option value="">Phone’s language</option><option class="notr" value="en">English</option><option class="notr" value="es">Español</option><option class="notr" value="fr">Français</option><option class="notr" value="de">Deutsch</option><option class="notr" value="pt">Português</option><option class="notr" value="nl">Nederlands</option><option class="notr" value="he">עברית</option></select></label>
+  </div>
   <div class="cap">Help</div>
   <div class="card">
     <button class="srow flat" id="navAbout" data-go="about"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><div class="t"><div>Guide and help</div></div><span class="chev">›</span></button>
     <button class="srow flat" id="navFix" data-go="fix"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L4 16.8V20h3.2l5.3-5.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span><div class="t"><div>Troubleshooting</div></div><span class="nbadge" id="fixN" style="display:none;background:#D64545;color:#fff"></span><span class="chev">›</span></button>
+  </div>
+  <div class="card" style="margin-top:22px">
+    <button class="srow flat" id="stRate"><div class="t"><div>Rate Pause It</div></div><span class="chev">›</span></button>
+    <button class="srow flat" id="stFeedback"><div class="t"><div>Send feedback</div></div><span class="chev">›</span></button>
+    <button class="srow flat" id="stPrivacy"><div class="t"><div>Privacy policy</div></div><span class="chev">›</span></button>
   </div>
 
  </div>
@@ -808,12 +820,6 @@
       <p>Pause It now covers the screen the moment one of your apps opens. If you still see a quick flash, tell us which app.</p></details>
     <details><summary>How do I stop pausing an app?</summary>
       <p>Tap the app on the main screen and turn its pause off. If you made it hard to change, Pause It asks you to wait or type a few words first.</p></details>
-  </div>
-  <div class="cap">Tell us what you think</div>
-  <div class="grp">We'd love to hear what works and what doesn't. Tap Send feedback.</div>
-  <div class="card">
-    <button class="srow flat" id="abFeedback" style="display:none"><div class="t"><div>Send feedback</div></div><span class="chev">›</span></button>
-    <button class="srow flat" id="abPrivacy"><div class="t"><div>Privacy policy</div></div><span class="chev">›</span></button>
   </div>
  </div>
 
@@ -1620,19 +1626,28 @@
   // ---------- Settings > Troubleshooting: the usual reasons the pause stops showing, each with the button that fixes it
   function fixState(){ var on=true, bat=true; if(NAT){ try{ on=Android.serviceOn(); }catch(e){} try{ bat=Android.batteryFree(); }catch(e){} } return {on:on, bat:bat}; }
   function fixBadge(){ var b=$("fixN"); if(!b) return; var f=fixState(), n=(f.on?0:1)+(f.bat?0:1); b.textContent=n; b.style.display=n?"":"none"; }
+  function permRows(){ var r=[], ok=function(fn){ try{ return !!fn(); }catch(e){ return true; } }, call=function(fn){ return function(){ try{ fn(); }catch(e){} }; };
+    if(!NAT) return r;
+    r.push({n:"Accessibility", on:ok(function(){ return Android.serviceOn(); }), go:call(function(){ Android.openAccessibility(); })});
+    r.push({n:"Battery", on:ok(function(){ return Android.batteryFree(); }), go:call(function(){ Android.openAppInfo(); })});
+    r.push({n:"Notifications", on:ok(function(){ return Android.notifyOk(); }), go:call(function(){ Android.askNotify(); })});
+    if(Android.usageOk) r.push({n:"Usage access", on:ok(function(){ return Android.usageOk(); }), go:call(function(){ Android.openUsage(); })});
+    if(Object.keys(S.per||{}).some(function(k){ return S.per[k] && S.per[k].muteNotes; })) r.push({n:"Notification access", on:ok(function(){ return Android.noteAccess(); }), go:call(function(){ Android.openNoteAccess(); })});
+    return r; }
+  var CHK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>',
+      XMK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></svg>';
+  function drawPerms(box){ var rows=permRows(); if(!rows.length) return;
+    box.appendChild(el("div","cap","Permissions")); var c=el("div","card");
+    rows.forEach(function(x){ var b=el("button","srow flat prm"+(x.on?" ok":" bad")), t=el("div","t"); t.appendChild(el("div",null,x.n)); var ic=el("span","pic"); ic.innerHTML=x.on?CHK:XMK; ic.setAttribute("aria-label", x.on?"On":"Off");
+      b.append(t, ic); if(!x.on){ var ch=el("span","chev","›"); b.appendChild(ch); } b.onclick=x.go; c.appendChild(b); });
+    box.appendChild(c); }
   function drawFix(){ var box=$("fixBody"), f=fixState(); box.innerHTML=""; fixBadge();
-    if(f.on && f.bat){ var ok=el("div","fixok"); ok.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>'; ok.appendChild(el("span",null,"Everything looks good")); box.appendChild(ok); }
+    if(permRows().every(function(x){ return x.on; }) && f.on && f.bat){ var ok=el("div","fixok"); ok.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>'; ok.appendChild(el("span",null,"Everything looks good")); box.appendChild(ok); } drawPerms(box);
     function item(title, good, stTxt, text, btn, act){ var c=el("div","card fixc"), h=el("div","fixh");
       h.appendChild(el("b",null,title)); if(stTxt) h.appendChild(el("span","fixst "+(good?"ok":"bad"),stTxt)); c.appendChild(h);
       if(text) c.appendChild(el("p",null,text));
       if(btn){ var b=el("button","big "+(good?"ghost":"acc"),btn); b.onclick=act; c.appendChild(b); }
       box.appendChild(c); }
-    item("Pause It is turned on", f.on, f.on?"On":"Off",
-      f.on ? "" : "Your phone turned Pause It off, so your apps aren’t being paused.",
-      f.on ? "" : "Turn it on", function(){ try{ Android.openAccessibility(); }catch(e){} });
-    item("Battery", f.bat, f.bat?"Unrestricted":"Limited",
-      f.bat ? "" : "Your phone may close Pause It to save battery. In App info, tap Battery, then Unrestricted.",
-      f.bat ? "" : "Open App info", function(){ try{ Android.openAppInfo(); }catch(e){} });
     if(!S.apps.length) item("No apps chosen yet", false, "", "Pick the apps you want a pause before.", "Choose apps", function(){ PICKSTART=[]; $("pickQ").value=""; go("pick"); });
     else item("The pause doesn’t show", true, "", "Turn Pause It off and on again in Accessibility. That wakes it up.", "Open Accessibility", function(){ try{ Android.openAccessibility(); }catch(e){} });
   }
@@ -1643,15 +1658,25 @@
     var v=""; try{ v=Android.version(); }catch(e){}
     $("abVer").textContent = v ? "Version "+v : "";
     $("abInfo").onclick = $("abInfo2").onclick = function(){ try{ Android.openAppInfo(); }catch(e){} };
-    $("abPrivacy").onclick = function(){ location.href="privacy.html"; };
-    var fb=$("abFeedback"); fb.style.display = (NAT && FEEDBACK_TO) ? "" : "none";
-    fb.onclick = function(){ try{ Android.feedback(FEEDBACK_TO); }catch(e){} };
   }
+  var PLAY_URL="https://play.google.com/store/apps/details?id=app.pauseamoment", PRIVACY_URL="https://pause-it-privacy.vercel.app";
+  function drawHelpLinks(){
+    $("stRate").onclick=function(){ if(NAT && Android.rate){ try{ Android.rate(); }catch(e){} } else window.open(PLAY_URL,"_blank"); };
+    $("stFeedback").onclick=function(){ if(NAT && Android.feedback){ try{ Android.feedback(FEEDBACK_TO); }catch(e){} } else location.href="mailto:"+FEEDBACK_TO; };
+    $("stPrivacy").onclick=function(){ if(NAT && Android.privacy){ try{ Android.privacy(); }catch(e){} } else window.open(PRIVACY_URL,"_blank"); };
+  }
+  // Language: the phone's, or one you pick here. The page reloads in the new language.
+  var LANGS={en:"English",es:"Español",fr:"Français",de:"Deutsch",pt:"Português",nl:"Nederlands",he:"עברית"};
+  function langPicked(){ try{ if(NAT && Android.langPicked) return Android.langPicked()||""; }catch(e){} try{ return localStorage.getItem("pauseLang")||""; }catch(e){ return ""; } }
+  function renderLang(){ var cur=langPicked(), v=$("langV"), sel=$("langSel");
+    v.textContent = LANGS[cur] || "Phone’s language"; v.classList.toggle("notr", !!LANGS[cur]); sel.value = LANGS[cur] ? cur : "";
+    sel.onchange=function(){ var nv=sel.value; try{ if(NAT && Android.setLang) Android.setLang(nv); }catch(e){} try{ if(nv) localStorage.setItem("pauseLang",nv); else localStorage.removeItem("pauseLang"); }catch(e){}
+      var u=location.href.replace(/([?&])lang=[^&#]*&?/,"$1").replace(/[?&]#/,"#").replace(/[?&]$/,""); location.replace(u); setTimeout(function(){ location.reload(); }, 50); }; }
 
   function runSettings(){
     $("settings").classList.add("on");
     if(NAT){ var before=S.apps.length; S.apps=S.apps.filter(function(x){ var k="app:"+slug(x); return (S.pkgs||{})[slug(x)] || lv(k)!=="normal"; }); if(S.apps.length!==before) save(); }
-    renderLook(); renderLen(); renderBlock();
+    renderLook(); renderLen(); renderBlock(); renderLang(); drawHelpLinks();
     renderMsgs(); renderShuf(); renderPending(); renderSites();
     window.__rerender=function(){ renderApps(); renderSites(); renderPending(); if(location.hash.indexOf("#app/")===0) route(); };
     setInterval(function(){ if(applyDue()){ window.__rerender(); } renderPending(); renderBlock(); if(location.hash===""||location.hash==="#") renderApps(); }, 30000);
@@ -1717,6 +1742,7 @@
       $("natOn").textContent = S.svSeen ? "Turn it back on" : "Turn it on"; $("natHelp").style.display = S.svSeen ? "" : "none"; if(location.hash==="#setup/1") drawSetup(1); USAGE=null; if(location.hash==="#pick") drawPick(); if(location.hash==="#setup/2") drawSetup(2); if(location.hash==="#smart") drawSmart(); if(location.hash==="#fix") drawFix(); if(location.hash==="#more") fixBadge(); };
     window.__natCheck();
     document.addEventListener("visibilitychange", function(){ if(!document.hidden) window.__natCheck(); });
+    document.addEventListener("visibilitychange", function(){ if(!document.hidden && location.hash==="#fix") drawFix(); });
     document.addEventListener("visibilitychange", function(){ if(!document.hidden && syncNative()){ renderBlock(); renderApps(); } });
     // back from the notification access page: show the switch as it is now
     document.addEventListener("visibilitychange", function(){ if(document.hidden || location.hash.indexOf("#app/")!==0) return; var k=decodeURIComponent(location.hash.slice(5)); if(S.per[k]&&S.per[k].muteNotes) redrawOwn(k, nameOf(k)); });

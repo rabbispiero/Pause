@@ -1,11 +1,12 @@
 /* Pause It languages: the page follows the phone's language. English is written in the page itself;
-   for es, fr, de, pt and he a word list (i18n/xx.js) is loaded and the page's text is swapped as it shows.
+   for es, fr, de, pt, nl and he a word list (i18n/xx.js) is loaded and the page's text is swapped as it shows.
    Exact lines first, then patterns with {0} holes, whose parts are swapped too. */
 (function(){
-  var have = ["es","fr","de","pt","he"], q = "";
+  var have = ["es","fr","de","pt","he","nl"], q = "";
   try { q = new URLSearchParams(location.search).get("lang") || ""; } catch(e) {}
   var lang = q;
   if (!lang) { try { if (window.Android && Android.lang) lang = Android.lang(); } catch(e) {} }
+  if (!lang) { try { lang = localStorage.getItem("pauseLang") || ""; } catch(e) {} }
   if (!lang) lang = (navigator.languages && navigator.languages[0]) || navigator.language || "en";
   lang = String(lang).toLowerCase().split(/[-_]/)[0];
   if (lang === "iw") lang = "he";
