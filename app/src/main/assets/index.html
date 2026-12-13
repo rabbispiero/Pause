@@ -2264,7 +2264,7 @@
   function blkTarget(v){ BLK.t=v; var m=modeById(v), r=targetRun(v); BLK.strict = r ? isStrict(r) : (m ? isStrict(m) : true); drawWhat(); drawSheet(); }
   function drawWhat(){ var b=$("blkWhat"); b.innerHTML="";
     function chip(lbl, v){ var c=el("button","wchip"+(BLK.t===v?" sel":""), lbl); c.onclick=function(){ blkTarget(v); }; b.appendChild(c); }
-    chip("All your apps","all"); (S.modes||[]).forEach(function(m){ chip(m.name, m.id); }); }
+    chip("Your Pause It apps","all"); (S.modes||[]).forEach(function(m){ chip(m.name, m.id); }); }
   function drawSheet(){ var r=targetRun(BLK.t), m=modeById(BLK.t);
     sseg($("blkStrict"), BLK.strict, function(v){ BLK.strict=v; drawSheet(); }, r && isStrict(r));
     $("blkApps").style.display = m ? "" : "none"; if(m) $("blkApps").textContent = whatTxt(m);
