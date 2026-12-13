@@ -70,6 +70,30 @@
   .nlink{display:block;margin:16px auto 0;background:none;border:0;color:var(--glow);font:inherit;font-size:15px;font-weight:600;padding:10px 14px;cursor:pointer}
   .inf{position:relative;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-width:22px;border-radius:11px;border:1.5px solid var(--sub);background:none;color:var(--sub);font:italic 700 13px Georgia,serif;padding:0;margin:0 0 0 8px;vertical-align:middle;cursor:pointer;text-transform:none;letter-spacing:0}
   .inf::before{content:"";position:absolute;inset:-11px} .inf.on{background:var(--acc);border-color:var(--acc);color:#0D1226}
+  /* (i) previews: a small picture of what an option looks like */
+  .ipv{display:flex;justify-content:center;gap:10px;margin:2px 0 10px}
+  .ipcol{flex:1;max-width:170px;text-align:center}.ipcap{font-size:13px;font-weight:700;color:var(--sub);margin-bottom:4px}
+  .ipp{position:relative;width:100%;max-width:210px;margin:0 auto;border-radius:18px;padding:12px 8px;background:linear-gradient(160deg,#123a33,#24224a 55%,#3a2618);font-family:Nunito,system-ui,sans-serif;color:#f2f2f7;text-align:center;line-height:1.25}
+  .two .ipp{padding:8px 6px}
+  .ipc{background:#1d212b;border-radius:14px;padding:10px 8px 8px;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .ipi{width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,#ff4d4d,#c41c1c)}
+  .ipq{font-size:12px;font-weight:800}
+  .ipl{font-size:11px;font-weight:700;font-style:italic;color:#3cc4a6}
+  .ipw{width:100%;max-width:150px}.ipb{display:flex;align-items:flex-end;gap:4px;height:26px;direction:ltr}.ipb>div{flex:1;display:flex;align-items:flex-end;height:100%}.ipb i{display:block;width:100%;border-radius:3px;background:#3cc4a6;opacity:.3}.ipb .now i{opacity:1}
+  .ipd{display:flex;gap:4px;direction:ltr}.ipd span{flex:1;font-size:8px;color:#a9aec0}.ipd .now{color:#3cc4a6;font-weight:800}
+  .ipt{font-size:9px;color:#a9aec0}.ipt b{color:#f2f2f7}
+  .ipy{width:100%;border:1.5px solid rgba(255,255,255,.25);border-radius:9px;padding:5px;font-size:11px;font-weight:700;color:#a9aec0}
+  .ipm{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%}.ipm.fade{opacity:.35}
+  .ipm b{font-size:10px;font-weight:800;color:#6fdcc2;background:rgba(60,196,166,.16);border:1.5px solid rgba(60,196,166,.45);border-radius:8px;padding:5px 0}
+  .ipn{width:50%;font-size:10px;font-weight:800;color:#f59a9a;background:rgba(240,110,110,.16);border:1.5px solid rgba(240,110,110,.45);border-radius:8px;padding:5px 2px}
+  .ipg{display:inline-flex;align-items:center;gap:5px;margin-top:8px;background:#1d212b;border-radius:999px;padding:5px 10px 5px 5px;font-size:11px;font-weight:700}.ipg i{width:14px;height:14px;border-radius:4px;background:#1a1a1a;border:1.5px solid #f2c94c}
+  .ipv2{position:absolute;bottom:10px;inset-inline-end:8px;width:58px;height:34px;border-radius:6px;background:#000;border:1.5px solid #fff;display:flex;align-items:center;justify-content:center}.ipv2 i{width:0;height:0;border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent #fff}
+  .ipk{display:flex;flex-direction:column;align-items:center;gap:8px;padding:30px 6px}
+  .ipmode{font-size:11px;font-weight:700;background:rgba(255,255,255,.12);border-radius:999px;padding:3px 10px}
+  .ipbig{font-size:16px;font-weight:800}
+  .ipk.light{padding:14px 6px}
+  .ipf{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;background:rgba(255,255,255,.1);border-radius:9px;padding:6px 8px}.ipf i{width:14px;height:17px;border-radius:2px;background:#6EE7D2}
+  .ipdlg{background:#1d212b;border-radius:12px;padding:10px 8px;font-size:11px;font-weight:700;display:flex;flex-direction:column;gap:7px}.ipdlg b{background:#3FCFB7;color:#0b1a17;border-radius:8px;padding:5px}
   .ibub{background:var(--seg);color:var(--fg);border-radius:16px;padding:12px 14px;font-size:15px;line-height:1.45;margin:4px 0 12px;font-weight:400;text-transform:none;letter-spacing:0}
   .wsp{height:10px} #natOffS:empty,#smNoteSub:empty,#qHelp:empty{display:none}
   .wkbig{font-size:34px;font-weight:300;line-height:1.1}
@@ -646,12 +670,12 @@
     <button class="srow flat" id="navSites" data-go="sites"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></span><div class="t"><div>Websites</div><div id="navSitesSub"></div></div><span class="chev">›</span></button>
     <button class="srow flat" id="navSmart" data-go="smart"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><div class="t"><div>Smart help</div><div id="navSmartSub"></div></div><span class="chev">›</span></button>
     <div class="srow flat"><div class="t"><div>Longer when you keep coming back<button class="inf" data-t="From your 3rd open of an app in an hour, the pause is 2 sec longer each time." aria-label="About longer pauses">i</button></div></div><button class="tog" id="growTog" aria-label="Longer when you keep coming back"><i></i></button></div>
-    <div class="srow flat"><div class="t"><div>Good app instead<button class="inf" data-t="The pause gets a button to open an app you’d rather use, like Kindle. After you turn this on, pick the app, then turn it on for each app you want in that app’s More options." aria-label="About good app instead">i</button></div></div><button class="tog" id="goodTog" aria-label="Good app instead"><i></i></button></div>
+    <div class="srow flat"><div class="t"><div>Good app instead<button class="inf" data-p="good" data-t="The pause gets a button to open an app you’d rather use, like Kindle. After you turn this on, pick the app, then turn it on for each app you want in that app’s More options." aria-label="About good app instead">i</button></div></div><button class="tog" id="goodTog" aria-label="Good app instead"><i></i></button></div>
     <button class="srow flat" id="goodPick" style="display:none"><div class="t"><div>Good app</div><div id="goodPickSub"></div></div><span class="chev">›</span></button>
-    <div class="srow flat"><div class="t"><div>Ask why<button class="inf" data-t="The pause asks why you’re opening the app. The time buttons work after you write a few words. Never mind always works. After you turn this on, turn it on for each app you want in that app’s More options. You can read your answers in Your numbers." aria-label="About ask why">i</button></div></div><button class="tog" id="whyTog" aria-label="Ask why"><i></i></button></div>
-    <div class="srow flat"><div class="t"><div>A new line each time<button class="inf" data-t="The pause shows a short, kind line, a different one each time. Your own messages from Pictures and messages are mixed in." aria-label="About a new line each time">i</button></div></div><button class="tog" id="lineTog" aria-label="A new line each time"><i></i></button></div>
-    <div class="srow flat"><div class="t"><div>Close floating videos<button class="inf" data-t="When the pause shows, a video playing in a small window closes too." aria-label="About closing floating videos">i</button></div></div><button class="tog" id="pipTog" aria-label="Close floating videos"><i></i></button></div>
-    <div class="srow flat"><div class="t"><div>Your week on the pause<button class="inf" data-t="The pause shows a small chart of your last 7 days in that app." aria-label="About your week on the pause">i</button></div></div><button class="tog" id="chartTog" aria-label="Your week on the pause"><i></i></button></div>
+    <div class="srow flat"><div class="t"><div>Ask why<button class="inf" data-p="why" data-t="The pause asks why you’re opening the app. The time buttons work after you write a few words. Never mind always works. After you turn this on, turn it on for each app you want in that app’s More options. You can read your answers in Your numbers." aria-label="About ask why">i</button></div></div><button class="tog" id="whyTog" aria-label="Ask why"><i></i></button></div>
+    <div class="srow flat"><div class="t"><div>A new line each time<button class="inf" data-p="line" data-t="The pause shows a short, kind line, a different one each time. Your own messages from Pictures and messages are mixed in." aria-label="About a new line each time">i</button></div></div><button class="tog" id="lineTog" aria-label="A new line each time"><i></i></button></div>
+    <div class="srow flat"><div class="t"><div>Close floating videos<button class="inf" data-p="pip" data-t="When the pause shows, a video playing in a small window closes too." aria-label="About closing floating videos">i</button></div></div><button class="tog" id="pipTog" aria-label="Close floating videos"><i></i></button></div>
+    <div class="srow flat"><div class="t"><div>Your week on the pause<button class="inf" data-p="chart" data-t="The pause shows a small chart of your last 7 days in that app." aria-label="About your week on the pause">i</button></div></div><button class="tog" id="chartTog" aria-label="Your week on the pause"><i></i></button></div>
   </div>
 
   <div id="pendWrap" style="display:none">
@@ -659,7 +683,7 @@
     <div class="card" id="pend"></div>
   </div>
 
-  <div class="cap">Backup</div>
+  <div class="cap">Backup<button class="inf" style="text-transform:none" data-p="backup" data-t="Saves your apps, modes, settings and numbers in one file. You can load it on a new phone." aria-label="About backup">i</button></div>
   <div class="card">
     <button class="srow flat" id="bkSave"><div class="t"><div>Save a backup</div></div><span class="chev">›</span></button>
     <button class="srow flat" id="bkLoad"><div class="t"><div>Load a backup</div></div><span class="chev">›</span></button>
@@ -2281,7 +2305,7 @@
   // "When time together runs out": the mode turns on by itself once its apps together use up the time today, until midnight
   function drawModeBudget(box){ var b=MD.budget, r=el("div","srow flat"), t=el("div","t"), n=el("div",null,"When time together runs out");
     r.style.borderTop="1px solid var(--line)";
-    n.appendChild(infBtn("When the apps in this mode together reach this time today, the mode turns on and closes them until midnight.","About time together")); t.appendChild(n);
+    n.appendChild(infBtn("When the apps in this mode together reach this time today, the mode turns on and closes them until midnight.","About time together","time")); t.appendChild(n);
     var tg=el("button","tog"+(b.on?" on":"")); tg.setAttribute("aria-label","When time together runs out"); tg.innerHTML="<i></i>";
     tg.onclick=function(){ b.on=!b.on; drawModeSched(); };
     r.append(t,tg); box.appendChild(r); if(!b.on) return;
@@ -2566,12 +2590,38 @@
   function renderWeekCard(){ var c=$("weekCard"); if(!c) return; var show=false, sun=new Date(); sun.setDate(sun.getDate()-sun.getDay()); var wkKey=dayKey(sun.getTime());
     if(S.weekSeen!==wkKey && !(smOn() && new Date().getDay()===0 && new Date().getHours()<8)){ var tot=sumOf(weekSums(weekData(),1,7)); if(tot>0){ show=true; $("weekCardS").textContent=spentTxt(tot)+" on your apps"; } }
     c.style.display=show?"":"none"; c.onclick=function(){ S.weekSeen=wkKey; save(); WK_TAB="week"; WK_OFF=0; go(smOn()?"review":"week"); }; }
+
+  // what an option looks like: a small picture of the pause (or screen) with it on, shown when you tap its (i)
+  function infPreview(k){
+    var w=el("div","ipv"+(k==="pip"?" two":"")), gn=(S.good&&S.good.n)||"Kindle";
+    function card(o){ o=o||{}; var c=el("div","ipc"), ic=el("div","ipi");
+      c.append(ic, el("div","ipq","How long do you need YouTube?"));
+      if(o.line) c.appendChild(el("div","ipl",o.line));
+      if(o.chart){ var wk=el("div","ipw"), bars=el("div","ipb"), dl=el("div","ipd"), ms=[38,55,21,47,60,37,42], d0=new Date().getDay();
+        ms.forEach(function(m,i){ var x=el("div",i===6?"now":null), bi=el("i"); bi.style.height=Math.round(m/60*26)+"px"; x.appendChild(bi); bars.appendChild(x); dl.appendChild(el("span",i===6?"now":null,DL()[(d0+i+1)%7])); });
+        var tt=el("div","ipt"); tt.append(el("span",null,"Today"), " ", el("b",null,durTxt(42)), " · ", el("span",null,"This week"), " ", el("b",null,durTxt(300)));
+        wk.append(bars, dl, tt); c.appendChild(wk); }
+      if(o.why) c.appendChild(el("div","ipy","Why now?"));
+      var tm=el("div","ipm"+(o.why?" fade":"")); ["5 min","10 min","15 min","30 min"].forEach(function(x){ tm.appendChild(el("b",null,x)); }); c.appendChild(tm);
+      c.appendChild(el("div","ipn","Never mind")); return c; }
+    function phone(inner, o){ var ph=el("div","ipp"); ph.appendChild(inner); if(o&&o.vid){ var v=el("div","ipv2"); v.innerHTML="<i></i>"; ph.appendChild(v); } return ph; }
+    if(k==="good"){ var g=el("div","ipg"); g.append(el("i"), el("span",null,"Open "+gn+" instead")); var ph=phone(card()); ph.appendChild(g); w.appendChild(ph); }
+    else if(k==="why") w.appendChild(phone(card({why:1})));
+    else if(k==="line") w.appendChild(phone(card({line:"One breath. Then decide."})));
+    else if(k==="chart") w.appendChild(phone(card({chart:1})));
+    else if(k==="pip"){ [["Off",1],["On",0]].forEach(function(x){ var col=el("div","ipcol"); col.append(el("div","ipcap",x[0]), phone(card(), {vid:x[1]})); w.appendChild(col); }); }
+    else if(k==="time"){ var bk=el("div","ipk"); bk.append(el("div","ipmode","Focus time"), el("div","ipbig","Closed until tomorrow")); w.appendChild(phone(bk)); }
+    else if(k==="backup"){ var f=el("div","ipf"), fi=el("i"), fn=el("span","notr","Pause It backup.json"); f.append(fi, fn);
+      var dg=el("div","ipdlg"); dg.append(el("div",null,"Load this backup? It replaces everything you have set up now."), el("b",null,"Load it"));
+      var bx=el("div","ipk light"); bx.append(f, dg); w.appendChild(phone(bx)); }
+    else return null;
+    return w; }
   // a small "i" that shows a short explanation right under it, tap again to hide
-  function infBtn(t, label){ var b=el("button","inf","i"); b.dataset.t=t; b.setAttribute("aria-label", label||"More about this"); return b; }
+  function infBtn(t, label, pv){ var b=el("button","inf","i"); b.dataset.t=t; if(pv) b.dataset.p=pv; b.setAttribute("aria-label", label||"More about this"); return b; }
   document.addEventListener("click", function(e){ var b=e.target&&e.target.closest&&e.target.closest(".inf"); if(!b) return; e.stopPropagation(); e.preventDefault();
     var host=b.closest(".srow")||b.closest(".ttl")||b.closest(".cap")||b.parentElement, nx=host.nextElementSibling;
     if(nx && nx.classList.contains("ibub")){ nx.remove(); b.classList.remove("on"); return; }
-    var d=el("div","ibub",b.dataset.t||""); host.parentNode.insertBefore(d, host.nextSibling); b.classList.add("on"); }, true);
+    var d=el("div","ibub"); if(b.dataset.p){ var pv=infPreview(b.dataset.p); if(pv) d.appendChild(pv); } d.appendChild(el("div",null,b.dataset.t||"")); host.parentNode.insertBefore(d, host.nextSibling); b.classList.add("on"); }, true);
   // Your numbers: Today or This week (the last 7 days, today included), said no out of pauses, each app
   var WK_TAB="day", WK_OFF=0, HAB={t:0, d:{}};
   var DAYL=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
