@@ -867,7 +867,7 @@
   // set before the start code below runs
   var NAVD=-1, NAVREP=false, NAVNEXT=null, CURTAB="";
   var NOBAR=["setupPg","pickPg","modePg","modePickPg","reviewPg"], TABOF={home:"", modesPg:"modes", morePg:"more"};
-  var SUGOPEN="", SUG_LENS=[["3 days",3],["1 week",7],["2 weeks",14],["Keep it",0]];
+  var SUGOPEN="", SUG_LENS=[["3 days",3],["1 week",7],["2 weeks",14],["Turn it on",0]];
   var MOON_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>', CLOCK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
   var LVN={normal:"Easy", hard:"Hard", strict:"Locked"}, ICONS={}, ALLAPPS=null, MORE_OPEN=false, MORE_KEY="", JUST_ADDED="";
   var NAT = !!(window.Android && window.Android.save);
@@ -941,19 +941,19 @@
   function smSync(){ if(!S.smart) return; var gd={}; appKeys().forEach(function(k){ gd[pkgOf(k)]={r:gdRule(k), g:gdGoal(k)}; });
     if(JSON.stringify(gd)!==JSON.stringify(S.smart.gd||{})){ S.smart.gd=gd; save(); } }
 
-  // Suggestions remember every answer: an idea you kept never comes back; X, Not now or Go back hides it for 4 weeks;
+  // Suggestions remember every answer: an idea you turned on or said No thanks to never comes back; X, Not now or Go back hides it for 4 weeks;
   // and once you answer an idea for an app, that app gets no other idea for 4 weeks
   var SUG_WAIT=28*864e5;
   function sigKey(sig){ var p=String(sig).split(":"); return p[0]==="app" && p[1] ? "app:"+p[1] : ""; }
-  function ideaFresh(sig, key){ var no=S.tipNo||{}, K=S.sugKept||{}, A=S.sugApp||{}, now=Date.now(); key=key||sigKey(sig);
+  function ideaFresh(sig, key){ var no=S.tipNo||{}, K=S.sugDone||{}, A=S.sugApp||{}, now=Date.now(); key=key||sigKey(sig);
     if(K[sig]) return false;
     if(no[sig] && now-no[sig] < SUG_WAIT) return false;
     if(key && A[key] && now-A[key] < SUG_WAIT) return false;
     return true; }
-  // how: "kept" (on for good), "no" (X, Not now, Go back), "trial" (trying it now)
+  // how: "kept" (Turn it on), "never" (No thanks), "no" (X, Not now, Go back), "trial" (trying it now)
   function ideaAnswered(t, how){ var now=Date.now(), key=t.key||sigKey(t.sig);
     if(key && t.kind!=="morning"){ S.sugApp=S.sugApp||{}; S.sugApp[key]=now; }
-    if(how==="kept"){ S.sugKept=S.sugKept||{}; S.sugKept[t.sig]=now; }
+    if(how==="kept"||how==="never"){ S.sugDone=S.sugDone||{}; S.sugDone[t.sig]=now; }
     else if(how==="no"){ S.tipNo=S.tipNo||{}; S.tipNo[t.sig]=now; } }
   // ideas from what the phone noticed: a busy time, coming back again and again, first thing in the morning, a part like Reels
   function smartIdea(all){
@@ -1516,7 +1516,7 @@
     else if(h.indexOf("setup/")===0){ pg="setupPg"; drawSetup(+h.slice(6)||0); }
     if(pg==="pickPg") drawPick();
     if(pg==="home") renderApps();
-    ["home","setupPg","pickPg","appPg","morePg","aboutPg","fixPg","picsPg","sitesPg","quietPg","weekPg","allPg","modesPg","modePg","modePickPg","smartPg","reviewPg","sugPg"].forEach(function(x){ $(x).classList.toggle("on", x===pg); });
+    ["home","setupPg","pickPg","appPg","morePg","aboutPg","fixPg","picsPg","sitesPg","quietPg","weekPg","allPg","modesPg","modePg","modePickPg","smartPg","reviewPg","sugPg","numPg"].forEach(function(x){ $(x).classList.toggle("on", x===pg); });
     drawBar(pg);
     window.scrollTo(0,0); if(pg==="home"){ fitHome(); setTimeout(fitHome,300); } }
   function go(h){ location.hash=h; }
@@ -2357,7 +2357,7 @@
     if(S.smart && S.smart.push && S.smart.push.wk===wk && S.smart.push.id){ S.smart.push.id=""; save(); } // seen here, so no notification for it
     $("tipT").textContent=String(t.T).replace(/,? for 3 days\?$/,"?"); $("tipS").textContent=t.S; $("tipYes").textContent="Try it"; $("tipNo").textContent="Not now"; c.style.display=""; tipBtns(true);
     $("tipNo").onclick=function(){ S.tipSeen=wk; ideaAnswered(t,"no"); save(); c.style.display="none"; };
-    $("tipYes").onclick=function(){ tipBtns(false); lensRow($("tipLens"), function(ms){ S.tipSeen=wk; tryIdea(t, ms); c.style.display="none"; }); };
+    $("tipYes").onclick=function(){ tipBtns(false); lensRow($("tipLens"), function(ms){ S.tipSeen=wk; tryIdea(t, ms); c.style.display="none"; }, function(){ S.tipSeen=wk; ideaAnswered(t,"never"); save(); c.style.display="none"; toast("Okay, your setting stays"); }); };
   }
   function trials(){ if(S.trial){ S.trials=(S.trials||[]).concat([S.trial]); delete S.trial; save(); } return S.trials||(S.trials=[]); }
   function dropTrial(T){ S.trials=trials().filter(function(x){ return x!==T; }); }
@@ -2389,10 +2389,11 @@
       hd.onclick=function(){ SUGOPEN=open?"":t.sig; drawSug(); };
       var x=el("button","x","✕"); x.setAttribute("aria-label","Hide this idea"); x.onclick=function(){ ideaAnswered(t,"no"); save(); drawSug(); };
       var top=el("div","sgtop"); top.append(hd,x); r.appendChild(top);
-      if(open){ var bd=el("div","sgbody"); bd.appendChild(el("span","s",t.S)); var lr=el("div","lens2"); lensRow(lr, function(ms){ SUGOPEN=""; tryIdea(t, ms); drawSug(); }); bd.appendChild(lr); r.appendChild(bd); }
+      if(open){ var bd=el("div","sgbody"); bd.appendChild(el("span","s",t.S)); var lr=el("div","lens2"); lensRow(lr, function(ms){ SUGOPEN=""; tryIdea(t, ms); drawSug(); }, function(){ SUGOPEN=""; ideaAnswered(t,"never"); save(); drawSug(); toast("Okay, your setting stays"); }); bd.appendChild(lr); r.appendChild(bd); }
       list.appendChild(r); }); }
-  function lensRow(lr, f){ lr.innerHTML=""; lr.style.display=""; lr.appendChild(el("div","lb","Try it for"));
-    SUG_LENS.forEach(function(o,i){ var b=el("button","small"+(i?" no":""),o[0]); b.onclick=function(){ f(o[1]*864e5); }; lr.appendChild(b); }); }
+  function lensRow(lr, f, no){ lr.innerHTML=""; lr.style.display=""; lr.appendChild(el("div","lb","Try it for"));
+    SUG_LENS.forEach(function(o,i){ var b=el("button","small"+(i?" no":""),o[0]); b.onclick=function(){ f(o[1]*864e5); }; lr.appendChild(b); });
+    if(no){ var n=el("button","small no","No thanks"); n.onclick=no; lr.appendChild(n); } }
   function tipBtns(on){ var c=$("tipCard"); c.querySelector(".btns").style.display=on?"":"none"; $("tipLens").style.display=on?"none":""; }
   function tipDone(c, T){ var tdays=Math.max(1,Math.round((T.until-T.from)/864e5));
     var sm0=smStill(T), still = sm0!==null ? sm0 : T.kind==="add" ? S.apps.some(function(a){ return slug(a)===slug(T.name); }) : JSON.stringify(per(T.key)[T.f])===JSON.stringify(T.v);
