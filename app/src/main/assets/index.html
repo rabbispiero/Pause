@@ -672,9 +672,9 @@
     <button class="srow flat" id="navSites" data-go="sites"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></span><div class="t"><div>Websites</div><div id="navSitesSub"></div></div><span class="chev">›</span></button>
     <button class="srow flat" id="navSmart" data-go="smart"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><div class="t"><div>Smart help</div><div id="navSmartSub"></div></div><span class="chev">›</span></button>
     <div class="srow flat"><div class="t"><div>Longer when you keep coming back<button class="inf" data-t="From your 3rd open of an app in an hour, the pause is 2 sec longer each time." aria-label="About longer pauses">i</button></div></div><button class="tog" id="growTog" aria-label="Longer when you keep coming back"><i></i></button></div>
-    <div class="srow flat"><div class="t"><div>Good app instead<button class="inf" data-p="good" data-t="The pause gets a button to open an app you’d rather use, like Kindle. After you turn this on, pick the app, then turn it on for each app you want in that app’s More options." aria-label="About good app instead">i</button></div></div><button class="tog" id="goodTog" aria-label="Good app instead"><i></i></button></div>
+    <div class="srow flat"><div class="t"><div>Good app instead<button class="inf" data-p="good" data-t="The pause gets a button to open an app you’d rather use, like Kindle. After you turn this on, pick the app. It’s on for all your apps, and you can turn it off for one app in that app’s More options." aria-label="About good app instead">i</button></div></div><button class="tog" id="goodTog" aria-label="Good app instead"><i></i></button></div>
     <button class="srow flat" id="goodPick" style="display:none"><div class="t"><div>Good app</div><div id="goodPickSub"></div></div><span class="chev">›</span></button>
-    <div class="srow flat"><div class="t"><div>Ask why<button class="inf" data-p="why" data-t="The pause asks why you’re opening the app. The time buttons work after you write a few words. Never mind always works. After you turn this on, turn it on for each app you want in that app’s More options. You can read your answers in Your numbers." aria-label="About ask why">i</button></div></div><button class="tog" id="whyTog" aria-label="Ask why"><i></i></button></div>
+    <div class="srow flat"><div class="t"><div>Ask why<button class="inf" data-p="why" data-t="The pause asks why you’re opening the app. The time buttons work after you write a few words. Never mind always works. It’s on for all your apps, and you can turn it off for one app in that app’s More options. You can read your answers in Your numbers." aria-label="About ask why">i</button></div></div><button class="tog" id="whyTog" aria-label="Ask why"><i></i></button></div>
     <div class="srow flat"><div class="t"><div>A new line each time<button class="inf" data-p="line" data-t="The pause shows a short, kind line, a different one each time. Your own messages from Pictures and messages are mixed in." aria-label="About a new line each time">i</button></div></div><button class="tog" id="lineTog" aria-label="A new line each time"><i></i></button></div>
     <div class="srow flat"><div class="t"><div>Close floating videos<button class="inf" data-p="pip" data-t="When the pause shows, a video playing in a small window closes too." aria-label="About closing floating videos">i</button></div></div><button class="tog" id="pipTog" aria-label="Close floating videos"><i></i></button></div>
     <div class="srow flat"><div class="t"><div>Your week on the pause<button class="inf" data-p="chart" data-t="The pause shows a small chart of your last 7 days in that app." aria-label="About your week on the pause">i</button></div></div><button class="tog" id="chartTog" aria-label="Your week on the pause"><i></i></button></div>
@@ -2159,13 +2159,13 @@
       var sg=el("button","tog"+(son?" on":"")); sg.setAttribute("aria-label","Heads-up before the pause"); sg.innerHTML="<i></i>";
       sg.onclick=function(){ setPer(key,"soon",son?undefined:true); save(); redrawOwn(key, name); };
       sr.append(st,sg); k.appendChild(sr);
-      // the extra options from Settings, each off for every app until you turn it on here
-      if(S.goodOn && S.good && S.good.p!==pkgOf(key)){ var gon2=!!p.good, gr2=el("div","srow flat"), gt2=el("div","t"); gt2.appendChild(el("div",null,"Offer "+S.good.n));
+      // the extra options from Settings: on for every app once turned on in Settings, and each app can turn it off here
+      if(S.goodOn && S.good && S.good.p!==pkgOf(key)){ var gon2=p.good!==false, gr2=el("div","srow flat"), gt2=el("div","t"); gt2.appendChild(el("div",null,"Offer "+S.good.n));
         var gg2=el("button","tog"+(gon2?" on":"")); gg2.setAttribute("aria-label","Offer "+S.good.n); gg2.innerHTML="<i></i>";
-        gg2.onclick=function(){ setPer(key,"good",gon2?undefined:true); save(); redrawOwn(key, name); }; gr2.append(gt2,gg2); k.appendChild(gr2); }
-      if(S.whyOn){ var won=!!p.why, wr=el("div","srow flat"), wt=el("div","t"); wt.appendChild(el("div",null,"Ask why"));
+        gg2.onclick=function(){ setPer(key,"good",gon2?false:undefined); save(); redrawOwn(key, name); }; gr2.append(gt2,gg2); k.appendChild(gr2); }
+      if(S.whyOn){ var won=p.why!==false, wr=el("div","srow flat"), wt=el("div","t"); wt.appendChild(el("div",null,"Ask why"));
         var wg=el("button","tog"+(won?" on":"")); wg.setAttribute("aria-label","Ask why"); wg.innerHTML="<i></i>";
-        wg.onclick=function(){ setPer(key,"why",won?undefined:true); save(); redrawOwn(key, name); }; wr.append(wt,wg); k.appendChild(wr); } }
+        wg.onclick=function(){ setPer(key,"why",won?false:undefined); save(); redrawOwn(key, name); }; wr.append(wt,wg); k.appendChild(wr); } }
     var nv=el("button","srow flat"), tx=el("div","t"), t1=el("div",null,"Pictures and messages"), t2=el("div",null, ownPics(key) ? "Its own" : "Default");
     tx.append(t1,t2); nv.append(tx, el("span","chev","›")); nv.onclick=function(){ go("pics/"+encodeURIComponent(key)); }; k.appendChild(nv);
     if(ownPics(key)){ var m=(per(key).messages||[]).filter(function(x){ return x.trim(); }).length; listPics(key).then(function(l){ t2.textContent="Its own: "+plural(l.length,"picture")+", "+plural(m,"message"); }); }
@@ -2497,7 +2497,7 @@
     $("goodPick").style.display = S.goodOn ? "" : "none"; $("goodPickSub").textContent = S.good ? S.good.n : "Pick one"; }
   function pickGood(){ pickFor("good"); }
   // the good app for this app's pause, if you turned it on in Settings and for this app
-  function goodFor(key){ var g=S.good; if(!S.goodOn || !g || !g.p || key.indexOf("app:")!==0 || !per(key).good) return null; if(g.p===pkgOf(key)) return null; return g; }
+  function goodFor(key){ var g=S.good; if(!S.goodOn || !g || !g.p || key.indexOf("app:")!==0 || per(key).good===false) return null; if(g.p===pkgOf(key)) return null; return g; }
   // "A new line each time": built-in lines plus your own messages, never the same one twice in a row
   var LINES=["Is this what you came for?","One breath. Then decide.","Probably nothing new since last time.","What were you about to do?","You’re in charge here.","It can wait a few minutes.","You can always come back later.","Small choices add up.","Look up for a second.","Is now a good time?"];
   function pauseLine(key, id, name){ var pool=LINES.slice(), own=effMsgs(key).filter(function(x){ return String(x).trim(); });
@@ -2506,7 +2506,7 @@
     var x=pool[Math.floor(Math.random()*pool.length)];
     if(pool.length>1 && x===S.lastLine) x=pool.filter(function(y){ return y!==S.lastLine; })[Math.floor(Math.random()*(pool.length-1))]||x;
     S.lastLine=x; return String(x).trim(); }
-  function whyOn(key){ return !!S.whyOn && key.indexOf("app:")===0 && !!per(key).why; }
+  function whyOn(key){ return !!S.whyOn && key.indexOf("app:")===0 && per(key).why!==false; }
   function whyOk(v){ v=String(v||"").trim(); return v.split(/\s+/).filter(Boolean).length>=2 || v.length>=6; }
   function keepWhy(key, v){ v=String(v||"").trim(); if(!v) return; S.whys=S.whys||{}; var a=S.whys[key]||[]; a.unshift({t:Date.now(), x:v.slice(0,80)}); S.whys[key]=a.slice(0,20); }
   // quiet times: a longer pause at night and in the morning
