@@ -21,8 +21,8 @@ final class Store {
     }
 
     /**
-     * Notes and numbers kept only on this phone. Android's Google backup includes only pause.xml
-     * (see res/xml/backup_rules.xml and data_rules.xml), so this file never leaves the phone.
+     * Notes and numbers: Ask why answers, counts and time per app. Android's Google backup takes this
+     * file too (see res/xml/backup_rules.xml and data_rules.xml), so a new phone gets them back.
      */
     private static final String L = "pause_local";
     private static volatile boolean moved;

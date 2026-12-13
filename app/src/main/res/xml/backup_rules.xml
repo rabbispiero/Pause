@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 11 and older: back up Pause's settings to the Google account.
-     Only pause.xml goes: Ask why notes, counts and time per app live in pause_local.xml and stay on this phone. -->
+<!-- Android 11 and older: back up Pause It to the person's own Google account, so a new phone gets it all.
+     pause.xml holds the settings; pause_local.xml holds Ask why notes, counts and time per app. -->
 <full-backup-content>
     <include domain="sharedpref" path="pause.xml" />
+    <include domain="sharedpref" path="pause_local.xml" />
 </full-backup-content>
