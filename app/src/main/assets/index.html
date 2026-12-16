@@ -369,6 +369,14 @@
   .astat .wchart>div{cursor:pointer} .astat .wchart .sel i{opacity:1;box-shadow:0 0 0 2px var(--glow)}
   .astat .seeall{margin-top:14px}
   .wa .ops{display:block;font-size:14px;color:var(--sub);margin-top:4px}
+  /* Why I made Pause It: one soft card with the note */
+  .whyc{border-radius:24px;padding:20px 18px;margin:16px 0 8px;background:linear-gradient(160deg,rgba(63,207,183,.16),rgba(96,140,255,.16));border:1px solid var(--bdr)}
+  html.day .whyc{background:linear-gradient(160deg,#E3F8F3,#E9EFFF)}
+  .whyi{width:44px;height:44px;border-radius:14px;background:var(--card);color:var(--glow);display:flex;align-items:center;justify-content:center} .whyi svg{width:23px;height:23px}
+  .whyc h2{font-size:22px;line-height:1.2;margin:12px 0 10px;font-weight:800}
+  .whyc p{font-size:16.5px;line-height:1.55;margin:0 0 10px}
+  .whyc .whyl{font-weight:600;color:var(--glow)} html.day .whyc .whyl{color:#06685A}
+  .whyc .big{width:100%;height:52px;font-size:17px;margin-top:10px} .whyc .big.ghost{background:var(--card)} .whyc .whyf{margin-top:18px}
   /* About: quote, swipe tips, feature grid */
   .abq{border-radius:20px;padding:16px 18px;margin:16px 0 0;font-size:17px;line-height:1.35;background:linear-gradient(135deg,rgba(63,207,183,.18),rgba(96,140,255,.18));color:var(--glow)}
   html.day .abq{background:linear-gradient(135deg,#DDF6F1,#E4ECFF);color:#0B5F52}
@@ -740,6 +748,7 @@
   <div class="card">
     <button class="srow flat" id="navAbout" data-go="about"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><div class="t"><div>Guide and help</div></div><span class="chev">›</span></button>
     <button class="srow flat" id="navFix" data-go="fix"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L4 16.8V20h3.2l5.3-5.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span><div class="t"><div>Check setup</div></div><span class="nbadge" id="fixN" style="display:none;background:#D64545;color:#fff"></span><span class="chev">›</span></button>
+    <button class="srow flat" id="navWhy" data-go="why"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span><div class="t"><div>Why I made Pause It</div></div><span class="chev">›</span></button>
   </div>
   <div class="card" style="margin-top:22px">
     <button class="srow flat" id="stRate"><div class="t"><div>Rate Pause It</div></div><span class="chev">›</span></button>
@@ -854,6 +863,27 @@
       <p>Pause It now covers the screen the moment one of your apps opens. If you still see a quick flash, tell us which app.</p></details>
     <details><summary>How do I stop pausing an app?</summary>
       <p>Tap the app on the main screen and turn its pause off. If you made it hard to change, Pause It asks you to wait or type a few words first.</p></details>
+  </div>
+ </div>
+
+ <div class="pg" id="whyPg">
+  <div class="top"><button class="back" data-back>‹ Back</button></div>
+  <div class="abhead">
+    <svg width="64" height="64" viewBox="0 0 108 108"><defs><linearGradient id="whg" x1="24" y1="24" x2="84" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><rect width="108" height="108" rx="24" fill="#F4F6FB"/><circle cx="54" cy="54" r="30" fill="#E2E7F2"/><path d="M54 54V24A30 30 0 1 1 24 54z" fill="url(#whg)"/><circle cx="54" cy="54" r="7" fill="#F4F6FB"/></svg>
+    <div class="serif abname">Pause It</div>
+  </div>
+  <div class="whyc">
+    <div class="whyi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></div>
+    <h2 class="serif">Why I made Pause It</h2>
+    <p>I kept opening apps without meaning to. Not because I wanted to, just out of habit.</p>
+    <p>I didn’t want an app that blocks everything or makes me feel bad. I wanted a short, kind pause: one breath, then I choose.</p>
+    <p>So I made Pause It simple enough for anyone, even if you’re not good with phones. No account, no ads, no tracking.</p>
+    <p>The goal isn’t to stop using your apps. It’s to use them on purpose.</p>
+    <p class="whyl">I hope it helps you the way it helps me.</p>
+    <p class="whyf">If you’re enjoying Pause It, I’d love your review on the Play Store.</p>
+    <button class="big acc" id="whyRate">Rate Pause It</button>
+    <p class="whyf">And if you have ideas to improve the app, or new features you’d like, please send me feedback.</p>
+    <button class="big ghost" id="whyMail">Write to me</button>
   </div>
  </div>
 
@@ -1657,7 +1687,7 @@
     else if(h==="pics"||h.indexOf("pics/")===0){ pg="picsPg"; drawPics(h==="pics"?"":decodeURIComponent(h.slice(5))); }
     else if(h==="quiet"){ pg="quietPg"; drawQuiet(); } else if(h==="week"){ pg="weekPg"; drawWeek(); } else if(h==="all"){ pg="allPg"; renderAll(); }
     else if(h==="sites"){ pg="sitesPg"; renderSites(); }
-    else if(h==="about"){ pg="aboutPg"; drawAbout(); } else if(h==="fix"){ pg="fixPg"; drawFix(); }
+    else if(h==="about"){ pg="aboutPg"; drawAbout(); } else if(h==="why"){ pg="whyPg"; drawWhy(); } else if(h==="fix"){ pg="fixPg"; drawFix(); }
     else if(h==="smart"){ pg="smartPg"; drawSmart(); } else if(h==="sug"){ pg="sugPg"; drawSug(); } else if(h==="review"){ pg="reviewPg"; drawReview(); }
     else if(h==="moreopt"){ location.replace("#more"); return; }
     else if(h==="modes"){ pg="modesPg"; drawModes(); } else if(h.indexOf("mode/")===0){ pg="modePg"; drawMode(decodeURIComponent(h.slice(5))); } else if(h==="modepick"){ pg="modePickPg"; drawModePick(); } else if(h.indexOf("app/")===0){ pg="appPg"; drawApp(decodeURIComponent(h.slice(4))); }
@@ -1665,7 +1695,7 @@
     else if(h.indexOf("setup/")===0){ pg="setupPg"; drawSetup(+h.slice(6)||0); }
     if(pg==="pickPg") drawPick();
     if(pg==="home") renderApps();
-    ["home","setupPg","pickPg","appPg","morePg","aboutPg","fixPg","picsPg","sitesPg","quietPg","weekPg","allPg","modesPg","modePg","modePickPg","smartPg","reviewPg","sugPg","numPg"].forEach(function(x){ $(x).classList.toggle("on", x===pg); });
+    ["home","setupPg","pickPg","appPg","morePg","aboutPg","whyPg","fixPg","picsPg","sitesPg","quietPg","weekPg","allPg","modesPg","modePg","modePickPg","smartPg","reviewPg","sugPg","numPg"].forEach(function(x){ $(x).classList.toggle("on", x===pg); });
     drawBar(pg);
     window.scrollTo(0,0); if(pg==="home"){ fitHome(); setTimeout(fitHome,300); } }
   function go(h){ location.hash=h; }
@@ -1710,9 +1740,12 @@
       [].forEach.call($("abDots").children, function(d,k){ d.classList.toggle("on", k===n); }); }, {passive:true});
   }
   var PLAY_URL="https://play.google.com/store/apps/details?id=app.pauseamoment", PRIVACY_URL="https://pause-it-privacy.vercel.app";
+  function sendFeedback(){ if(NAT && Android.feedback){ try{ Android.feedback(FEEDBACK_TO); }catch(e){} } else location.href="mailto:"+FEEDBACK_TO; }
+  function rateApp(){ if(NAT && Android.rate){ try{ Android.rate(); }catch(e){} } else window.open(PLAY_URL,"_blank"); }
+  function drawWhy(){ $("whyRate").onclick=rateApp; $("whyMail").onclick=sendFeedback; }
   function drawHelpLinks(){
-    $("stRate").onclick=function(){ if(NAT && Android.rate){ try{ Android.rate(); }catch(e){} } else window.open(PLAY_URL,"_blank"); };
-    $("stFeedback").onclick=function(){ if(NAT && Android.feedback){ try{ Android.feedback(FEEDBACK_TO); }catch(e){} } else location.href="mailto:"+FEEDBACK_TO; };
+    $("stRate").onclick=rateApp;
+    $("stFeedback").onclick=sendFeedback;
     $("stPrivacy").onclick=function(){ if(NAT && Android.privacy){ try{ Android.privacy(); }catch(e){} } else window.open(PRIVACY_URL,"_blank"); };
   }
   // Language: the phone's, or one you pick here. The page reloads in the new language.
