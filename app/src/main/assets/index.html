@@ -211,6 +211,9 @@
   .sseg button b{font-size:15px;font-weight:700} .sseg button span{font-size:12px;color:var(--sub)}
   .sseg button.sel{background:var(--acc);color:#0D1226} .sseg button.sel span{color:#0D1226;opacity:.75}
   .sseg button:disabled{opacity:.35}
+  .mlock{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--glow);border-radius:18px;padding:14px 16px;margin:0 0 6px;font-size:16px;line-height:1.4}
+  .mlock svg{flex:none;width:20px;height:20px;stroke:var(--glow);margin-top:1px}
+  #modeBody.locked{opacity:.4;pointer-events:none}
   .runcard{padding:16px;margin-bottom:10px;border:1px solid var(--glow)}
   .runcard .rt{font-size:18px;font-weight:600}
   .runcard .rs{font-size:13px;color:var(--sub);margin-top:6px;line-height:1.4}
@@ -929,6 +932,8 @@
  <div class="pg" id="modePg">
   <div class="top"><button class="back" data-back>‹ Back</button></div>
   <div class="ttl" id="modeTtl">New mode</div>
+  <div class="mlock" id="modeLock" style="display:none"></div>
+  <div id="modeBody">
   <div class="cap">Name</div>
   <input id="modeName" placeholder="Like Work or Family time" maxlength="24" autocomplete="off">
   <div class="cap">Apps to close</div>
@@ -939,6 +944,7 @@
   <div class="card" id="modeSched"></div>
   <div class="cap">Can you end it early?</div>
   <div class="sseg" id="modeStrict"></div>
+  </div>
   <button class="big acc" id="modeSave">Save mode</button>
   <button class="big ghost" id="modeDel" style="display:none">Delete mode</button>
  </div>
@@ -1286,6 +1292,10 @@
   function whatCount(x){ var a=(x.apps||[]).length, w=(x.sites||[]).length, o=[];
     if(a) o.push(a+(a===1?" app":" apps")); if(w) o.push(w+(w===1?" website":" websites")); return o.join(", "); }
   function modeById(id){ return (S.modes||[]).filter(function(m){ return m.id===id; })[0]||null; }
+  // a mode that's on can't be changed or deleted until it ends, Strict or Flexible
+  function modeRun(id){ return id ? runsOn().filter(function(r){ return r.id===id; })[0]||null : null; }
+  var LOCK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  function modeLocked(id){ if(!modeRun(id)) return false; toast("You can change it once it ends."); return true; }
   function appsTxt(apps){ var n=(apps||[]).map(function(a){ return a.n; }); return n.length<=3 ? n.join(", ").replace(/, ([^,]*)$/," and $1") : n.slice(0,2).join(", ")+" and "+(n.length-2)+" more"; }
   function lv(key){ return S.level[key]||"normal"; }
   // each app's own settings: a missing value means it uses your default
@@ -1808,7 +1818,7 @@
     $("newMode").onclick=function(){ MD=null; MODE_BACK=""; go("mode/new"); };
     $("modeName").oninput=function(){ if(MD) MD.name=$("modeName").value; };
     $("modeSave").onclick=saveMode;
-    $("modeDel").onclick=function(){ var m=MD&&modeById(MD.id); if(!m) return; ask("Delete "+m.name+"?", "Delete", function(){ S.modes=S.modes.filter(function(x){ return x.id!==m.id; }); save(); MD=null; toast(m.name+" deleted"); history.back(); }); };
+    $("modeDel").onclick=function(){ var m=MD&&modeById(MD.id); if(!m || modeLocked(m.id)) return; ask("Delete "+m.name+"?", "Delete", function(){ if(modeLocked(m.id)) return; S.modes=S.modes.filter(function(x){ return x.id!==m.id; }); save(); MD=null; toast(m.name+" deleted"); history.back(); }); };
     $("mpQ").oninput=fillModePick; $("mpDone").onclick=function(){ history.back(); };
     renderPic();
     if(NAT) natSetup();
@@ -2368,7 +2378,7 @@
     return true;
   }
   // a card on home for the break and each mode that's on
-  function renderBlock(){ if($("modesPg").classList.contains("on")) drawModes();
+  function renderBlock(){ if($("modesPg").classList.contains("on")) drawModes(); if($("modePg").classList.contains("on") && MD) paintModeLock();
     var on=blockOn(); if(S.block && !on){ S.block=null; save(); }
     var man=manualRuns(); if((S.runs||[]).length!==man.length){ S.runs=man; save(); }
     var live=runsOn();
@@ -2441,7 +2451,7 @@
   var PICK_FOR="close", PAUSE_PKG="app.pauseamoment";
   // an app you pause can't be your good app
   function pausedPkg(pk){ return S.apps.some(function(a){ return pkgOf("app:"+slug(a))===pk; }); }
-  function pickFor(w){ PICK_FOR=w; $("mpQ").value=""; go("modepick"); }
+  function pickFor(w){ if(w!=="good" && MD && modeLocked(MD.id)) return; PICK_FOR=w; $("mpQ").value=""; go("modepick"); }
   function pkHas(a){ if(PICK_FOR==="good") return !!S.good && S.good.p===a.p; return PICK_FOR==="open" ? MD.open.apps.some(function(x){ return x.p===a.p; }) : mdHas(a.n); }
   function pkToggle(a){ if(PICK_FOR==="good"){ S.good={n:a.n, p:a.p}; save(); return; } if(PICK_FOR!=="open") return mdToggle(a);
     if(pkHas(a)){ MD.open.apps=MD.open.apps.filter(function(x){ return x.p!==a.p; }); return; }
@@ -2463,7 +2473,15 @@
     var add=el("button","copy","+ Another app"); add.style.padding="14px 0"; add.onclick=function(){ pickFor("close"); }; box.appendChild(add);
     drawModeSites(); drawModeSched();
     (function pick(v){ sseg($("modeStrict"), v, function(x){ d.strict=x; pick(x); }); })(d.strict);
-    $("modeDel").style.display = m ? "" : "none"; }
+    paintModeLock(); }
+  // while the mode is on: a line saying when it ends, the page faded, no Save or Delete
+  function paintModeLock(){ var m=MD && modeById(MD.id), lr=m ? modeRun(m.id) : null, lk=$("modeLock"); lk.innerHTML="";
+    if(lr){ var lf=fmt(new Date(lr.until)), lt=el("div");
+      lt.append(el("span",null, lr.open && !lr.left ? modeTag(lr.name)+" is on" : lr.name+" is on until "+lf.t+" "+lf.ap+"."), " ", el("span",null,"You can change it once it ends."));
+      lk.innerHTML=LOCK_SVG; lk.appendChild(lt); }
+    lk.style.display = lr ? "" : "none"; $("modeBody").classList.toggle("locked", !!lr); $("modeName").disabled=!!lr;
+    $("modeSave").style.display = lr ? "none" : "";
+    $("modeDel").style.display = m && !lr ? "" : "none"; }
   // your paused websites first, then any other websites added for this mode
   function drawModeSites(){ var d=MD, box=$("modeSites"); box.innerHTML="";
     var list=(S.sites||[]).slice(); d.sites.forEach(function(h){ if(list.indexOf(h)<0) list.push(h); });
@@ -2474,7 +2492,7 @@
     b.onclick=function(){ var v=host(inp.value); if(!v || v.indexOf(".")<0) return toast("Type a website, like youtube.com");
       if(d.sites.indexOf(v)>=0) return toast("Already added"); d.sites.push(v); inp.value=""; drawModeSites(); };
     e.append(inp,b); box.appendChild(e); }
-  function saveMode(){ var d=MD; if(!d) return; var nm=String(d.name||"").trim();
+  function saveMode(){ var d=MD; if(!d) return; if(modeLocked(d.id)) return; var nm=String(d.name||"").trim();
     if(!nm) return toast("Give your mode a name");
     if(!d.apps.length && !d.sites.length) return toast("Pick at least one app or website");
     if((S.modes||[]).some(function(x){ return x.id!==d.id && x.name.toLowerCase()===nm.toLowerCase(); })) return toast("You have a mode called that");
@@ -2561,7 +2579,7 @@
     if(blockOn()) return c+"during focus mode";
     if(Object.keys(S.level||{}).some(function(k){ return S.level[k] && S.level[k]!=="normal"; })) return c+"while an app is set to Hard or Locked";
     var b=S.blk||{}; if(b.a || b.g) return c+"while adult or gambling sites are blocked";
-    if((S.runs||[]).some(function(r){ return r && r.until>now && isStrict(r); })) return c+"while a Strict mode is on";
+    if(runsOn().length) return c+"while a mode is on";
     if((S.pending||[]).length) return c+"while changes are coming";
     if(Object.keys(S.per||{}).some(function(k){ return gMode(k)==="strict" && goalOf(k)>0; })) return c+"while a daily goal is set to No extra";
     return ""; }
