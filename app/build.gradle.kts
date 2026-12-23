@@ -10,7 +10,6 @@ android {
         applicationId = "app.pauseamoment"
         minSdk = 26
         targetSdk = 36
-        testInstrumentationRunner = "app.pausebreak.WidgetShots"
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         versionName = "1.0." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
     }
