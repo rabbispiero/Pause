@@ -480,13 +480,30 @@
   html #after.screen{--tfill:rgba(60,196,166,.16);--tline:rgba(60,196,166,.45);--ttxt:#6fdcc2;--nfill:rgba(240,110,110,.16);--nline:rgba(240,110,110,.45);--ntxt:#f59a9a}
   html.day #after.screen{--tfill:#DDF4EE;--tline:#A8E0D3;--ttxt:#0B7F6B;--nfill:#FCE1E1;--nline:#F7C4C4;--ntxt:#B94444}
   html #after.screen .choices{width:100%}
+  /* "First things first": the things to tick off before the app's first open of the day, in place of the times */
+  html #after.screen .ftd{width:100%;margin-top:8px}
+  html #after.screen .ftd .fi{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:10px 4px;background:none;border-top:1px solid var(--tline);color:var(--afg);font:700 19px/1.25 Nunito,system-ui,sans-serif;text-align:start}
+  html #after.screen .ftd .fi:first-child{border-top:0}
+  html #after.screen .ftd .fi span{min-width:0;overflow-wrap:anywhere}
+  html #after.screen .ftd .fi i{width:30px;height:30px;border-radius:9px;border:2px solid var(--ateal);flex:none;display:flex;align-items:center;justify-content:center}
+  html #after.screen .ftd .fi i svg{width:20px;height:20px;display:none}
+  html #after.screen .ftd .fi.y i{background:var(--ateal)} html #after.screen .ftd .fi.y i svg{display:block}
+  html #after.screen .fbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+  html #after.screen .fbs button{height:64px;padding:0 6px;border-radius:18px;border:2px solid var(--tline);background:var(--tfill);color:var(--ttxt);font:800 20px/1.1 Nunito,system-ui,sans-serif}
+  html #after.screen .fbs button:disabled{opacity:.4}
+  html #after.screen .fbs .no{border-color:var(--nline);background:var(--nfill);color:var(--ntxt)}
+  html #after.screen.bye .acard{visibility:hidden} html #after.screen.bye #cheer{visibility:visible}
+  html #after.screen.first .times,html #after.screen.first .nmrow{display:none}
+  #firstPg .frow{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-size:16px;font-weight:500} #firstPg .frow:last-child{border-bottom:0}
+  #firstPg .frow span{flex:1;min-width:0;overflow-wrap:anywhere}
+  .ipx{width:100%;display:flex;flex-direction:column;gap:4px;margin:2px 0 4px;text-align:start} .ipx div{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700} .ipx i{width:12px;height:12px;border-radius:4px;border:1.5px solid #3cc4a6;flex:none} .ipx .y i{background:#3cc4a6}
   html #after.screen .times button{font:800 21px Nunito,system-ui,sans-serif;color:var(--ttxt);background:var(--tfill);border:2px solid var(--tline);border-radius:18px;height:64px;padding:0;box-shadow:none}
   html #after.screen .times button:active{background:var(--ateal);color:var(--card)}
   /* Never mind celebration: a soft green burst, a check and "Nice choice" for one second */
   #cheer{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(63,207,183,.55) 0,rgba(63,207,183,.18) 38%,rgba(63,207,183,0) 70%)}
   #cheer.on{display:flex;animation:chBg .5s ease-out both}
   #cheer .cb{display:flex;flex-direction:column;align-items:center;gap:10px;animation:chPop .5s cubic-bezier(.2,1.4,.4,1) both}
-  #cheer b{font-size:24px;font-weight:700;color:var(--fg)}
+  #cheer b{font-size:24px;font-weight:700;color:var(--fg);max-width:300px;text-align:center;text-wrap:balance}
   @keyframes chPop{0%{transform:scale(.4);opacity:0}45%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
   @keyframes chBg{0%{opacity:0}30%{opacity:1}100%{opacity:1}}
   /* Never mind: same size as one time button, always on its own row under the times, never pushed */
@@ -615,6 +632,7 @@
       <p class="asub" id="aSub" style="display:none"></p>
       <p class="asub" id="goalT" style="display:none"></p>
       <div class="awk" id="aWeek" style="display:none"></div>
+      <div class="ftd" id="fTodo" style="display:none"></div>
       <div class="choices">
         <input class="awhy" id="why" placeholder="Why now?" maxlength="80" autocomplete="off" enterkeyhint="done" style="display:none">
         <div class="times" id="times"><button class="t5" data-m="5">5 min</button><button class="t10" data-m="10">10 min</button><button class="t15" data-m="15">15 min</button><button class="t30" data-m="30">30 min</button></div>
@@ -717,6 +735,7 @@
     <button class="srow flat" id="navQuiet" data-go="quiet"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></span><div class="t"><div>Quiet times</div><div id="navQuietSub"></div></div><span class="chev">›</span></button>
     <button class="srow flat" id="navSites" data-go="sites"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></span><div class="t"><div>Websites</div><div id="navSitesSub"></div></div><span class="chev">›</span></button>
     <button class="srow flat" id="navSmart" data-go="smart"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><div class="t"><div>Smart help</div><div id="navSmartSub"></div></div><span class="chev">›</span></button>
+    <div class="srow flat" id="navFirst" data-go="first" role="button" tabindex="0" style="cursor:pointer"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.3l2.5 2.5 4.8-5.3"/></svg></span><div class="t"><div>First things first<button class="inf" data-p="first" data-t="Some apps are hard to put down. With this on, the first time you open one each day, you see what you wanted to do first. Tick it all off and the app opens. Not yet? It closes, and asks again next time. You’re not blocking the app. You’re just putting it second, so you can enjoy it without something waiting for you." aria-label="About First things first">i</button></div><div id="navFirstSub"></div></div><span class="chev">›</span></div>
     <div class="srow flat"><div class="t"><div>Longer when you keep coming back<button class="inf" data-t="From your 3rd open of an app in an hour, the pause is 2 sec longer each time." aria-label="About longer pauses">i</button></div></div><button class="tog" id="growTog" aria-label="Longer when you keep coming back"><i></i></button></div>
     <div class="srow flat"><div class="t"><div>Good app instead<button class="inf" data-p="good" data-t="The pause gets a button to open an app you’d rather use, like Kindle. After you turn this on, pick the app. It’s on for all your apps, and you can turn it off for one app in that app’s More options." aria-label="About good app instead">i</button></div></div><button class="tog" id="goodTog" aria-label="Good app instead"><i></i></button></div>
     <button class="srow flat" id="goodPick" style="display:none"><div class="t"><div>Good app</div><div id="goodPickSub"></div></div><span class="chev">›</span></button>
@@ -759,6 +778,20 @@
     <button class="srow flat" id="stPrivacy"><div class="t"><div>Privacy policy</div></div><span class="chev">›</span></button>
   </div>
 
+ </div>
+
+ <div class="pg" id="firstPg">
+  <div class="top"><button class="back" data-back>‹ Back</button></div>
+  <div class="ttl">First things first<button class="inf" data-p="first" data-t="Some apps are hard to put down. With this on, the first time you open one each day, you see what you wanted to do first. Tick it all off and the app opens. Not yet? It closes, and asks again next time. You’re not blocking the app. You’re just putting it second, so you can enjoy it without something waiting for you." aria-label="About First things first">i</button></div>
+  <div class="card">
+    <div class="srow flat"><div class="t"><div>Ask me once a day</div></div><button class="tog" id="fTog" aria-label="Ask me once a day"><i></i></button></div>
+  </div>
+  <div id="fBody" style="display:none">
+    <div class="hd2">What comes first</div>
+    <div class="card" id="fList"></div>
+    <div class="hd2">Ask before these apps</div>
+    <div class="card" id="fApps"></div>
+  </div>
  </div>
 
  <div class="pg" id="quietPg">
@@ -1485,6 +1518,11 @@
     var rn = site ? runForSite(site) : runFor(id); if(rn){ showBlocked(name, rn); showTapped(name, rn); addTimeBtn(rn); return; }
     if(!site && params.get("cap")) return showCap(name, id, key);
     FLOW = {id:id, opened:false, no:false, auto:false};
+    // an app that would open with no pause right now (the pause is off, or it has free minutes left) only stops here to be asked
+    var inner = !site && params.get("then")==="open";
+    if(!site && !upMode && firstDue(key)){ setTimeout(smPlan, 2500);
+      return askFirst(name, id, key, function(){ if(inner) enterApp(name, id); else afterPause(name, id, site, key); }); }
+    if(inner) return enterApp(name, id);
     $("before").textContent = "before "+name;
     var n = Math.max(1, Math.min(10, eff(key,"seconds")|0)), arc=$("arc"), C=2*Math.PI*60, tags=[];
     if(quietNow() && (+S.quiet.secs||0) > n){ n=+S.quiet.secs; tags.push("Quiet time"); }
@@ -1549,6 +1587,55 @@
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ arc.style.transitionDuration=n+"s"; arc.style.height="100%"; breathe(n); }); });
     var left=n, t=setInterval(function(){ left--; if(left>0) $("count").textContent=left; else { clearInterval(t); fn(); } }, 1000);
   }
+  // ---------- First things first (off unless turned on): before an app you picked opens for the first time each day,
+  // tick off what you wanted to do first. One list for all of them, so once it's done it's done for the day.
+  function fDay(){ return dayKey(Date.now()-4*3600e3); } // a new day starts at 4 AM, the same as Store.firstDue
+  function fState(){ var f=S.first||(S.first={on:false}); if(!Array.isArray(f.list)) f.list=[]; return f; }
+  function firstDue(key){ var f=S.first; return !!(f && f.on && (f.list||[]).length && per(key).first && f.done!==fDay()); }
+  function askFirst(name, id, key, next){
+    var f=fState(), box=$("fTodo"), af=$("after"), rows=[], bs=el("div","fbs"), ok=el("button",null,"Open"), no=el("button","no","Not yet");
+    if(!f.t || f.t.d!==fDay()) f.t={d:fDay(), m:[]}; // what you ticked stays ticked until tomorrow
+    $("aIc").innerHTML=""; $("aIc").appendChild(iconFor(name, pkgOf(key)));
+    $("aQ").textContent = f.list.length===1 ? "Did you do this first?" : "Did you do these first?";
+    function paint(){ rows.forEach(function(r){ var y=f.t.m.indexOf(r.x)>=0; r.b.classList.toggle("y", y); r.b.setAttribute("aria-checked", y?"true":"false"); });
+      ok.disabled = !f.list.every(function(x){ return f.t.m.indexOf(x)>=0; }); }
+    box.innerHTML="";
+    f.list.forEach(function(x){ var b=el("button","fi"), i=el("i");
+      i.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l5 5 9-11"/></svg>';
+      b.setAttribute("role","checkbox"); b.append(i, el("span","notr",x));
+      b.onclick=function(){ if(CHEERING) return; var k=f.t.m.indexOf(x); if(k>=0) f.t.m.splice(k,1); else f.t.m.push(x); save(); paint(); };
+      rows.push({x:x, b:b}); box.appendChild(b); });
+    bs.append(ok, no); box.appendChild(bs); paint();
+    ok.onclick=function(){ if(CHEERING || ok.disabled) return; f.done=fDay(); save(); box.style.display="none"; af.classList.remove("first"); next(); };
+    no.onclick=function(){ if(CHEERING) return; if(!FLOW.no){ FLOW.no=true; markNever(id); } FLOW.auto=false; save();
+      CHEERING=true; var ch=$("cheer"); ch.querySelector("b").textContent="It’ll be here when you’re done"; ch.classList.add("on"); af.classList.add("bye");
+      setTimeout(function(){ CHEERING=false; if(!fire("pause-home")) $("afterNote").textContent="You can close this page."; setTimeout(function(){ ch.classList.remove("on"); }, 400); }, 1500); };
+    af.classList.add("first"); box.style.display=""; show("after"); }
+  // straight into the app, without changing how long it's let in
+  function enterApp(name, id){ FLOW.opened=true; if(FLOW.auto){ FLOW.auto=false; FLOW.no=false; unNever(id); } save();
+    $("afterNote").textContent="Opening "+name+"…"; if(NAT){ try{ Android.enter(id); }catch(e){} } }
+  // its page in Settings: the switch, up to three things, and which of your apps it asks before
+  function drawFirst(){ var f=fState(), L=$("fList"), A=$("fApps");
+    $("fTog").classList.toggle("on", !!f.on); $("fBody").style.display=f.on?"":"none";
+    $("fTog").onclick=function(){ var g=fState(); g.on=!g.on; save(); drawFirst(); if(g.on && !g.list.length){ var n=$("fNew"); if(n) n.focus(); } };
+    L.innerHTML=""; A.innerHTML="";
+    f.list.forEach(function(x){ var r=el("div","frow"), d=el("button","x","×"); d.setAttribute("aria-label","Remove");
+      d.onclick=function(){ var g=fState(); g.list=g.list.filter(function(y){ return y!==x; }); save(); drawFirst(); };
+      r.append(el("span","notr",x), d); L.appendChild(r); });
+    if(f.list.length<3){ var w=el("div","add"), inp=el("input"), b=el("button","small","Add");
+      inp.id="fNew"; inp.maxLength=40; inp.placeholder="Like answer emails"; inp.autocomplete="off"; inp.setAttribute("enterkeyhint","done");
+      b.onclick=function(){ var g=fState(), v=inp.value.trim().replace(/\s+/g," "); if(!v) return inp.focus();
+        if(g.list.some(function(y){ return y.toLowerCase()===v.toLowerCase(); })) return toast("Already added");
+        g.list=g.list.concat([v]).slice(0,3); save(); drawFirst(); };
+      inp.onkeydown=function(e){ if(e.key==="Enter") b.click(); };
+      w.append(inp,b); L.appendChild(w); }
+    if(!S.apps.length) A.appendChild(el("div","empty","No apps chosen yet"));
+    S.apps.forEach(function(a){ var key="app:"+slug(a), r=el("button","arow"), tx=el("div","tx"), t=el("span","tog"); tx.appendChild(el("div",null,a)); t.appendChild(el("i"));
+      function paint(){ var on=!!per(key).first; t.classList.toggle("on", on); r.setAttribute("aria-pressed", on?"true":"false"); }
+      r.onclick=function(){ setPer(key,"first",per(key).first?undefined:true); save(); paint(); }; paint();
+      r.append(iconFor(a,pkgOf(key)),tx,t); A.appendChild(r); }); }
+  function firstSummary(){ var f=S.first; if(!f || !f.on) return "Off";
+    return (f.list||[]).length && S.apps.some(function(a){ return per("app:"+slug(a)).first; }) ? "On" : "Finish setting it up"; }
   function unNever(id){ var h=hist(); if(h.nm[id]) h.nm[id]--; if(S.total.nm) S.total.nm--; save(); }
   // leaving the pause without opening (back, home, swiping away) counts as saying no
   window.__left=function(){ if(!FLOW || FLOW.opened || FLOW.no) return; FLOW.no=true; FLOW.auto=true; markNever(FLOW.id); };
@@ -1695,7 +1782,7 @@
     if(NAT && !S.setupDone && h.indexOf("setup/")!==0) h="setup/0";
     if(h==="more"){ pg="morePg"; drawMore(); } else if(h==="pick") pg="pickPg";
     else if(h==="pics"||h.indexOf("pics/")===0){ pg="picsPg"; drawPics(h==="pics"?"":decodeURIComponent(h.slice(5))); }
-    else if(h==="quiet"){ pg="quietPg"; drawQuiet(); } else if(h==="week"){ pg="weekPg"; drawWeek(); } else if(h==="all"){ pg="allPg"; renderAll(); }
+    else if(h==="first"){ pg="firstPg"; drawFirst(); } else if(h==="quiet"){ pg="quietPg"; drawQuiet(); } else if(h==="week"){ pg="weekPg"; drawWeek(); } else if(h==="all"){ pg="allPg"; renderAll(); }
     else if(h==="sites"){ pg="sitesPg"; renderSites(); }
     else if(h==="about"){ pg="aboutPg"; drawAbout(); } else if(h==="why"){ pg="whyPg"; drawWhy(); } else if(h==="fix"){ pg="fixPg"; drawFix(); }
     else if(h==="smart"){ pg="smartPg"; drawSmart(); } else if(h==="sug"){ pg="sugPg"; drawSug(); } else if(h==="review"){ pg="reviewPg"; drawReview(); }
@@ -1705,7 +1792,7 @@
     else if(h.indexOf("setup/")===0){ pg="setupPg"; drawSetup(+h.slice(6)||0); }
     if(pg==="pickPg") drawPick();
     if(pg==="home") renderApps();
-    ["home","setupPg","pickPg","appPg","morePg","aboutPg","whyPg","fixPg","picsPg","sitesPg","quietPg","weekPg","allPg","modesPg","modePg","modePickPg","smartPg","reviewPg","sugPg","numPg"].forEach(function(x){ $(x).classList.toggle("on", x===pg); });
+    ["home","setupPg","pickPg","appPg","morePg","aboutPg","whyPg","fixPg","picsPg","sitesPg","firstPg","quietPg","weekPg","allPg","modesPg","modePg","modePickPg","smartPg","reviewPg","sugPg","numPg"].forEach(function(x){ $(x).classList.toggle("on", x===pg); });
     drawBar(pg);
     window.scrollTo(0,0); if(pg==="home"){ fitHome(); setTimeout(fitHome,300); } }
   function go(h){ location.hash=h; }
@@ -1786,6 +1873,7 @@
     $("pickQ").oninput=drawPick;
     $("addMsg").onclick = function(){ msgList(true).push(""); save(); renderMsgs(); var t=$("msgs").querySelectorAll("textarea"); t[t.length-1].focus(); };
     [].forEach.call(document.querySelectorAll("[data-go]"),function(b){ b.onclick=function(){ go(b.dataset.go); }; });
+    $("navFirst").onkeydown=function(e){ if(e.target===this && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); go("first"); } };
     $("ownTog").onclick = function(){ if(!PSCOPE) return; setPer(PSCOPE,"own", ownPics(PSCOPE)?undefined:true); if(ownPics(PSCOPE) && !per(PSCOPE).messages) setPer(PSCOPE,"messages",[]); save(); drawPics(PSCOPE); };
     $("growTog").onclick = function(){ S.grow = S.grow===false; save(); renderGrow(); }; renderGrow();
     $("goodTog").onclick = function(){ S.goodOn=!S.goodOn; save(); renderExtras(); if(S.goodOn && !S.good) pickGood(); };
@@ -1809,7 +1897,7 @@
     $("shuf").onclick = function(){ S.shuffle=!S.shuffle; save(); renderShuf(); };
     $("ideaTog").onclick = function(){ S.ideasOn = S.ideasOn===false; save(); renderShuf(); };
     // the pause screen counts pauses in its own page: pick those up when you come back here
-    document.addEventListener("visibilitychange", function(){ if(document.hidden) return; var f=load(); ["log","hist","total","lastPick","runs"].forEach(function(k){ if(f[k]) S[k]=f[k]; }); renderBlock(); if(location.hash===""||location.hash==="#") renderApps(); });
+    document.addEventListener("visibilitychange", function(){ if(document.hidden) return; var f=load(); ["log","hist","total","lastPick","runs","first"].forEach(function(k){ if(f[k]) S[k]=f[k]; }); renderBlock(); if(location.hash===""||location.hash==="#") renderApps(); });
     $("addSite").onclick = function(){ var v=host($("newSite").value); if(!v || v.indexOf(".")<0) return toast("Type a website, like youtube.com"); S.sites=S.sites||[]; if(S.sites.indexOf(v)>=0) return toast("Already added"); S.sites.push(v); save(); $("newSite").value=""; renderSites(); };
     $("newSite").onkeydown = function(e){ if(e.key==="Enter") $("addSite").click(); };
     $("picIn").onchange = function(){ var fs=[].slice.call(this.files), el=this; if(!fs.length) return;
@@ -2535,7 +2623,7 @@
     renderShuf(); renderPic(); renderMsgs();
   }
   function plural(n, w){ return n+" "+w+(n===1?"":"s"); }
-  function drawMore(){ fixBadge(); renderExtras(); if($("blkATog")) renderBlk(); $("navSmartSub").textContent=smOn() ? "On" : "Off"; $("navQuietSub").textContent=quietSummary(); sugBadge();
+  function drawMore(){ fixBadge(); renderExtras(); if($("blkATog")) renderBlk(); $("navSmartSub").textContent=smOn() ? "On" : "Off"; $("navQuietSub").textContent=quietSummary(); $("navFirstSub").textContent=firstSummary(); sugBadge();
     var m=(S.messages||[]).filter(function(x){ return x.trim(); }).length;
     listPics("").then(function(l){ $("navPicsSub").textContent = plural(l.length,"picture")+" · "+plural(m,"message")+" · Shuffle "+(S.shuffle?"on":"off"); });
     var st=S.sites||[]; $("navSitesSub").textContent = !st.length ? "None yet" : st.length<=2 ? st.join(", ") : plural(st.length,"website");
@@ -2744,6 +2832,9 @@
     function phone(inner, o){ var ph=el("div","ipp"); ph.appendChild(inner); if(o&&o.vid){ var v=el("div","ipv2"); v.innerHTML="<i></i>"; ph.appendChild(v); } return ph; }
     if(k==="good"){ var g=el("div","ipg"); g.append(el("i"), el("span",null,"Open "+gn+" instead")); var ph=phone(card()); ph.appendChild(g); w.appendChild(ph); }
     else if(k==="why") w.appendChild(phone(card({why:1})));
+    else if(k==="first"){ var fc=el("div","ipc"), fx=el("div","ipx"), fm=el("div","ipm"); fc.append(el("div","ipi"), el("div","ipq","Did you do these first?"));
+      [["Answer emails",1],["Take a walk",0]].forEach(function(x){ var q=el("div",x[1]?"y":null); q.append(el("i"), el("span",null,x[0])); fx.appendChild(q); });
+      var fn1=el("b",null,"Open"), fn2=el("div","ipn","Not yet"); fn1.style.opacity=".4"; fn2.style.width="auto"; fm.append(fn1, fn2); fc.append(fx, fm); w.appendChild(phone(fc)); }
     else if(k==="line") w.appendChild(phone(card({line:"One breath. Then decide."})));
     else if(k==="chart") w.appendChild(phone(card({chart:1})));
     else if(k==="pip"){ [["Off",1],["On",0]].forEach(function(x){ var col=el("div","ipcol"); col.append(el("div","ipcap",x[0]), phone(card(), {vid:x[1]})); w.appendChild(col); }); }

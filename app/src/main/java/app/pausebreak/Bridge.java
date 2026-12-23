@@ -70,8 +70,14 @@ final class Bridge {
     /** Let an app in until the given time, then open it. */
     @JavascriptInterface
     public void open(String slug, double until) {
-        chose();
         Store.allow(a, "app:" + slug, (long) until);
+        enter(slug);
+    }
+
+    /** Open an app from its pause without changing how long it's let in (after "First things first", when it has no pause right now). */
+    @JavascriptInterface
+    public void enter(String slug) {
+        chose();
         String pkg = Store.pkgFor(a, slug);
         Intent i = pkg.isEmpty() ? null : a.getPackageManager().getLaunchIntentForPackage(pkg);
         if (i != null) i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

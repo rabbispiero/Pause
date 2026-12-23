@@ -517,13 +517,18 @@ public class GuardService extends AccessibilityService {
         boolean capHit = cap > 0 && spentNow(pkg) >= cap;
         boolean closed = capHit || Store.appClosed(this, sl);
         if (!closed && now < Store.allowed(this, "app:" + sl)) return false;
+        boolean askOnly = false;
         if (!closed && why == OPENED) {
-            if (Store.pauseOff(this, sl)) return false;
             int d = Store.delay(this, sl);
-            if (d > 0 && hourUsed(pkg) < d * 60000L) return false; // free minutes left this hour
+            // no pause right now: it's off for this app, or there are free minutes left this hour
+            if (Store.pauseOff(this, sl) || (d > 0 && hourUsed(pkg) < d * 60000L)) {
+                if (!Store.firstDue(this, sl)) return false;
+                askOnly = true; // "First things first" still asks, then the app opens as it would have
+            }
         }
         String q = "?app=" + Uri.encode(sl) + "&spent=" + spentNow(pkg) / 60000;
         if (capHit) q += "&cap=1";
+        if (askOnly) q += "&then=open";
         if (!closed && why == TIME_UP) q += "&up=1";
         if (!closed && why == FREE_USED) q += "&free=" + Store.delay(this, sl);
         return show("app:" + sl, q);

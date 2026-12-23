@@ -528,6 +528,17 @@ final class Store {
         return p != null && p.optBoolean("pauseOff", false);
     }
 
+    /** "First things first" still has to ask before this app opens today. A new day starts at 4 AM, the same as fDay in the page. */
+    static boolean firstDue(Context c, String slug) {
+        JSONObject f = state(c).optJSONObject("first");
+        if (f == null || !f.optBoolean("on", false)) return false;
+        org.json.JSONArray l = f.optJSONArray("list");
+        if (l == null || l.length() == 0) return false;
+        JSONObject p = per(c, slug);
+        if (p == null || !p.optBoolean("first", false)) return false;
+        return !dayOf(System.currentTimeMillis() - 4 * 3600_000L).equals(f.optString("done"));
+    }
+
     /** "Pause It starting soon" is on for this app (off unless you turn it on). */
     static boolean soonOn(Context c, String slug) {
         JSONObject p = per(c, slug);
