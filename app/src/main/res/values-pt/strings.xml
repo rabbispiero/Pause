@@ -29,4 +29,5 @@
     <string name="ch_smart_desc">Ideias a partir dos seus hábitos e dias bons, no máximo algumas por semana</string>
     <string name="feedback_subject">Opinião sobre o Pause It</string>
     <string name="w_said_no_1">vezes que você disse não hoje</string>
+    <string name="w_no_short">vezes não hoje</string>
 </resources>
