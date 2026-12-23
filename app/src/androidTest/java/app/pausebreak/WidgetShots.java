@@ -32,7 +32,7 @@ public class WidgetShots extends Instrumentation {
         for (int id : wm.getAppWidgetIds(new ComponentName(c, BreakWidget.class))) { Bundle o = wm.getAppWidgetOptions(id); o.size(); out("widget " + id + " " + o); }
     }
     void render() throws Exception {
-        float[][] sizes = {{110,40},{130,102},{159,75},{160,85},{172,100},{180,118},{203,102},{276,102},{276,60},{349,85},{130,220},{172,240},{203,220},{276,220},{276,152},{360,220},{110,82},{110,84},{250,151},{249,169}};
+        float[][] sizes = {{110,40},{130,102},{159,75},{160,85},{172,100},{180,118},{203,102},{276,102},{276,60},{349,85},{130,220},{172,240},{203,220},{276,220},{276,152},{360,220},{110,82},{110,84},{250,151},{249,169},{120,100},{150,90}};
         String[][] cfg = {{"en","1"},{"en","1.3"},{"de","1"},{"fr","1"},{"es","1"},{"he","1"},{"nl","1"},{"pt","1"}};
         for (String[] g : cfg) for (int on = 0; on < 2; on++) sheet(sizes, g[0], Float.parseFloat(g[1]), on == 1, on == 0 || !g[0].equals("en"));
     }
@@ -75,6 +75,8 @@ public class WidgetShots extends Instrumentation {
             if (r.top < 0 || r.bottom > root.getHeight()) bad.append(at).append("'").append(t.getText()).append("' sticks out ").append(r.top / d).append("..").append(r.bottom / d);
             android.text.Layout l = t.getLayout();
             if (l != null) {
+                String q = t.getText().toString();
+                for (int i = 0; i + 1 < l.getLineCount(); i++) { int e = l.getLineEnd(i); if (e > 0 && e < q.length() && Character.isLetter(q.charAt(e - 1)) && Character.isLetter(q.charAt(e))) bad.append(at).append("'").append(q).append("' breaks a word"); }
                 for (int i = 0; i < l.getLineCount(); i++) if (l.getEllipsisCount(i) > 0) bad.append(at).append("'").append(t.getText()).append("' cut");
                 if (l.getHeight() > v.getHeight() + 1) bad.append(at).append("'").append(t.getText()).append("' taller than its box");
             }
