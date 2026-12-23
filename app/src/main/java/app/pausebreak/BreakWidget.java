@@ -87,7 +87,7 @@ public class BreakWidget extends AppWidgetProvider {
     static int layoutFor(float w, float h, float font) {
         if (w <= 0 || h <= 0) return R.layout.widget_small;
         float two = w < 250 ? 17 * font : 0; // the time line wraps when it's narrow
-        if (h >= 88 + 63 * font + two) return R.layout.widget;
+        if (w >= 160 && h >= 88 + 63 * font + two) return R.layout.widget;
         if (w >= 250) return R.layout.widget_wide;
         return h >= 52 + 31 * font ? R.layout.widget_small : R.layout.widget_line;
     }

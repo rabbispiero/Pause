@@ -24,14 +24,17 @@
     <TextView
         android:id="@+id/wNo"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="34dp"
         android:layout_marginStart="8dp"
         android:layout_weight="1"
+        android:autoSizeMaxTextSize="13sp"
+        android:autoSizeMinTextSize="7sp"
+        android:autoSizeTextType="uniform"
         android:ellipsize="end"
         android:fontFamily="sans-serif-medium"
+        android:gravity="center_vertical"
         android:includeFontPadding="false"
         android:maxLines="2"
         android:text="@string/w_no_short"
-        android:textColor="#1B1D33"
-        android:textSize="13sp" />
+        android:textColor="#1B1D33" />
 </LinearLayout>
