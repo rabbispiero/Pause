@@ -3,12 +3,15 @@
 set +x
 API=$1; DEV=$2; NAME=api$API-$DEV; OUT=$PWD/shots/$NAME; mkdir -p "$OUT"
 export PATH=$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH
+export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p "$ANDROID_AVD_HOME"
 IMG="system-images;android-$API;google_apis;x86_64"
 yes | sdkmanager --install "$IMG" emulator platform-tools >/dev/null
-echo no | avdmanager create avd -n t -k "$IMG" -d "$DEV" --force
+echo no | avdmanager create avd -n t -k "$IMG" -d "$DEV" --force > "$OUT/avd.log" 2>&1
 emulator -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot > "$OUT/emu.log" 2>&1 &
-timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
-sleep 25
+timeout 180 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+B=$(adb shell getprop sys.boot_completed 2>&1 | tr -d '\r')
+if [ "$B" != 1 ]; then echo "::notice title=boot::boot=$B%0A$(tail -5 "$OUT/avd.log" | tr '\n' '~')%0A$(tail -25 "$OUT/emu.log" | cut -c1-200 | tr '\n' '~')%0A$(ls -la /dev/kvm "$ANDROID_AVD_HOME" 2>&1 | tr '\n' '~')"; exit 1; fi
+sleep 20
 adb shell settings put global window_animation_scale 0
 shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
 pin() { # name
