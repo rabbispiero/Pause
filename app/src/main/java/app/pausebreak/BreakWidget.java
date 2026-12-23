@@ -94,7 +94,8 @@ public class BreakWidget extends AppWidgetProvider {
 
     static RemoteViews card(Context c, float w, float h, boolean day, int no, String spent, long u) {
         Context l = Lang.of(c);
-        int lay = layoutFor(w, h, Math.max(1f, c.getResources().getConfiguration().fontScale));
+        float font = Math.max(1f, c.getResources().getConfiguration().fontScale);
+        int lay = layoutFor(w, h, font);
         boolean full = lay == R.layout.widget, small = lay == R.layout.widget_small;
         int ink = day ? 0xFF1B1D33 : 0xFFF2F2F7, sub = day ? 0xFF5A5F75 : 0xFFA9AEC0;
         RemoteViews v = new RemoteViews(c.getPackageName(), lay);
@@ -102,7 +103,7 @@ public class BreakWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.wRoot, Quick.openAppPi(c));
         v.setTextViewText(R.id.wNum, String.valueOf(no));
         v.setTextColor(R.id.wNum, day ? 0xFF0B7F6B : 0xFF6EE7D2);
-        v.setTextViewText(R.id.wNo, l.getString(full && w >= 200 ? (no == 1 ? R.string.w_said_no_1 : R.string.w_said_no) : R.string.w_no_short));
+        v.setTextViewText(R.id.wNo, l.getString(full && w >= 200 * font ? (no == 1 ? R.string.w_said_no_1 : R.string.w_said_no) : R.string.w_no_short));
         v.setTextColor(R.id.wNo, ink);
         if (full) {
             v.setTextViewText(R.id.wSpent, l.getString(R.string.w_min_today, spent));
@@ -114,7 +115,7 @@ public class BreakWidget extends AppWidgetProvider {
         v.setTextColor(R.id.wBtn, u > 0 ? ink : 0xFF0D1226);
         // a taller row gives the button more to tap
         if (small && Build.VERSION.SDK_INT >= 31 && h > 0) {
-            float room = h - (20 + 31 * Math.max(1f, c.getResources().getConfiguration().fontScale));
+            float room = h - (20 + 31 * font);
             v.setViewLayoutHeight(R.id.wBtn, Math.max(32, Math.min(44, room)), TypedValue.COMPLEX_UNIT_DIP);
         }
         // while a break is on, the button opens Pause It, where you can see or end it
