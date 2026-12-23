@@ -29,4 +29,5 @@
     <string name="ch_smart_desc">רעיונות מההרגלים ומהימים הטובים, לכל היותר כמה בשבוע</string>
     <string name="feedback_subject">משוב על Pause It</string>
     <string name="w_said_no_1">פעמים שאמרת לא היום</string>
+    <string name="w_no_short">פעמים לא היום</string>
 </resources>

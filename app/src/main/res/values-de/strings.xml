@@ -29,4 +29,5 @@
     <string name="ch_smart_desc">Ideen aus deinen Gewohnheiten und Notizen zu guten Tagen, höchstens ein paar pro Woche</string>
     <string name="feedback_subject">Pause It Feedback</string>
     <string name="w_said_no_1">Mal heute Nein gesagt</string>
+    <string name="w_no_short">Mal Nein heute</string>
 </resources>

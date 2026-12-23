@@ -29,4 +29,5 @@
     <string name="ch_smart_desc">Ideeën uit je gewoontes en goede-dagnotities, hooguit een paar per week</string>
     <string name="feedback_subject">Feedback over Pause It</string>
     <string name="w_said_no_1">keer vandaag nee gezegd</string>
+    <string name="w_no_short">keer nee vandaag</string>
 </resources>
