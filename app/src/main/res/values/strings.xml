@@ -31,4 +31,5 @@
     <string name="ch_smart_desc">Ideas from your habits and good-day notes, a few a week at most</string>
     <string name="feedback_subject">Pause It feedback</string>
     <string name="w_said_no_1">time you said no today</string>
+    <string name="w_no_short">said no today</string>
 </resources>
