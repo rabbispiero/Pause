@@ -72,6 +72,7 @@ public class GuardService extends AccessibilityService {
             checkTimeUp();
             samplePart();
             Smart.check(GuardService.this);
+            Plus.daily(GuardService.this);
             if (++ticks % 12 == 0) Quick.refresh(GuardService.this);
             h.postDelayed(this, 5000);
         }
@@ -87,6 +88,7 @@ public class GuardService extends AccessibilityService {
             List<InputMethodInfo> list = im.getInputMethodList();
             for (InputMethodInfo i : list) skip.add(i.getPackageName());
         } catch (Exception ignored) { }
+        Plus.ensure(this);
         me = this;
         h.postDelayed(tick, 5000);
         // Android can restart Pause It while a paused app is already open: look right away

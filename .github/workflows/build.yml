@@ -61,6 +61,17 @@ jobs:
         if: github.event_name != 'schedule'
         run: gradle --no-daemon assembleRelease bundleRelease
 
+      # On a test branch: also the test copy, an app of its own next to the real one ("Pause It Test"), where buying Plus is pretend.
+      - name: Build the test copy
+        if: github.event_name != 'schedule' && github.ref != 'refs/heads/main'
+        run: |
+          mkdir -p out && cp app/build/outputs/apk/release/*.apk out/real.apk && cp app/build/outputs/bundle/release/*.aab out/real.aab
+          PAUSE_TEST=1 gradle --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/*.apk PauseTest.apk
+          cp out/real.apk app/build/outputs/apk/release/$(basename app/build/outputs/apk/release/*.apk) && cp out/real.aab app/build/outputs/bundle/release/$(basename app/build/outputs/bundle/release/*.aab)
+          A=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2
+          for f in out/real.apk PauseTest.apk; do echo "== $f"; "$A" dump badging "$f" | grep -E "^package|application-label:"; "$A" dump permissions "$f"; done
+
       # Pause.apk is for installing by hand. Pause.aab is the store file for
       # Google Play. Play keeps the real app key (Play App Signing); this saved
       # key is only the upload key, which Google can reset if it is ever lost.
@@ -77,6 +88,7 @@ jobs:
           path: |
             Pause.apk
             Pause.aab
+            PauseTest.apk
 
       # only builds of main go on the Latest release; a test branch only keeps its files on the run page
       - name: Put it on the Latest release

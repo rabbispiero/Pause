@@ -12,6 +12,12 @@ android {
         targetSdk = 36
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         versionName = "1.0." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
+
+        // PAUSE_TEST=1 makes the test copy: its own app next to the real one, where buying Plus is pretend
+        val test = System.getenv("PAUSE_TEST") == "1"
+        if (test) applicationIdSuffix = ".test"
+        manifestPlaceholders["appLabel"] = if (test) "Pause It Test" else "@string/app_name"
+        manifestPlaceholders["pauseTask"] = if (test) "app.pausebreak.test.pause" else "app.pausebreak.pause"
     }
 
     // The signing key comes from GitHub secrets, so every build can update the
@@ -39,4 +45,9 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+}
+
+dependencies {
+    // Google Play's payment part, for Pause It Plus
+    implementation("com.android.billingclient:billing:9.2.1")
 }

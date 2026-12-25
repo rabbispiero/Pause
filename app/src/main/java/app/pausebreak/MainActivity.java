@@ -14,6 +14,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        Plus.ensure(this);
         web = Web.make(this, null);
         Backup.bind(web);
         // keep the page clear of the status bar and the navigation bar
@@ -34,6 +35,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         Backup.bind(web);
+        Plus.refresh(this);
         if (web != null) web.evaluateJavascript("window.__natCheck&&window.__natCheck()", null);
     }
 

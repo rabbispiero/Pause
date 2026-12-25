@@ -103,7 +103,8 @@ final class Backup {
         } catch (Exception ignored) { }
     }
 
-    private static void js(final String code) {
+    /** Runs a line in the settings page, if it's open. */
+    static void js(final String code) {
         final WebView w = web.get();
         if (w != null) w.post(() -> w.evaluateJavascript(code, null));
     }

@@ -15,6 +15,7 @@ final class Store {
     private static final String P = "pause";
     private static JSONObject cached;
     private static String cachedRaw;
+    private static boolean cachedPlus;
 
     static SharedPreferences prefs(Context c) {
         return c.getApplicationContext().getSharedPreferences(P, Context.MODE_PRIVATE);
@@ -88,6 +89,7 @@ final class Store {
     }
 
     static synchronized void saveState(Context c, String json) {
+        Plus.ensure(c); // before the first save: a phone that already has settings is from before Plus
         local(c).edit().putString("state", json).apply();
         SharedPreferences.Editor e = prefs(c).edit().putString("state", forBackup(json));
         try {
@@ -103,11 +105,15 @@ final class Store {
         Quick.refresh(c);
     }
 
+    /** The settings the service works from. Without Plus, its parts are left out here; rawState keeps them all. */
     static synchronized JSONObject state(Context c) {
         String raw = rawState(c);
-        if (!raw.equals(cachedRaw)) {
+        boolean plus = Plus.on(c);
+        if (!raw.equals(cachedRaw) || plus != cachedPlus) {
             try { cached = new JSONObject(raw); } catch (Exception ex) { cached = new JSONObject(); }
+            if (!plus) Plus.trim(cached);
             cachedRaw = raw;
+            cachedPlus = plus;
         }
         return cached;
     }

@@ -408,6 +408,30 @@ final class Bridge {
         return out.toString();
     }
 
+    // ---------- Pause It Plus
+
+    /** Who has Plus and today's prices, as JSON. */
+    @JavascriptInterface
+    public String plus() { return Plus.json(a); }
+
+    @JavascriptInterface
+    public void plusTry() { Plus.startTry(a); }
+
+    @JavascriptInterface
+    public void plusBuy(String which) { Plus.buy(a, which); }
+
+    @JavascriptInterface
+    public void plusRefresh() { Plus.refresh(a); }
+
+    @JavascriptInterface
+    public void plusManage() { Plus.manage(a); }
+
+    @JavascriptInterface
+    public void plusEarly() { Plus.flipEarly(a); }
+
+    @JavascriptInterface
+    public void plusTest(String what) { Plus.testSet(a, what); }
+
     /** "1.0.123", for the About page. */
     @JavascriptInterface
     public String version() {
