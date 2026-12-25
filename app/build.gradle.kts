@@ -50,4 +50,6 @@ android {
 dependencies {
     // Google Play's payment part, for Pause It Plus
     implementation("com.android.billingclient:billing:9.2.1")
+    // it brings two ages of Kotlin's library: keep one
+    implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.8.22"))
 }
