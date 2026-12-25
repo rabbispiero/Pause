@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Pause It</string>
     <string name="service_name">Pause It</string>
-    <string name="service_desc">Pause It watches which app or website you open, only to show a short pause before the ones you picked. It doesn\'t read, save or send anything else.</string>
+    <string name="service_desc">Pause It sees which app or website is open, to pause the ones you pick and close what you block. It doesn\'t read your messages or what you type, and shares nothing.</string>
     <string name="note_service_name">Pause It: hide notifications while it can\'t open</string>
     <string name="tile_label">Focus mode</string>
     <string name="widget_desc">Today at a glance, and Focus mode</string>

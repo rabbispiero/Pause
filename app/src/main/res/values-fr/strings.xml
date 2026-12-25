@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="service_desc">Pause It regarde quelle appli ou quel site tu ouvres, seulement pour afficher une courte pause avant ceux que tu as choisis. Il ne lit, ne garde et n’envoie rien d’autre.</string>
+    <string name="service_desc">Pause It voit quelle appli ou quel site est ouvert, pour mettre en pause ceux que tu choisis et fermer ce que tu bloques. Il ne lit ni tes messages ni ce que tu tapes, et ne partage rien.</string>
     <string name="note_service_name">Pause It : masquer les notifications quand elle ne peut pas s’ouvrir</string>
     <string name="tile_label">Mode concentration</string>
     <string name="widget_desc">Ta journée en un coup d’œil, et Mode concentration</string>

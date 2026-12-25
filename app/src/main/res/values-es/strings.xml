@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="service_desc">Pause It ve qué app o sitio web abres, solo para mostrar una breve pausa antes de los que elegiste. No lee, guarda ni envía nada más.</string>
+    <string name="service_desc">Pause It ve qué app o sitio web está abierto, para pausar los que elijas y cerrar lo que bloquees. No lee tus mensajes ni lo que escribes, y no comparte nada.</string>
     <string name="note_service_name">Pause It: ocultar notificaciones mientras no se puede abrir</string>
     <string name="tile_label">Modo enfoque</string>
     <string name="widget_desc">Tu día de un vistazo, y Modo enfoque</string>

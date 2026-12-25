@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="service_desc">Pause It בודקת איזו אפליקציה או איזה אתר נפתחים, רק כדי להציג השהיה קצרה לפני אלה שבחרת. היא לא קוראת, שומרת או שולחת שום דבר אחר.</string>
+    <string name="service_desc">Pause It רואה איזו אפליקציה או איזה אתר פתוחים, כדי להשהות את מה שבחרת ולסגור את מה שחסמת. היא לא קוראת את ההודעות שלך או את מה שמקלידים, ולא משתפת כלום.</string>
     <string name="note_service_name">Pause It: הסתרת התראות כשאי אפשר לפתוח</string>
     <string name="tile_label">מצב ריכוז</string>
     <string name="widget_desc">היום במבט אחד, ומצב ריכוז</string>

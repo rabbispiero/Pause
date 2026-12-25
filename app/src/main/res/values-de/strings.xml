@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="service_desc">Pause It sieht, welche App oder Website du öffnest, nur um vor den gewählten eine kurze Pause zu zeigen. Sonst liest, speichert oder sendet es nichts.</string>
+    <string name="service_desc">Pause It sieht, welche App oder Website offen ist, um die gewählten zu pausieren und Gesperrtes zu schließen. Es liest weder deine Nachrichten noch was du tippst und teilt nichts.</string>
     <string name="note_service_name">Pause It: Mitteilungen ausblenden, solange sie nicht öffnen kann</string>
     <string name="tile_label">Fokusmodus</string>
     <string name="widget_desc">Heute auf einen Blick, und Fokusmodus</string>

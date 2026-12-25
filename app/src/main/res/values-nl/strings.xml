@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="service_desc">Pause It kijkt welke app of website je opent, alleen om een korte pauze te tonen voor de apps die je koos. Verder leest, bewaart of verstuurt het niets.</string>
+    <string name="service_desc">Pause It ziet welke app of website open is, om de gekozen te pauzeren en te sluiten wat je blokkeert. Het leest je berichten niet, en ook niet wat je typt, en deelt niets.</string>
     <string name="note_service_name">Pause It: meldingen verbergen zolang een app niet open kan</string>
     <string name="tile_label">Focusmodus</string>
     <string name="widget_desc">Vandaag in één oogopslag, en Focusmodus</string>
