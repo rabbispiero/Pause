@@ -425,10 +425,17 @@
   .swhy{font-size:18px;line-height:1.4;font-weight:700;color:var(--glow);text-align:center;margin:0 8px 12px}
   /* green titles in the day look: darker green so they're easy to read (about 6 to 1 contrast) */
   html.day .swhy, html.day .abwhy, html.day .step, html.day .hero .tday, html.day .gdl, html.day .rvcap, html.day .gd.today span{color:#06685A}
-  .disc{padding:14px 18px;font-size:16px;line-height:1.5}
-  .disc p{margin:6px 0}
-  .disc ul{margin:6px 0;padding-inline-start:20px}
-  .disc li{margin:4px 0}
+  /* the page before Accessibility: one row for each thing Pause It sees, with both answers side by side under it */
+  .pmo{margin-bottom:14px}
+  .disc{padding:14px 16px 4px;font-size:16px;line-height:1.4}
+  .disc p{margin:0 0 4px;font-weight:600}
+  .pm{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)} .pm:last-child{border-bottom:0}
+  .pm>div{flex:1;min-width:0;overflow-wrap:break-word} .pm.one{align-items:center} .pm.one b{margin:0} .pm b{display:block;font:700 18px/1.25 Nunito,Inter,system-ui,sans-serif;margin-bottom:2px} .pm div>span{color:#B9C1DA} html.day .pm div>span{color:#4A536E}
+  .pm .sicon{width:38px;height:38px;border-radius:12px} .pm .sicon svg{width:22px;height:22px} html.day .pm .sicon{color:#0B7F6B}
+  .priv{margin-top:12px;padding-top:4px;background:rgba(63,207,183,.12)} .priv .pm{border-color:rgba(63,207,183,.28)} html.day .priv{background:#E3F6F1} .priv .sicon{background:rgba(63,207,183,.22)}
+  .agr{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px} .agr .big{margin:0;height:auto;min-height:60px;padding:8px 10px}
+  .big.nope{background:var(--card);color:var(--fg);border:2px solid var(--off)}
+  .pmp{font-size:16px;margin-top:10px}
   .step{font-size:13px;font-weight:600;letter-spacing:1.2px;color:var(--acc);text-align:center;text-transform:uppercase}
   .nlist{counter-reset:n;margin:0;padding:6px 0}
   .nlist div{display:flex;gap:14px;align-items:flex-start;padding:12px 0;font-size:16px;line-height:1.4;border-bottom:1px solid var(--line)}
@@ -2091,19 +2098,24 @@
       }
       // Google asks for this before the Accessibility step: what Pause It sees, why, and a clear yes or no
       if(!S.a11yOk){
-        var dc=el("div","card disc");
-        dc.appendChild(el("p",null,"Pause It uses Android’s Accessibility Service. With it, Pause It can see:"));
-        var dl=el("ul");
-        ["Which app is open, so it can pause the apps you pick or show your First things first list, and close other browsers while a site block is on.",
-         "The website address in your browser, only to pause the sites you pick and, if you turn it on, to block adult or gambling sites.",
-         "Which tab is selected in apps like Instagram, YouTube and Facebook, only to close parts you choose, like Reels.",
-         "Whether a video is floating in a small window, only to close it when a pause starts, if you turn that on."].forEach(function(x){ dl.appendChild(el("li",null,x)); });
-        dc.appendChild(dl);
-        dc.appendChild(el("p",null,"It doesn’t read your messages or what you type. It keeps your settings, what you write when it asks why, your First things first list, and counts, like how many times you opened an app. They stay on your phone, and in your own Google backup if Android backup is on. Nothing is shared with us or anyone else."));
-        body.appendChild(dc);
-        var ag=el("button","big acc","Agree"); ag.onclick=function(){ S.a11yOk=true; save(); if(wasOn){ history.back(); a11yGo(); } else drawSetup(1); }; body.appendChild(ag);
-        var no=el("button","linkbtn","No thanks"); no.onclick=function(){ if(again) history.back(); else to(2); }; body.appendChild(no);
-        var pp=el("button","linkbtn","Privacy policy"); pp.onclick=function(){ location.href="privacy.html"; }; body.appendChild(pp);
+        body.appendChild(el("div","ssub pmo","So your pause knows when to show up."));
+        // one plain row for each thing it sees and why, then what stays private. All of it is on the page, above Agree
+        var dc=el("div","card disc"), pv=el("div","card disc priv");
+        dc.appendChild(el("p",null,"Pause It uses Android’s Accessibility Service to see four things:"));
+        function pm(box, rows){ rows.forEach(function(x){ var r=el("div","pm"), i=el("span","sicon"), t=el("div"); i.setAttribute("aria-hidden","true");
+          i.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+x[0]+'</svg>';
+          t.appendChild(el("b",null,x[1])); if(x[2]) t.appendChild(el("span",null,x[2])); else r.classList.add("one"); r.append(i,t); box.appendChild(r); }); }
+        pm(dc, [["<rect x='4' y='4' width='6.5' height='6.5' rx='1.8'/><rect x='13.5' y='4' width='6.5' height='6.5' rx='1.8'/><rect x='4' y='13.5' width='6.5' height='6.5' rx='1.8'/><rect x='13.5' y='13.5' width='6.5' height='6.5' rx='1.8'/>", "The app you open", "For your pause and your First things first list, and to close other browsers while a site block is on."],
+         ["<circle cx='12' cy='12' r='9'/><path d='M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18'/>", "The website address", "Only to pause sites you pick, and to block adult or gambling sites if you turn that on."],
+         ["<rect x='3' y='4' width='18' height='16' rx='3'/><path d='M3 15h18M9 15v5M15 15v5'/>", "The tab you’re on", "In apps like Instagram, YouTube and Facebook, to close parts you choose, like Reels, and count your time there."],
+         ["<rect x='3' y='4' width='18' height='16' rx='3'/><rect x='12' y='12' width='6' height='5' rx='1'/>", "Floating videos", "Only to close a small video when a pause starts, if you turn that on."]]);
+        pm(pv, [["<path d='M4 5h16v11H9l-5 4z'/><path d='M8.5 10.5h7'/>", "Never reads messages or typing"],
+         ["<rect x='5' y='11' width='14' height='9.5' rx='2.5'/><path d='M8 11V8a4 4 0 0 1 8 0v3'/>", "Not shared with us or anyone"],
+         ["<rect x='6' y='2.5' width='12' height='19' rx='3'/><path d='M9.5 12l2 2 3.2-4'/>", "Kept on your phone", "Your settings, what you write when it asks why, your First things first list, and counts of your opens and time. If Android backup is on, they’re in your own Google backup too."]]);
+        body.append(dc, pv);
+        var ag=el("button","big acc","Agree"); ag.onclick=function(){ S.a11yOk=true; save(); if(wasOn){ history.back(); a11yGo(); } else drawSetup(1); };
+        var no=el("button","big nope","No thanks"); no.onclick=function(){ if(again) history.back(); else to(2); }; var yn=el("div","agr"); yn.append(no, ag); body.appendChild(yn);
+        var pp=el("button","linkbtn pmp","Privacy policy"); pp.onclick=function(){ location.href="privacy.html"; }; body.appendChild(pp);
         return;
       }
       body.appendChild(el("div","ssub","It never reads your messages or what you type."));
