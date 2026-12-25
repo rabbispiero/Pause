@@ -5,7 +5,7 @@
     <string name="tile_label">Fokusmodus</string>
     <string name="widget_desc">Heute auf einen Blick, und Fokusmodus</string>
     <string name="w_said_no">Mal heute Nein gesagt</string>
-    <string name="w_min_today">%1$s heute in deinen Apps</string>
+    <string name="w_min_today">%1$s heute in deinen Pause It-Apps</string>
     <string name="break_short">Fokusmodus</string>
     <string name="on_until">%1$s an bis %2$s</string>
     <string name="break_on_until">Fokusmodus bis %1$s</string>

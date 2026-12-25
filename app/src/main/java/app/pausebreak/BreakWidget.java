@@ -108,6 +108,9 @@ public class BreakWidget extends AppWidgetProvider {
         if (full) {
             v.setTextViewText(R.id.wSpent, l.getString(R.string.w_min_today, spent));
             v.setTextColor(R.id.wSpent, sub);
+            // the line fits without being cut: a little smaller on a narrow card, or on a wide one with no room for a second line
+            boolean narrow = w > 0 && w < 185 * font, tight = w >= 250 && w < 335 * font && h < 88 + 80 * font;
+            v.setTextViewTextSize(R.id.wSpent, TypedValue.COMPLEX_UNIT_SP, narrow || tight ? 12 : 14);
         }
         if (lay == R.layout.widget_line) return v;
         v.setTextViewText(R.id.wBtn, u > 0 ? l.getString(full ? R.string.break_on_until : R.string.until_x, Quick.time(c, u)) : l.getString(R.string.tile_label));

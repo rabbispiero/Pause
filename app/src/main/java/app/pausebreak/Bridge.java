@@ -39,11 +39,12 @@ final class Bridge {
         }
         Collections.sort(rows, (x, y) -> x[0].compareToIgnoreCase(y[0]));
         JSONArray out = new JSONArray();
-        String last = "";
+        String last = "", home = Store.homeApp(a), phone = "";
+        try { phone = String.valueOf(((android.telecom.TelecomManager) a.getSystemService(android.content.Context.TELECOM_SERVICE)).getDefaultDialerPackage()); } catch (Exception ignored) { }
         for (String[] r : rows) {
             if (r[1].equals(last)) continue;
             last = r[1];
-            try { out.put(new JSONObject().put("label", r[0]).put("pkg", r[1])); } catch (Exception ignored) { }
+            try { out.put(new JSONObject().put("label", r[0]).put("pkg", r[1]).put("core", r[1].equals(home) || r[1].equals(phone))); } catch (Exception ignored) { }
         }
         return out.toString();
     }

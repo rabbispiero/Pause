@@ -5,7 +5,7 @@
     <string name="tile_label">Modo foco</string>
     <string name="widget_desc">Hoje num relance, e Modo foco</string>
     <string name="w_said_no">vezes que você disse não hoje</string>
-    <string name="w_min_today">%1$s nos seus apps hoje</string>
+    <string name="w_min_today">%1$s nos seus apps do Pause It hoje</string>
     <string name="break_short">Modo foco</string>
     <string name="on_until">%1$s ligado até %2$s</string>
     <string name="break_on_until">Modo foco até %1$s</string>

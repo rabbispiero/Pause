@@ -126,7 +126,7 @@ public class GuardService extends AccessibilityService {
             winClass = e.getClassName() == null ? "" : e.getClassName().toString().toLowerCase();
             onFront(pkg);
         } else if (type == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED && !pkg.equals(fg)
-                && !skip.contains(pkg) && Store.guardedApps(this).containsKey(pkg)) {
+                && !skip.contains(pkg) && (Store.guardedApps(this).containsKey(pkg) || Store.firstOnly(this).containsKey(pkg))) {
             // a paused app drew on screen before we heard it opened: check it's really in front
             long now = System.currentTimeMillis();
             if (now - lastFrontCheck > 250) {
@@ -201,8 +201,16 @@ public class GuardService extends AccessibilityService {
         if (jumpedOver(pkg)) { backOnTop(); return; }
         if (changed && otherBrowser(pkg) && (Store.blockAdult(this) || Store.blockGamble(this))) { closeBrowser(pkg); return; }
         String sl = Store.guardedApps(this).get(pkg);
-        if (sl != null && guardApp(pkg, sl, OPENED)) return;
+        if (sl != null ? guardApp(pkg, sl, OPENED) : askFirst(pkg)) return;
         if (whoChanged) maybeAsk(who);
+    }
+
+    /** "First things first" for an app you don't pause: the list once a day, then it simply opens. */
+    private boolean askFirst(String pkg) {
+        String id = Store.firstOnly(this).get(pkg);
+        // never before the home screen: Not yet goes there
+        if (id == null || pkg.equals(Store.homeApp(this))) return false;
+        return show("first:" + id, "?app=" + Uri.encode(id) + "&then=open&only=1");
     }
 
     // ---------- web apps added to the home screen from Chrome (like Daily Seder)
@@ -521,9 +529,16 @@ public class GuardService extends AccessibilityService {
         if (!closed && why == OPENED) {
             int d = Store.delay(this, sl);
             // no pause right now: it's off for this app, or there are free minutes left this hour
-            if (Store.pauseOff(this, sl) || (d > 0 && hourUsed(pkg) < d * 60000L)) {
+            boolean off = Store.pauseOff(this, sl);
+            long free = off ? 0 : d * 60000L - hourUsed(pkg);
+            if (off || free > 0) {
+                // A time you picked earlier that's long over doesn't count for this visit. It stayed written down,
+                // and a few seconds after the app opened it looked like your time had just run out.
+                if (Store.allowed(this, "app:" + sl) > 0) Store.allow(this, "app:" + sl, 0);
                 if (!Store.firstDue(this, sl)) return false;
-                askOnly = true; // "First things first" still asks, then the app opens as it would have
+                // "First things first" still asks, then the app opens as it would have
+                // (with under a minute of free time left it asks How long? next, so no pause comes up right after)
+                askOnly = off || free >= 60000L;
             }
         }
         String q = "?app=" + Uri.encode(sl) + "&spent=" + spentNow(pkg) / 60000;
@@ -771,12 +786,14 @@ public class GuardService extends AccessibilityService {
         }
         if (Store.pauseOff(this, sl)) { longStay(sl, now); return; }
         long until = Store.allowed(this, "app:" + sl);
+        int d = Store.delay(this, sl);
         if (until > 0 && now >= until) {
+            // it ran out before this visit began, and there are free minutes now (like after a call): nothing to end
+            if (until < visitSince && d > 0 && hourUsed(fg) < d * 60000L) { Store.allow(this, "app:" + sl, 0); return; }
             // the picked time is used up: it counts once, so free minutes work again next hour
             if (guardApp(fg, sl, TIME_UP)) Store.allow(this, "app:" + sl, 0);
             return;
         }
-        int d = Store.delay(this, sl);
         if (d > 0 && now >= until && hourUsed(fg) >= d * 60000L) guardApp(fg, sl, FREE_USED);
     }
 

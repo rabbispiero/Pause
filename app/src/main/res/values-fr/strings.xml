@@ -5,7 +5,7 @@
     <string name="tile_label">Mode concentration</string>
     <string name="widget_desc">Ta journée en un coup d’œil, et Mode concentration</string>
     <string name="w_said_no">fois où tu as dit non aujourd’hui</string>
-    <string name="w_min_today">%1$s sur tes applis aujourd’hui</string>
+    <string name="w_min_today">%1$s sur tes applis Pause It aujourd’hui</string>
     <string name="break_short">Concentration</string>
     <string name="on_until">%1$s actif jusqu’à %2$s</string>
     <string name="break_on_until">Mode concentration jusqu’à %1$s</string>

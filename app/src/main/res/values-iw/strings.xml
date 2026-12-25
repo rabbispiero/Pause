@@ -5,7 +5,7 @@
     <string name="tile_label">מצב ריכוז</string>
     <string name="widget_desc">היום במבט אחד, ומצב ריכוז</string>
     <string name="w_said_no">פעמים שאמרת לא היום</string>
-    <string name="w_min_today">%1$s באפליקציות היום</string>
+    <string name="w_min_today">%1$s באפליקציות Pause It שלך היום</string>
     <string name="break_short">מצב ריכוז</string>
     <string name="on_until">%1$s פועל עד %2$s</string>
     <string name="break_on_until">מצב ריכוז עד %1$s</string>

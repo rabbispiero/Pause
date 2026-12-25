@@ -5,7 +5,7 @@
     <string name="tile_label">Focusmodus</string>
     <string name="widget_desc">Vandaag in één oogopslag, en Focusmodus</string>
     <string name="w_said_no">keer vandaag nee gezegd</string>
-    <string name="w_min_today">%1$s aan je apps vandaag</string>
+    <string name="w_min_today">%1$s aan je Pause It-apps vandaag</string>
     <string name="break_short">Focusmodus</string>
     <string name="on_until">%1$s aan tot %2$s</string>
     <string name="break_on_until">Focusmodus tot %1$s</string>

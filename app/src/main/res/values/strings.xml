@@ -7,7 +7,7 @@
     <string name="tile_label">Focus mode</string>
     <string name="widget_desc">Today at a glance, and Focus mode</string>
     <string name="w_said_no">times you said no today</string>
-    <string name="w_min_today">%1$s on your apps today</string>
+    <string name="w_min_today">%1$s on your Pause It apps today</string>
     <string name="break_short">Focus mode</string>
     <string name="on_until">%1$s on until %2$s</string>
     <string name="break_on_until">Focus mode until %1$s</string>

@@ -413,7 +413,9 @@ final class Store {
     static String pkgFor(Context c, String slug) {
         JSONObject pkgs = state(c).optJSONObject("pkgs");
         String p = pkgs == null ? "" : pkgs.optString(slug, "");
-        return p.isEmpty() ? runPkg(c, slug) : p;
+        if (p.isEmpty()) p = runPkg(c, slug);
+        if (p.isEmpty()) for (String x : firstApps(c)) if (slug(x).equals(slug)) return x;
+        return p;
     }
 
     static void allow(Context c, String key, long until) {
@@ -530,13 +532,58 @@ final class Store {
 
     /** "First things first" still has to ask before this app opens today. A new day starts at 4 AM, the same as fDay in the page. */
     static boolean firstDue(Context c, String slug) {
+        if (!firstOpen(c)) return false;
+        JSONObject p = per(c, slug);
+        // on in the app's own settings, or added to the list before you started pausing it
+        return (p != null && p.optBoolean("first", false)) || firstApps(c).contains(pkgFor(c, slug));
+    }
+
+    /** "First things first" is on, has something on it, and isn't done yet today. */
+    private static boolean firstOpen(Context c) {
         JSONObject f = state(c).optJSONObject("first");
         if (f == null || !f.optBoolean("on", false)) return false;
-        org.json.JSONArray l = f.optJSONArray("list");
+        JSONArray l = f.optJSONArray("list");
         if (l == null || l.length() == 0) return false;
-        JSONObject p = per(c, slug);
-        if (p == null || !p.optBoolean("first", false)) return false;
         return !dayOf(System.currentTimeMillis() - 4 * 3600_000L).equals(f.optString("done"));
+    }
+
+    /** Apps added to "First things first" without pausing them. */
+    private static java.util.List<String> firstApps(Context c) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        JSONObject f = state(c).optJSONObject("first");
+        JSONArray as = f == null ? null : f.optJSONArray("apps");
+        if (as != null) for (int i = 0; i < as.length(); i++) {
+            JSONObject a = as.optJSONObject(i);
+            String p = a == null ? "" : a.optString("p", "");
+            if (!p.isEmpty()) out.add(p);
+        }
+        return out;
+    }
+
+    /**
+     * Apps to ask before right now that aren't paused, each with the name its page goes by (made from its package).
+     * Kept apart from guardedApps, so they get no pause, no limits and no time counts.
+     */
+    static Map<String, String> firstOnly(Context c) {
+        Map<String, String> out = new HashMap<>();
+        if (!firstOpen(c)) return out;
+        java.util.List<String> as = firstApps(c);
+        if (as.isEmpty()) return out;
+        Map<String, String> paused = guardedApps(c);
+        for (String p : as) if (!paused.containsKey(p)) out.put(p, slug(p));
+        return out;
+    }
+
+    /** The phone's home screen app, or "". */
+    static String homeApp(Context c) {
+        try {
+            android.content.pm.ResolveInfo r = c.getPackageManager().resolveActivity(
+                    new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME),
+                    android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
+            return r == null || r.activityInfo == null ? "" : r.activityInfo.packageName;
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     /** "Pause It starting soon" is on for this app (off unless you turn it on). */

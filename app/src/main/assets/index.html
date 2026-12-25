@@ -1502,11 +1502,14 @@
   }
 
   // ---------- pause flow
-  function appName(p){ var hit=S.apps.filter(function(a){ return slug(a)===slug(p); })[0]; if(hit) return hit;
+  function appName(p){ var fx=firstApp(slug(p)); if(fx) return fx.n; var hit=S.apps.filter(function(a){ return slug(a)===slug(p); })[0]; if(hit) return hit;
     var all=[]; (S.runs||[]).concat(S.modes||[]).forEach(function(m){ all=all.concat(m.apps||[]); });
     var h2=all.filter(function(a){ return slug(a.n)===slug(p); })[0]; return h2 ? h2.n : p.charAt(0).toUpperCase()+p.slice(1); }
 
   function runPause(p, site){
+    // an app on First things first that isn't paused: the list, then it opens. Nothing is counted for it
+    if(!site && params.get("only")){ var oid=slug(p), on=appName(p); document.title="Pause It · "+on; FLOW={id:oid, opened:false, no:true, auto:false};
+      return firstLeft() ? askFirst(on, oid, "app:"+oid, function(){ enterApp(on, oid); }) : enterApp(on, oid); }
     var name = site || params.get("via") || appName(p), id = slug(p);
     if(site || params.get("via")) SITE_BLOCK = true;
     var upMode = !!(params.get("up") || params.get("free"));
@@ -1591,7 +1594,16 @@
   // tick off what you wanted to do first. One list for all of them, so once it's done it's done for the day.
   function fDay(){ return dayKey(Date.now()-4*3600e3); } // a new day starts at 4 AM, the same as Store.firstDue
   function fState(){ var f=S.first||(S.first={on:false}); if(!Array.isArray(f.list)) f.list=[]; return f; }
-  function firstDue(key){ var f=S.first; return !!(f && f.on && (f.list||[]).length && per(key).first && f.done!==fDay()); }
+  function firstLeft(){ var f=S.first; return !!(f && f.on && (f.list||[]).length && f.done!==fDay()); }
+  // apps it asks before: a paused app has it in its own settings; the others are in S.first.apps, which never pauses them
+  function firstApps(){ var f=S.first; return f && Array.isArray(f.apps) ? f.apps : []; }
+  function firstApp(id){ return firstApps().filter(function(a){ return slug(a.p)===id; })[0]; }
+  function pausedKey(a){ var n=S.apps.filter(function(x){ var p=pkgOf("app:"+slug(x))||""; return p ? p===a.p : slug(x)===slug(a.n); })[0]; return n ? "app:"+slug(n) : ""; }
+  function firstHas(a){ var k=pausedKey(a); return !!(k && per(k).first) || firstApps().some(function(x){ return x.p===a.p; }); }
+  function firstDue(key){ return firstLeft() && firstHas({n:nameOf(key), p:pkgOf(key)||""}); }
+  function firstSet(a, on){ var f=fState(), k=pausedKey(a); f.apps=firstApps().filter(function(x){ return x.p!==a.p; });
+    if(k) setPer(k, "first", on?true:undefined); else if(on) f.apps.push({n:a.n, p:a.p});
+    save(); }
   function askFirst(name, id, key, next){
     var f=fState(), box=$("fTodo"), af=$("after"), rows=[], bs=el("div","fbs"), ok=el("button",null,"Open"), no=el("button","no","Not yet");
     if(!f.t || f.t.d!==fDay()) f.t={d:fDay(), m:[]}; // what you ticked stays ticked until tomorrow
@@ -1629,13 +1641,16 @@
         g.list=g.list.concat([v]).slice(0,3); save(); drawFirst(); };
       inp.onkeydown=function(e){ if(e.key==="Enter") b.click(); };
       w.append(inp,b); L.appendChild(w); }
-    if(!S.apps.length) A.appendChild(el("div","empty","No apps chosen yet"));
-    S.apps.forEach(function(a){ var key="app:"+slug(a), r=el("button","arow"), tx=el("div","tx"), t=el("span","tog"); tx.appendChild(el("div",null,a)); t.appendChild(el("i"));
-      function paint(){ var on=!!per(key).first; t.classList.toggle("on", on); r.setAttribute("aria-pressed", on?"true":"false"); }
-      r.onclick=function(){ setPer(key,"first",per(key).first?undefined:true); save(); paint(); }; paint();
-      r.append(iconFor(a,pkgOf(key)),tx,t); A.appendChild(r); }); }
+    // your paused apps, then any other apps you added
+    var all=S.apps.map(function(a){ return {n:a, p:pkgOf("app:"+slug(a))||""}; });
+    firstApps().forEach(function(a){ if(!all.some(function(x){ return x.p===a.p; })) all.push(a); });
+    all.forEach(function(a){ var r=el("button","arow"), tx=el("div","tx"), t=el("span","tog"); tx.appendChild(el("div",null,a.n)); t.appendChild(el("i"));
+      function paint(){ var on=firstHas(a); t.classList.toggle("on", on); r.setAttribute("aria-pressed", on?"true":"false"); }
+      r.onclick=function(){ firstSet(a, !firstHas(a)); paint(); }; paint();
+      r.append(iconFor(a.n,a.p),tx,t); A.appendChild(r); });
+    var add=el("button","copy","+ Another app"); add.id="fAdd"; add.style.padding="14px 0"; add.onclick=function(){ pickFor("first"); }; A.appendChild(add); }
   function firstSummary(){ var f=S.first; if(!f || !f.on) return "Off";
-    return (f.list||[]).length && S.apps.some(function(a){ return per("app:"+slug(a)).first; }) ? "On" : "Finish setting it up"; }
+    return (f.list||[]).length && (firstApps().length || S.apps.some(function(a){ return per("app:"+slug(a)).first; })) ? "On" : "Finish setting it up"; }
   function unNever(id){ var h=hist(); if(h.nm[id]) h.nm[id]--; if(S.total.nm) S.total.nm--; save(); }
   // leaving the pause without opening (back, home, swiping away) counts as saying no
   window.__left=function(){ if(!FLOW || FLOW.opened || FLOW.no) return; FLOW.no=true; FLOW.auto=true; markNever(FLOW.id); };
@@ -1745,7 +1760,7 @@
   function siteMap(){ return {"com.amazon.mShop.android.shopping":"amazon.com","com.instagram.android":"instagram.com","com.facebook.katana":"facebook.com","com.google.android.youtube":"youtube.com","com.zhiliaoapp.musically":"tiktok.com","com.ss.android.ugc.trill":"tiktok.com","com.twitter.android":"x.com","com.reddit.frontpage":"reddit.com","com.snapchat.android":"snapchat.com","com.pinterest":"pinterest.com","com.linkedin.android":"linkedin.com","com.netflix.mediaclient":"netflix.com","com.ebay.mobile":"ebay.com","com.walmart.android":"walmart.com","com.einnovation.temu":"temu.com","com.zzkko":"shein.com","tv.twitch.android.app":"twitch.tv","com.discord":"discord.com"}; }
   function siteOf(key){ return siteMap()[pkgOf(key)]||""; }
   function siteLinked(key){ return !!siteOf(key) && !(S.per[key]&&S.per[key].siteOff); }
-  function pkgOf(key){ return key.indexOf("app:")===0 ? (S.pkgs||{})[key.slice(4)] : ""; }
+  function pkgOf(key){ if(key.indexOf("app:")!==0) return ""; var p=(S.pkgs||{})[key.slice(4)], x=p ? null : firstApp(key.slice(4)); return x ? x.p : p; }
   function nameOf(key){ if(key.indexOf("site:")===0) return key.slice(5); var sl=key.slice(4); return S.apps.filter(function(a){ return slug(a)===sl; })[0]||sl; }
   function rmOpOf(key){ return key.indexOf("site:")===0 ? {k:"rm", kind:"site", v:key.slice(5), key:key} : {k:"rm", kind:"app", v:nameOf(key), key:key}; }
   function describe(key){ var cl=S.closed[key]||[], L=lv(key), out=[];
@@ -1797,12 +1812,16 @@
     window.scrollTo(0,0); if(pg==="home"){ fitHome(); setTimeout(fitHome,300); } }
   function go(h){ location.hash=h; }
 
+  // the only way to the phone's Accessibility settings: until you've tapped Agree, the page that explains it comes first
+  var A11Y_ASK=false;
+  function a11yGo(){ if(!S.a11yOk){ A11Y_ASK=true; if(location.hash==="#setup/1") drawSetup(1); else go("setup/1"); return; } try{ Android.openAccessibility(); }catch(e){} }
+
   // ---------- Settings > Check setup: the usual reasons the pause stops showing, each with the button that fixes it
   function fixState(){ var on=true, bat=true; if(NAT){ try{ on=Android.serviceOn(); }catch(e){} try{ bat=Android.batteryFree(); }catch(e){} } return {on:on, bat:bat}; }
   function fixBadge(){ var b=$("fixN"); if(!b) return; var f=fixState(), n=(f.on?0:1)+(f.bat?0:1); b.textContent=n; b.style.display=n?"":"none"; }
   function permRows(){ var r=[], ok=function(fn){ try{ return !!fn(); }catch(e){ return true; } }, call=function(fn){ return function(){ try{ fn(); }catch(e){} }; };
     if(!NAT) return r;
-    r.push({n:"Accessibility", on:ok(function(){ return Android.serviceOn(); }), go:call(function(){ Android.openAccessibility(); })});
+    r.push({n:"Accessibility", on:ok(function(){ return Android.serviceOn(); }), go:a11yGo});
     r.push({n:"Battery", on:ok(function(){ return Android.batteryFree(); }), go:call(function(){ Android.openAppInfo(); })});
     r.push({n:"Notifications", on:ok(function(){ return Android.notifyOk(); }), go:call(function(){ Android.askNotify(); })});
     if(Android.usageOk) r.push({n:"Usage access", on:ok(function(){ return Android.usageOk(); }), go:call(function(){ Android.openUsage(); })});
@@ -1823,7 +1842,7 @@
       if(btn){ var b=el("button","big "+(good?"ghost":"acc"),btn); b.onclick=act; c.appendChild(b); }
       box.appendChild(c); }
     if(!S.apps.length) item("No apps chosen yet", false, "", "Pick the apps you want a pause before.", "Choose apps", function(){ PICKSTART=[]; $("pickQ").value=""; go("pick"); });
-    else item("The pause doesn’t show", true, "", "Turn Pause It off and on again in Accessibility. That wakes it up.", "Open Accessibility", function(){ try{ Android.openAccessibility(); }catch(e){} });
+    else item("The pause doesn’t show", true, "", "Turn Pause It off and on again in Accessibility. That wakes it up.", "Open Accessibility", a11yGo);
   }
 
   // ---------- About and help
@@ -2039,6 +2058,7 @@
     if(!again && n>=1 && n<=3){ var sb=el("div","steps"); ["Turn on","Pick apps","Pause length"].forEach(function(x,i){ var d=el("span",i+1===n?"on":(i+1<n?"done":""),x); sb.appendChild(d); }); body.appendChild(sb); }
     if(n>0 && !again){ var bk=el("button","back","‹ Back"); bk.onclick=function(){ to(n-1); }; body.insertBefore(bk, body.firstChild); }
     var svOn=false; try{ svOn=Android.serviceOn(); }catch(e){}
+    var wasOn=svOn, asked=A11Y_ASK; A11Y_ASK=false; if(n===1 && asked && !S.a11yOk) svOn=false; // came from Check setup with it already on: explain first all the same
     if(n===0){
       var v=el("div","sv"); v.innerHTML='<svg width="150" height="150" viewBox="0 0 150 150"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><circle cx="75" cy="75" r="62" style="fill:var(--trk)"/><path d="M75 75V13a62 62 0 1 1-62 62z" fill="url(#sg)"/><circle cx="75" cy="75" r="14" style="fill:var(--bg)"/></svg>';
       body.appendChild(v);
@@ -2074,23 +2094,24 @@
         var dc=el("div","card disc");
         dc.appendChild(el("p",null,"Pause It uses Android’s Accessibility Service. With it, Pause It can see:"));
         var dl=el("ul");
-        ["Which app is open, so it can pause the apps you pick, and close other browsers while a site block is on.",
+        ["Which app is open, so it can pause the apps you pick or show your First things first list, and close other browsers while a site block is on.",
          "The website address in your browser, only to pause the sites you pick and, if you turn it on, to block adult or gambling sites.",
-         "Which tab is selected in apps like Instagram, YouTube and Facebook, only to close parts you choose, like Reels."].forEach(function(x){ dl.appendChild(el("li",null,x)); });
+         "Which tab is selected in apps like Instagram, YouTube and Facebook, only to close parts you choose, like Reels.",
+         "Whether a video is floating in a small window, only to close it when a pause starts, if you turn that on."].forEach(function(x){ dl.appendChild(el("li",null,x)); });
         dc.appendChild(dl);
-        dc.appendChild(el("p",null,"It doesn’t read your messages or what you type. The only things it keeps are counts, like how many times you opened an app, and they stay on your phone. Nothing is sent anywhere or shared with anyone."));
+        dc.appendChild(el("p",null,"It doesn’t read your messages or what you type. It keeps your settings, what you write when it asks why, your First things first list, and counts, like how many times you opened an app. They stay on your phone, and in your own Google backup if Android backup is on. Nothing is shared with us or anyone else."));
         body.appendChild(dc);
-        var ag=el("button","big acc","Agree"); ag.onclick=function(){ S.a11yOk=true; save(); drawSetup(1); }; body.appendChild(ag);
+        var ag=el("button","big acc","Agree"); ag.onclick=function(){ S.a11yOk=true; save(); if(wasOn){ history.back(); a11yGo(); } else drawSetup(1); }; body.appendChild(ag);
         var no=el("button","linkbtn","No thanks"); no.onclick=function(){ if(again) history.back(); else to(2); }; body.appendChild(no);
         var pp=el("button","linkbtn","Privacy policy"); pp.onclick=function(){ location.href="privacy.html"; }; body.appendChild(pp);
         return;
       }
-      body.appendChild(el("div","ssub","It only checks which app or website you open. It never reads your messages or what you type, and nothing leaves your phone."));
+      body.appendChild(el("div","ssub","It never reads your messages or what you type."));
       var mv=el("div","sv"), mk=el("div","mock"); mk.innerHTML='<div class="r"><span class="mi"><svg width="34" height="34" viewBox="0 0 108 108"><defs><linearGradient id="mg" x1="24" y1="24" x2="84" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><rect width="108" height="108" fill="#F4F6FB"/><circle cx="54" cy="54" r="30" fill="#E2E7F2"/><path d="M54 54V24A30 30 0 1 1 24 54z" fill="url(#mg)"/><circle cx="54" cy="54" r="7" fill="#F4F6FB"/></svg></span><b>Pause It</b><span class="sw"><i></i></span></div>'; mv.appendChild(mk); body.appendChild(mv);
       var c=el("div","card"), nl=el("div","nlist");
       ["Tap the button below.","Tap Installed apps (or Downloaded apps), then Pause It.","Turn it on, tap Allow, then come back here."].forEach(function(t){ nl.appendChild(el("div",null,t)); });
       c.appendChild(nl); body.appendChild(c);
-      var t=el("button","big acc","Turn it on"); t.onclick=function(){ try{ Android.openAccessibility(); }catch(e){} }; body.appendChild(t);
+      var t=el("button","big acc","Turn it on"); t.onclick=a11yGo; body.appendChild(t);
       var hb=el("button","linkbtn","Having trouble?"), hp=el("div","card"); hp.style.display="none"; hp.style.marginTop="8px";
       hp.appendChild(el("div","hlp","If it says “Restricted setting”:"));
       var hl=el("div","nlist"); ["Tap Open App info below.","Tap the ⋮ menu at the top right.","Tap Allow restricted settings, then try Turn it on again."].forEach(function(x){ hl.appendChild(el("div",null,x)); }); hp.appendChild(hl);
@@ -2539,9 +2560,9 @@
   var PICK_FOR="close", PAUSE_PKG="app.pauseamoment";
   // an app you pause can't be your good app
   function pausedPkg(pk){ return S.apps.some(function(a){ return pkgOf("app:"+slug(a))===pk; }); }
-  function pickFor(w){ if(w!=="good" && MD && modeLocked(MD.id)) return; PICK_FOR=w; $("mpQ").value=""; go("modepick"); }
-  function pkHas(a){ if(PICK_FOR==="good") return !!S.good && S.good.p===a.p; return PICK_FOR==="open" ? MD.open.apps.some(function(x){ return x.p===a.p; }) : mdHas(a.n); }
-  function pkToggle(a){ if(PICK_FOR==="good"){ S.good={n:a.n, p:a.p}; save(); return; } if(PICK_FOR!=="open") return mdToggle(a);
+  function pickFor(w){ if(w!=="good" && w!=="first" && MD && modeLocked(MD.id)) return; PICK_FOR=w; $("mpQ").value=""; go("modepick"); }
+  function pkHas(a){ if(PICK_FOR==="first") return firstHas(a); if(PICK_FOR==="good") return !!S.good && S.good.p===a.p; return PICK_FOR==="open" ? MD.open.apps.some(function(x){ return x.p===a.p; }) : mdHas(a.n); }
+  function pkToggle(a){ if(PICK_FOR==="first") return firstSet(a, !pkHas(a)); if(PICK_FOR==="good"){ S.good={n:a.n, p:a.p}; save(); return; } if(PICK_FOR!=="open") return mdToggle(a);
     if(pkHas(a)){ MD.open.apps=MD.open.apps.filter(function(x){ return x.p!==a.p; }); return; }
     if(mdHas(a.n)) return toast((String(MD.name||"").trim()||"This mode")+" closes "+a.n+". Take it off Apps to close first.");
     MD.open.apps.push({n:a.n, p:a.p||""}); }
@@ -2592,13 +2613,13 @@
     if(m){ Object.assign(m,o); if(!o.sched) delete m.sched; if(!o.open) delete m.open; if(!o.budget) delete m.budget; delete m.skipUntil; } else { if(!o.budget) delete o.budget; S.modes.push(o); }
     save(); MD=null; toast(nm+" saved"); var back=MODE_BACK; MODE_BACK=""; history.back();
     if(back==="sheet") setTimeout(function(){ openBreak(o.id); }, 120); }
-  function drawModePick(){ var good=PICK_FOR==="good"; if(!MD && !good){ history.back(); return; } $("mpTtl").textContent=good?"Which good app?":PICK_FOR==="open"?"Which app starts it?":"Apps for this mode"; $("mpDone").parentNode.style.display=good?"none":""; fillModePick(); }
-  function fillModePick(){ var box=$("mpList"); box.innerHTML=""; if(!MD && PICK_FOR!=="good") return;
+  function drawModePick(){ var good=PICK_FOR==="good", first=PICK_FOR==="first"; if(!MD && !good && !first){ history.back(); return; } $("mpTtl").textContent=first?"Ask before these apps":good?"Which good app?":PICK_FOR==="open"?"Which app starts it?":"Apps for this mode"; $("mpDone").parentNode.style.display=good?"none":""; fillModePick(); }
+  function fillModePick(){ var box=$("mpList"); box.innerHTML=""; if(!MD && PICK_FOR!=="good" && PICK_FOR!=="first") return;
     if(!NAT){ var e=el("div","add"), inp=el("input"), b=el("button","small","Add"); inp.placeholder="App name, like YouTube";
-      b.onclick=function(){ var v=inp.value.trim(); if(!v) return; var a={n:v,p:PICK_FOR==="open"?"web:"+slug(v):""}; if(!pkHas(a)) pkToggle(a); inp.value=""; toast(v+" added"); }; e.append(inp,b); box.appendChild(e); return; }
+      b.onclick=function(){ var v=inp.value.trim(); if(!v) return; var a={n:v,p:PICK_FOR==="open"||PICK_FOR==="first"?"web:"+slug(v):""}; if(!pkHas(a)) pkToggle(a); inp.value=""; toast(v+" added"); }; e.append(inp,b); box.appendChild(e); return; }
     if(!ALLAPPS){ try{ ALLAPPS=JSON.parse(Android.apps()); }catch(e){ ALLAPPS=[]; } }
     var UM=usage().m||{}, q=$("mpQ").value.trim().toLowerCase();
-    var list=ALLAPPS.filter(function(x){ return (!q || x.label.toLowerCase().indexOf(q)>=0) && !((PICK_FOR==="open"||PICK_FOR==="good") && x.pkg===PAUSE_PKG) && !(PICK_FOR==="good" && pausedPkg(x.pkg)); }).sort(function(a,b){ return (UM[b.pkg]||0)-(UM[a.pkg]||0) || a.label.localeCompare(b.label); });
+    var list=ALLAPPS.filter(function(x){ return (!q || x.label.toLowerCase().indexOf(q)>=0) && !((PICK_FOR==="open"||PICK_FOR==="good") && x.pkg===PAUSE_PKG) && !(PICK_FOR==="good" && pausedPkg(x.pkg)) && !(PICK_FOR==="first" && x.core); }).sort(function(a,b){ return (UM[b.pkg]||0)-(UM[a.pkg]||0) || a.label.localeCompare(b.label); });
     if(!list.length) box.appendChild(el("div","empty","No app called that"));
     list.forEach(function(x, idx){ var a={n:x.label, p:x.pkg}, r=el("button","arow"), ic=el("div","aic",x.label.charAt(0).toUpperCase()), tx=el("div","tx"), tk=el("span","tick");
       tx.appendChild(el("div",null,x.label));
