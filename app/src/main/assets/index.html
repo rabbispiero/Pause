@@ -610,6 +610,7 @@
   .plusc{display:none;flex:none;background:rgba(63,207,183,.16);color:var(--glow);border-radius:14px;padding:4px 11px;font-weight:700;font-size:14px}
   .noplus .plusc{display:inline-block}
   .plusbar{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;margin-bottom:14px;text-align:start;color:var(--fg);border:1px solid var(--glow)!important;font:inherit}
+  .plogo{width:34px;height:34px;flex:none}
   .plusbar b{flex:1;min-width:0;font:700 19px/1.2 Nunito,Inter,system-ui,sans-serif} .plusbar span.v{color:var(--sub);font-size:15px;font-weight:500}
   .arow.wait .aic,.arow.wait .tx{opacity:.55} .tick.wait{opacity:.4}
   #plusPg{position:relative;text-align:center}
@@ -734,7 +735,7 @@
 
  <div class="pg" id="morePg">
   <div class="ttl" style="margin-top:10px">Settings<button class="inf" data-t="These are your defaults for every app. You can change any of them for one app on that app’s page." aria-label="About Settings">i</button></div>
-  <button class="card plusbar" id="navPlus" data-go="plus" style="display:none"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><b>Pause It Plus</b><span class="v" id="navPlusV"></span><span class="chev">›</span></button>
+  <button class="card plusbar" id="navPlus" data-go="plus" style="display:none"><svg class="plogo" viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="png" x1="24" y1="24" x2="84" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><circle cx="54" cy="54" r="50" style="fill:var(--trk)"/><path d="M54 54V4A50 50 0 1 1 4 54z" fill="url(#png)"/><circle cx="54" cy="54" r="12" style="fill:var(--card)"/></svg><b>Pause It Plus</b><span class="v" id="navPlusV"></span><span class="chev">›</span></button>
   <div class="card" style="margin-bottom:14px">
     <button class="srow flat" id="navSug" data-go="sug"><span class="sicon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><div class="t"><div>Suggestions</div></div><span class="nbadge" id="sugN" style="display:none"></span><span class="chev">›</span></button>
   </div>
