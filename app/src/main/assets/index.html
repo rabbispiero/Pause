@@ -615,12 +615,19 @@
   .arow.wait .aic,.arow.wait .tx{opacity:.55} .tick.wait{opacity:.4}
   #plusPg{position:relative;text-align:center}
   .plusx{position:absolute;top:4px;inset-inline-end:0;width:48px;height:48px;border-radius:50%;background:var(--seg);color:var(--fg);display:flex;align-items:center;justify-content:center} .plusx svg{width:22px;height:22px}
-  #plusPg .pring{display:block;width:92px;height:92px;margin:14px auto 10px}
+  #plusPg .pring{display:block;width:72px;height:72px;margin:8px auto 8px}
   #plusPg h2{font:700 30px/1.15 Nunito,Inter,system-ui,sans-serif;margin:0 0 6px;text-wrap:balance}
   #plusPg .pmsg{font-size:17px;line-height:1.4;margin:0 auto 4px;max-width:320px;text-wrap:balance}
   .plist{list-style:none;margin:14px auto 20px;padding:0;max-width:330px;text-align:start}
   .plist li{display:flex;gap:12px;align-items:center;padding:7px 4px;font-size:17px;font-weight:500}
   .plist svg{width:22px;height:22px;flex:none;color:var(--glow)}
+  .pcmp{width:100%;border-collapse:separate;border-spacing:0;margin:14px 0 16px;background:var(--card);border-radius:22px;overflow:hidden;font-size:16px;line-height:1.25}
+  .pcmp th,.pcmp td{height:42px;padding:4px 4px;border-top:1px solid var(--line);text-align:center;vertical-align:middle;font-weight:600}
+  .pcmp tr:first-child th,.pcmp tr:first-child td{border-top:0;font:800 18px/1.2 Nunito,Inter,system-ui,sans-serif}
+  .pcmp th:first-child{text-align:start;font-weight:500;padding-inline-start:16px}
+  .pcmp td{width:58px} .pcmp td:last-child{width:84px;background:rgba(63,207,183,.14)}
+  .pcmp tr:first-child td:last-child{border-start-end-radius:22px} .pcmp tr:last-child td:last-child{border-end-end-radius:22px}
+  .pcmp svg{width:22px;height:22px;display:block;margin:0 auto;color:var(--glow)} .pcmp .no{color:var(--sub);font-weight:500}
   .prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
   .prices button{background:var(--card);color:var(--fg);border:2px solid var(--line);border-radius:20px;padding:14px 4px;font-size:15px;font-weight:500}
   .prices button.sel{border-color:var(--acc);background:rgba(63,207,183,.12)}
@@ -1080,6 +1087,13 @@
   // The phone's side knows who has Plus (Plus.java). Nothing is deleted without it: the paid parts just wait.
   var PL=null, FREE_APPS=5, FREE_MODES=1, PLSEL="y";
   var PRING='<svg class="pring" viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="plg" x1="24" y1="24" x2="84" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><circle cx="54" cy="54" r="50" style="fill:var(--trk)"/><path d="M54 54V4A50 50 0 1 1 4 54z" fill="url(#plg)"/><circle cx="54" cy="54" r="12" style="fill:var(--bg)"/></svg>';
+  // Free next to Plus: what everyone has, then what Plus adds. true is a tick, "" is not in Free
+  var PCMP=[["Apps to pause","5","No limit"],["Your own modes","1","No limit"],["Adult and gambling blocks",true,true],["Limits and closed hours",true,true],["Your pictures and messages","",true],["Smart help","",true],["Extras, like First things first","",true]];
+  var PTICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Yes"><path d="M5 12.5l5 5 9-11"/></svg>';
+  function plusTable(){ var t=el("table","pcmp"), hd=el("tr"); hd.append(el("th"), el("td",null,"Free"), el("td",null,"Plus")); t.appendChild(hd);
+    PCMP.forEach(function(x){ var r=el("tr"), h=el("th",null,x[0]); h.scope="row"; r.appendChild(h);
+      [x[1],x[2]].forEach(function(v){ var d=el("td", v===""?"no":null, v===true?null:v||"–"); if(v===true) d.innerHTML=PTICK; if(v==="") d.setAttribute("aria-label","No"); r.appendChild(d); }); t.appendChild(r); });
+    return t; }
   var PERKS=["As many apps as you like","Your own pictures and messages","As many modes as you like","Smart help for your busy times","Free minutes each hour","Extras, like First things first"];
   function plusRead(){ var x=null; if(NAT && Android.plus){ try{ x=JSON.parse(Android.plus()); }catch(e){} } PL = x && typeof x==="object" ? x : null; document.documentElement.classList.toggle("noplus", !plusOn()); }
   function plusOn(){ return !PL || !!PL.early || !!PL.kind || Date.now()<(+PL.trial||0); }
@@ -2869,7 +2883,9 @@
     if(PL.early) b.appendChild(el("p","pmsg","You were here early, so everything stays free for you. Thank you!"));
     else if(PL.pending && !own) b.appendChild(el("p","pmsg","Google Play is still checking your payment. Plus turns on as soon as it’s done."));
     else if(left) b.appendChild(el("p","pmsg","Your free try: "+daysTxt2(left)));
-    var ul=el("ul","plist"); PERKS.forEach(function(x){ var li=el("li"); li.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l5 5 9-11"/></svg>'; li.appendChild(el("span",null,x)); ul.appendChild(li); }); b.appendChild(ul);
+    // people deciding see Free next to Plus; people who have it see what it gives them
+    if(!own) b.appendChild(plusTable());
+    else { var ul=el("ul","plist"); PERKS.forEach(function(x){ var li=el("li"); li.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l5 5 9-11"/></svg>'; li.appendChild(el("span",null,x)); ul.appendChild(li); }); b.appendChild(ul); }
     if(PL.kind==="sub" && !PL.early){ var mg=el("button","big ghost","Manage in Google Play"); mg.onclick=function(){ try{ Android.plusManage(); }catch(e){} }; b.appendChild(mg); }
     if(!own && !PL.pending){
       var ready=["m","y","l"].every(plusPrice), g=el("div","prices"), rn=el("p","prenew"), get=el("button","big","Get Plus"), tr=null;
