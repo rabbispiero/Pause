@@ -88,7 +88,13 @@ jobs:
           path: |
             Pause.apk
             Pause.aab
-            PauseTest.apk
+
+      # the test copy on its own and not zipped, so it installs straight from the run page
+      - uses: actions/upload-artifact@v7
+        if: github.event_name != 'schedule' && github.ref != 'refs/heads/main'
+        with:
+          path: PauseTest.apk
+          archive: false
 
       # only builds of main go on the Latest release; a test branch only keeps its files on the run page
       - name: Put it on the Latest release

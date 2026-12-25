@@ -609,7 +609,7 @@
   /* Pause It Plus */
   .plusc{display:none;flex:none;background:rgba(63,207,183,.16);color:var(--glow);border-radius:14px;padding:4px 11px;font-weight:700;font-size:14px}
   .noplus .plusc{display:inline-block}
-  .plusbar{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;margin-bottom:14px;text-align:start;color:var(--fg);border:1px solid var(--glow);font:inherit}
+  .plusbar{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;margin-bottom:14px;text-align:start;color:var(--fg);border:1px solid var(--glow)!important;font:inherit}
   .plusbar b{flex:1;min-width:0;font:700 19px/1.2 Nunito,Inter,system-ui,sans-serif} .plusbar span.v{color:var(--sub);font-size:15px;font-weight:500}
   .arow.wait .aic,.arow.wait .tx{opacity:.55} .tick.wait{opacity:.4}
   #plusPg{position:relative;text-align:center}
@@ -624,7 +624,7 @@
   .prices button{background:var(--card);color:var(--fg);border:2px solid var(--line);border-radius:20px;padding:14px 4px;font-size:15px;font-weight:500}
   .prices button.sel{border-color:var(--acc);background:rgba(63,207,183,.12)}
   .prices b{display:block;font:800 22px/1.2 Nunito,Inter,system-ui,sans-serif}
-  .prenew{font-size:15px;line-height:1.4;margin:12px auto 0;max-width:320px}
+  .prenew{font-size:15px;line-height:1.4;margin:12px 20px 0;text-align:center}
   .ptest{margin-top:26px;padding:14px;border-radius:22px;border:2px dashed var(--line);display:flex;flex-wrap:wrap;gap:8px;justify-content:center} .ptest b{flex-basis:100%;font-size:15px}
 </style>
 </head>
@@ -1078,6 +1078,8 @@
   // ---------- Pause It Plus. Free: 5 paused apps, every website, both site blocks, limits, closed hours, Focus mode, one mode.
   // The phone's side knows who has Plus (Plus.java). Nothing is deleted without it: the paid parts just wait.
   var PL=null, FREE_APPS=5, FREE_MODES=1, PLSEL="y";
+  var PRING='<svg class="pring" viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="plg" x1="24" y1="24" x2="84" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><circle cx="54" cy="54" r="50" style="fill:var(--trk)"/><path d="M54 54V4A50 50 0 1 1 4 54z" fill="url(#plg)"/><circle cx="54" cy="54" r="12" style="fill:var(--bg)"/></svg>';
+  var PERKS=["As many apps as you like","Your own pictures and messages","As many modes as you like","Smart help for your busy times","Free minutes each hour","Extras, like First things first"];
   function plusRead(){ var x=null; if(NAT && Android.plus){ try{ x=JSON.parse(Android.plus()); }catch(e){} } PL = x && typeof x==="object" ? x : null; document.documentElement.classList.toggle("noplus", !plusOn()); }
   function plusOn(){ return !PL || !!PL.early || !!PL.kind || Date.now()<(+PL.trial||0); }
   // the apps that pause: all of them with Plus, otherwise 5, with Hard and Locked ones first (keep in step with Plus.trim)
@@ -1851,7 +1853,7 @@
     else if(h==="first"){ pg="firstPg"; drawFirst(); } else if(h==="quiet"){ pg="quietPg"; drawQuiet(); } else if(h==="week"){ pg="weekPg"; drawWeek(); } else if(h==="all"){ pg="allPg"; renderAll(); }
     else if(h==="sites"){ pg="sitesPg"; renderSites(); }
     else if(h==="about"){ pg="aboutPg"; drawAbout(); } else if(h==="why"){ pg="whyPg"; drawWhy(); } else if(h==="fix"){ pg="fixPg"; drawFix(); }
-    else if(h==="plus"){ pg="plusPg"; drawPlus(); if(NAT && Android.plusRefresh){ try{ Android.plusRefresh(); }catch(e){} } }
+    else if(h==="plus"){ pg="plusPg"; plusRead(); drawPlus(); if(NAT && Android.plusRefresh){ try{ Android.plusRefresh(); }catch(e){} } }
     else if(h==="smart"){ pg="smartPg"; drawSmart(); } else if(h==="sug"){ pg="sugPg"; drawSug(); } else if(h==="review"){ pg="reviewPg"; drawReview(); }
     else if(h==="moreopt"){ location.replace("#more"); return; }
     else if(h==="modes"){ pg="modesPg"; drawModes(); } else if(h.indexOf("mode/")===0){ pg="modePg"; drawMode(decodeURIComponent(h.slice(5))); } else if(h==="modepick"){ pg="modePickPg"; drawModePick(); } else if(h.indexOf("app/")===0){ pg="appPg"; drawApp(decodeURIComponent(h.slice(4))); }
@@ -2861,8 +2863,6 @@
   function trialLeft(){ return PL && !PL.kind && !PL.early && Date.now()<(+PL.trial||0) ? Math.max(1, Math.ceil((PL.trial-Date.now())/864e5)) : 0; }
   function daysTxt2(n){ return n===1 ? "1 day left" : n+" days left"; }
   function drawPlusBar(){ var b=$("navPlus"); b.style.display=PL?"":"none"; if(!PL) return; var n=trialLeft(); $("navPlusV").textContent = n ? daysTxt2(n) : plusOn() ? "On" : ""; }
-  var PRING='<svg class="pring" viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="plg" x1="24" y1="24" x2="84" y2="84" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#3B82F6"/></linearGradient></defs><circle cx="54" cy="54" r="50" style="fill:var(--trk)"/><path d="M54 54V4A50 50 0 1 1 4 54z" fill="url(#plg)"/><circle cx="54" cy="54" r="12" style="fill:var(--bg)"/></svg>';
-  var PERKS=["As many apps as you like","Your own pictures and messages","As many modes as you like","Smart help for your busy times","Free minutes each hour","Extras, like First things first"];
   function drawPlus(){ var b=$("plusBody"); b.innerHTML=PRING; if(!PL) return; var left=trialLeft(), own=!!PL.kind || !!PL.early;
     b.appendChild(el("h2",null, PL.early||PL.kind==="life" ? "Plus is yours" : PL.kind ? "Plus is on" : "Pause It Plus"));
     if(PL.early) b.appendChild(el("p","pmsg","You were here early, so everything stays free for you. Thank you!"));
